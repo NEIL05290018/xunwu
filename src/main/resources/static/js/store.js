@@ -1,4 +1,5 @@
 // Cookie 会话由服务器验证；前端不发送用户身份编号。
+import {displayImage, isSampleImage} from './product-media.js';
 export let db;
 export let currentUser=0;
 export let account=null;
@@ -30,8 +31,11 @@ async function change(path,method,body,admin=false){
 }
 export function user(id=currentUser){return db.users.find(x=>x.user_id===id);}
 export function product(id){return db.products.find(x=>x.product_id===id);}
-export function images(id){return db.product_images.filter(x=>x.product_id===id).map(x=>x.image_url);}
-export function image(id){return images(id)[0]||'/assets/bag.svg';}
+export function editableImages(id){return db.product_images.filter(x=>x.product_id===id).map(x=>x.image_url);}
+export function images(id){return editableImages(id).map(src=>displayImage(src,product(id)));}
+export function image(id){return images(id)[0]||'/assets/placeholder.svg';}
+export function previewImage(src,id){return displayImage(src,product(id));}
+export function sampleImage(id){return editableImages(id).some(src=>isSampleImage(src,product(id)));}
 export function liked(id){return db.favorites.some(x=>x.user_id===currentUser&&x.product_id===id);}
 export async function favorite(id){await change(`/products/${id}/favorite`,liked(id)?'DELETE':'PUT');}
 export async function createOrder(id,method,address){return change('/orders','POST',{product_id:id,delivery_method:method,address_id:address||null});}

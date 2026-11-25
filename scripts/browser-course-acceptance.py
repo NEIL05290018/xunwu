@@ -16,10 +16,12 @@ with sync_playwright() as pw:
  page.get_by_role('button',name='登录',exact=True).click()
  page.get_by_role('heading',name='发现你的下一件好物').wait_for()
  page.get_by_label('搜索闲置商品').fill('机械')
+ page.get_by_role('button',name='搜索',exact=True).click()
+ expect(page.locator('.product-card')).to_have_count(1)
  page.get_by_label('最低价格（元）').fill('180')
  page.get_by_label('最高价格（元）').fill('180')
  with page.expect_response(lambda r:'/api/products?' in r.url and 'minPrice=18000' in r.url):
-  page.get_by_role('button',name='搜索',exact=True).click()
+  page.locator('#search-form').get_by_role('button',name='确定',exact=True).click()
  expect(page.locator('.product-card')).to_have_count(1)
  expect(page.locator('.product-card')).to_contain_text('机械键盘')
  page.locator('[data-action="detail"][data-id="101"]').first.click()
@@ -56,6 +58,9 @@ with sync_playwright() as pw:
  passed.append('页面多选确认与批量删除')
  page.set_viewport_size({'width':390,'height':844})
  page.evaluate("location.hash='discover'")
+ page.locator('#finds').wait_for()
+ if page.locator('[data-action="reset-filters"]').is_visible():
+  page.locator('[data-action="reset-filters"]').click()
  page.get_by_role('heading',name='发现你的下一件好物').wait_for()
  assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
  expect(page.get_by_label('最低价格（元）')).to_be_visible()

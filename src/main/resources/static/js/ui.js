@@ -19,7 +19,7 @@ const paths={
 };
 export function icon(name) {return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.box}</svg>`;}
 export function status(text){const cls=['通过','已完成','退款成功','正常','在售'].includes(text)?'good':['待付款','待审核','待处理','待交付','待收货'].includes(text)?'warn':['驳回','成立','停用','已拒绝'].includes(text)?'bad':'';return `<span class="status ${cls}">${escape(text)}</span>`;}
-export function empty(text, link=''){return `<div class="empty">${icon('leaf')}${escape(text)}${link}</div>`;}
+export function empty(text, link=''){return `<div class="empty">${icon('box')}${escape(text)}${link}</div>`;}
 let timer;
 export function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),3200);}
 export function modal(title,content){const el=document.querySelector('#modal');el.setAttribute('aria-labelledby','modal-title');document.querySelector('#modal-content').innerHTML=`<div class="modal-body"><div class="modal-top"><h2 id="modal-title">${escape(title)}</h2><button class="close" data-action="close" aria-label="关闭对话框">×</button></div>${content}</div>`;if(!el.open)el.showModal();return el;}
