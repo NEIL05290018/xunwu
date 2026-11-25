@@ -45,7 +45,7 @@ X-CSRF-Token: {{csrf}}
 
 > {% client.assert(response.status === 204, "删除成功"); %}
 
-### 8. 再查询，404 空响应
+### 8. 再查询，404，JSON 错误 code 为 NOT_FOUND
 GET {{host}}/api/products/{{productId}}
 
 > {% client.assert(response.status === 404, "商品已不存在"); %}

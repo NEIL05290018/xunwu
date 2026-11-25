@@ -2,8 +2,8 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.MarketRequests.*;
 import com.example.demo.dto.MarketResponses.*;
-import com.example.demo.service.AccountService;
 import com.example.demo.service.TradeService;
+import java.net.URI;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,22 +13,26 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class TradeController {
   private final TradeService service;
-  private final AccountService accounts;
-
-  public TradeController(TradeService service, AccountService accounts) {
+  public TradeController(TradeService service) {
     this.service = service;
-    this.accounts = accounts;
   }
 
   @GetMapping("/orders")
   public ResponseEntity<List<TradeOrderResponse>> orders(@RequestAttribute("userId") int uid) {
-    return ResponseEntity.ok(accounts.bootstrap(uid, null).orders());
+    return ResponseEntity.ok(service.find(uid));
+  }
+
+  @GetMapping("/orders/{id}")
+  public ResponseEntity<TradeOrderResponse> detail(
+      @RequestAttribute("userId") int uid, @PathVariable int id) {
+    return ResponseEntity.ok(service.detail(uid, id));
   }
 
   @PostMapping("/orders")
   public ResponseEntity<TradeOrderResponse> create(
       @RequestAttribute("userId") int uid, @RequestBody OrderInput input) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(service.create(uid, input));
+    TradeOrderResponse saved = service.create(uid, input);
+    return ResponseEntity.created(URI.create("/api/orders/" + saved.order_id())).body(saved);
   }
 
   @PostMapping("/orders/{id}/actions/{action}")

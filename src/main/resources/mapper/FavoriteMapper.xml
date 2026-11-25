@@ -3,12 +3,17 @@
 <mapper namespace="com.example.demo.mapper.FavoriteMapper">
   <resultMap id="row" type="com.example.demo.model.Favorite">
     <id column="user_id" property="user_id"/>
-    <result column="product_id" property="product_id"/>
+    <id column="product_id" property="product_id"/>
     <result column="favorited_at" property="favorited_at"/>
   </resultMap>
   <sql id="columns">user_id,product_id,favorited_at</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `favorites` ORDER BY user_id,product_id</select>
   <insert id="insert">INSERT INTO `favorites` (user_id,product_id,favorited_at) VALUES (#{user_id},#{product_id},#{favorited_at})</insert>
+  <insert id="insertIfAbsent">
+    INSERT INTO favorites (user_id,product_id,favorited_at)
+    VALUES (#{user_id},#{product_id},#{favorited_at})
+    ON DUPLICATE KEY UPDATE user_id=#{user_id}
+  </insert>
   <delete id="deleteByProduct">DELETE FROM favorites WHERE product_id=#{id}</delete>
   <delete id="deletePair">DELETE FROM favorites WHERE user_id=#{user} AND product_id=#{product}</delete>
 </mapper>

@@ -7,7 +7,7 @@ import com.example.demo.service.CommunityService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/** 课程演示身份，不是正式登录鉴权。 */
+/** 管理员身份由服务器会话验证，业务层再次检查管理员是否存在。 */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {

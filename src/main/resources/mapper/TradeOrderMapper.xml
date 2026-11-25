@@ -19,6 +19,12 @@
   </resultMap>
   <sql id="columns">order_id,product_id,buyer_id,snapshot_title,deal_price_cents,shipping_fee_cents,delivery_method,recipient_name,recipient_phone,recipient_address,order_status,carrier,tracking_no,created_at</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `orders` ORDER BY order_id</select>
+  <select id="findForParticipant" resultMap="row">
+    SELECT <include refid="columns"/> FROM orders o
+    WHERE o.buyer_id=#{uid} OR EXISTS (
+      SELECT 1 FROM products p WHERE p.product_id=o.product_id AND p.seller_id=#{uid}
+    ) ORDER BY o.order_id
+  </select>
   <insert id="insert" useGeneratedKeys="true" keyProperty="order_id" keyColumn="order_id">INSERT INTO `orders` (order_id,product_id,buyer_id,snapshot_title,deal_price_cents,shipping_fee_cents,delivery_method,recipient_name,recipient_phone,recipient_address,order_status,carrier,tracking_no,created_at) VALUES (#{order_id},#{product_id},#{buyer_id},#{snapshot_title},#{deal_price_cents},#{shipping_fee_cents},#{delivery_method},#{recipient_name},#{recipient_phone},#{recipient_address},#{order_status},#{carrier},#{tracking_no},#{created_at})</insert>
   <select id="findById" resultMap="row">SELECT <include refid="columns"/> FROM `orders` WHERE order_id=#{id}</select>
   <update id="update">UPDATE `orders` SET product_id=#{product_id},buyer_id=#{buyer_id},snapshot_title=#{snapshot_title},deal_price_cents=#{deal_price_cents},shipping_fee_cents=#{shipping_fee_cents},delivery_method=#{delivery_method},recipient_name=#{recipient_name},recipient_phone=#{recipient_phone},recipient_address=#{recipient_address},order_status=#{order_status},carrier=#{carrier},tracking_no=#{tracking_no},created_at=#{created_at} WHERE order_id=#{order_id}</update>

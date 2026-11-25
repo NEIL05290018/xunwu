@@ -10,6 +10,8 @@ public interface FavoriteMapper {
 
   int insert(Favorite value);
 
+  int insertIfAbsent(Favorite value);
+
   int deleteByProduct(@Param("id") int id);
 
   int deletePair(@Param("user") int user, @Param("product") int product);

@@ -1,0 +1,79 @@
+@host = http://localhost:8080
+@phone = 19900000002
+@password = ChangeUserPassword_2026
+@orderId = 202
+
+### 获取会话，IDEA HTTP Client自动保留Cookie
+GET {{host}}/api/auth/session
+
+> {% client.global.set("csrf", response.body.csrf); %}
+
+### 登录，填写自己初始化的密码
+POST {{host}}/api/auth/login
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"account":"{{phone}}","password":"{{password}}","role":"USER"}
+
+> {% client.assert(response.status === 200, "登录成功"); client.global.set("csrf", response.body.csrf); %}
+
+### 价格类型错误，应返回400及统一错误对象
+GET {{host}}/api/products?minPrice=1.5
+
+> {% client.assert(response.status === 400, "小数价格400"); client.assert(response.body.code === "INVALID", "统一错误分类"); %}
+
+### 路径类型错误，400
+GET {{host}}/api/products/abc
+
+> {% client.assert(response.status === 400, "路径类型400"); client.assert(response.body.code === "INVALID", "统一错误分类"); %}
+
+### 没有匹配结果，200及空数组
+GET {{host}}/api/products?q=绝不匹配的查询关键字
+
+> {% client.assert(response.status === 200, "空查询200"); client.assert(response.body.length === 0, "返回空数组"); %}
+
+### 未实现PATCH，405
+PATCH {{host}}/api/products/101
+X-CSRF-Token: {{csrf}}
+
+> {% client.assert(response.status === 405, "方法不支持405"); client.assert(response.body.code === "METHOD_NOT_ALLOWED", "统一错误分类"); %}
+
+### 请求体类型错误，415
+POST {{host}}/api/products
+Content-Type: text/plain
+X-CSRF-Token: {{csrf}}
+
+{}
+
+> {% client.assert(response.status === 415, "请求类型415"); client.assert(response.body.code === "UNSUPPORTED_MEDIA_TYPE", "统一错误分类"); %}
+
+### 我的订单，买入和卖出的均包含
+GET {{host}}/api/orders
+
+### 指定订单详情，需把orderId改为列表中自己的编号
+GET {{host}}/api/orders/{{orderId}}
+
+### 创建本人临时商品，201，响应头包含Location
+POST {{host}}/api/products
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"title":"接口边界临时台灯","description":"用于验证创建和删除响应","price_cents":4500,"category":"生活用品","support_express":false,"support_pickup":true}
+
+> {% client.assert(response.status === 201, "创建201"); client.global.set("contractProductId", response.body.product_id); %}
+
+### 读取本人刚创建的草稿
+GET {{host}}/api/products/{{contractProductId}}
+
+> {% client.assert(response.status === 200, "详情200"); %}
+
+### 仅删除上面新建的临时商品，204无响应体
+DELETE {{host}}/api/products/{{contractProductId}}
+X-CSRF-Token: {{csrf}}
+
+> {% client.assert(response.status === 204, "删除204"); %}
+
+### 已删除商品，404及JSON错误
+GET {{host}}/api/products/{{contractProductId}}
+
+> {% client.assert(response.status === 404, "详情404"); client.assert(response.body.code === "NOT_FOUND", "统一404错误"); %}

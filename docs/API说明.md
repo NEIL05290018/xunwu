@@ -1,5 +1,7 @@
 # REST API
 
+完整参数、响应字段、失败场景、状态机和事务约束见 [接口设计](接口设计.md)。本轮课程核对和取舍见 [课程与接口核对](课程与接口核对.md)。
+
 JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获得 Cookie 和 csrf；所有 POST/PUT/DELETE 带 `X-CSRF-Token`。登录后会轮换会话和 token。客户端不提供 userId/adminId；旧演示头无效。
 
 | 方法 | 路径 | 身份/作用 |
@@ -16,6 +18,7 @@ JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获
 | PUT / DELETE | /api/products/{id}/favorite | 收藏/取消收藏 |
 | POST / PUT | /api/addresses、/api/addresses/{id} | 本人地址维护 |
 | GET / POST | /api/orders | 相关订单列表/下单 |
+| GET | /api/orders/{id} | 仅对应买家或卖家可读取完整订单详情 |
 | POST | /api/orders/{id}/actions/{action} | pay/cancel/ship/receive，按买卖双方校验 |
 | POST | /api/orders/{id}/refunds | 买家申请整单退款 |
 | PUT | /api/refunds/{id} | 卖家同意/拒绝退款 |
@@ -28,7 +31,7 @@ JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获
 
 200 查询/更新；201 新建；204 成功无内容；400 参数错误；401 未登录/登录失败；403 身份或 CSRF 不符；404 不存在；409 状态或数据库约束冲突。
 
-商品 GET/PUT/DELETE 不存在时显式返回空 404；其他业务错误通常为 `{ "code": "...", "message": "..." }`。不要假设所有响应都能 `response.json()`。
+API 错误使用 `{ "code": "...", "message": "..." }`，包括商品不存在、参数绑定失败、405 和 415。204 无响应体，不要直接调用 `response.json()`。商品与订单创建成功的201响应包含指向详情的 Location。普通商品详情与 JOIN 详情对他人未公开商品均返回404。
 
 请求字段完整定义：`dto/MarketRequests.java` 及 `AuthController` 中的 record。响应定义：`dto/MarketResponses.java`。可直接执行的例子见 `requests/`。
 
@@ -41,3 +44,11 @@ JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获
 - `GET /api/queries/purchases`：当前用户购买记录及卖家昵称，名称使用订单快照。
 
 新接口均需普通用户登录，写入需 X-CSRF-Token。身份以服务器会话为准，不接受 uid 参数切换用户。详见 `课堂练习-MyBatis进阶.md`。
+
+## 2026-11-25 复核修正
+
+- 所有 JOIN 查询会检查账号存在且未停用。
+- 订单列表在 SQL 中按本人作为买家或卖家筛选；不再为查订单读取十二张表。
+- 重复 PUT 收藏保留首次收藏时间；DELETE 可取消重新待审商品的收藏，重复取消仍204。
+- 登录 role 省略时默认 USER；明确传入时只能为 USER/ADMIN，其他值400。
+- 测试在 Spring 连接数据库前验证 TEST_DB_URL 的库名以 `_test` 结尾，并在重置夹具前再次检查实际库名。

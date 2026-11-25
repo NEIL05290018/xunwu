@@ -22,7 +22,10 @@ public class AuthService {
 
   @Transactional(readOnly = true)
   public Principal login(String account, String password, String role) {
-    if (account == null || account.length() > 80 || password == null || password.length() > 72)
+    if (role != null && !"USER".equals(role) && !"ADMIN".equals(role))
+      throw new BusinessException(INVALID, "登录身份只能是 USER 或 ADMIN");
+    if (account == null || account.isBlank() || account.length() > 80
+        || password == null || password.isEmpty() || password.length() > 72)
       throw new BusinessException(INVALID, "请填写账号和密码");
     if ("ADMIN".equals(role)) {
       Admin a = admins.findByLoginName(account.trim());

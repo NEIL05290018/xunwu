@@ -56,7 +56,7 @@ public class CatalogService extends MarketSupport {
   public ProductResponse detail(int uid, int id) {
     user(uid);
     Product p = product(id);
-    require(p.seller_id == uid || "通过".equals(p.audit_status), FORBIDDEN, "商品尚未公开");
+    require(p.seller_id == uid || "通过".equals(p.audit_status), NOT_FOUND, "商品不存在或尚未公开");
     return dto(p, ProductResponse.class);
   }
 
@@ -156,16 +156,18 @@ public class CatalogService extends MarketSupport {
 
   public void favorite(int uid, int id, boolean add) {
     user(uid);
+    if (!add) {
+      // 撤销自己的收藏不依赖商品当前是否仍公开；重复撤销也成功。
+      repository.favorite().deletePair(uid, id);
+      return;
+    }
     Product p = lockProduct(id);
     require(p.seller_id == uid || "通过".equals(p.audit_status), FORBIDDEN, "商品未公开");
-    repository.favorite().deletePair(uid, id);
-    if (add) {
-      Favorite f = new Favorite();
-      f.user_id = uid;
-      f.product_id = id;
-      f.favorited_at = now();
-      repository.favorite().insert(f);
-    }
+    Favorite f = new Favorite();
+    f.user_id = uid;
+    f.product_id = id;
+    f.favorited_at = now();
+    repository.favorite().insertIfAbsent(f);
   }
 
   public ProductResponse audit(int aid, int id, DecisionInput input) {

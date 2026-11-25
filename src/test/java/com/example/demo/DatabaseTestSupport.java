@@ -8,9 +8,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 /** 所有测试只连接独立的 xunwu_test 数据库，每项测试恢复夹具。 */
 abstract class DatabaseTestSupport {
+  @DynamicPropertySource
+  static void configureTestDatabase(DynamicPropertyRegistry properties) {
+    String url = System.getenv().getOrDefault("TEST_DB_URL",
+        "jdbc:mysql://localhost:3306/xunwu_v4_test?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai");
+    String safeUrl = requireTestDatabaseUrl(url);
+    // 在 DataSource、schema.sql 和启动种子初始化之前检查，避免误连业务库后才拒绝清空。
+    properties.add("spring.datasource.url", () -> safeUrl);
+  }
+
+  static String requireTestDatabaseUrl(String url) {
+    if (url == null || !url.matches("jdbc:mysql://[^/]+/[A-Za-z0-9_]+_test(?:\\?[^\\r\\n]*)?"))
+      throw new IllegalStateException("TEST_DB_URL 必须指定名称以 _test 结尾的独立 MySQL 测试库");
+    return url;
+  }
+
   @Autowired JdbcTemplate jdbc;
   @Autowired ObjectMapper testMapper;
   private static final String[] TABLES = {

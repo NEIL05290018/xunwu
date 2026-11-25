@@ -8,6 +8,8 @@ import org.apache.ibatis.annotations.Param;
 public interface TradeOrderMapper {
   List<TradeOrder> findAll();
 
+  List<TradeOrder> findForParticipant(@Param("uid") int uid);
+
   int insert(TradeOrder value);
 
   TradeOrder findById(@Param("id") int id);

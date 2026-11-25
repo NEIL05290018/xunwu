@@ -18,6 +18,24 @@ public class TradeService extends MarketSupport {
     super(repository, mapper);
   }
 
+  @Transactional(readOnly = true)
+  public List<TradeOrderResponse> find(int uid) {
+    user(uid);
+    return repository.tradeOrder().findForParticipant(uid).stream()
+        .map(o -> dto(o, TradeOrderResponse.class))
+        .toList();
+  }
+
+  @Transactional(readOnly = true)
+  public TradeOrderResponse detail(int uid, int id) {
+    user(uid);
+    TradeOrder o = repository.tradeOrder().findById(id);
+    require(o != null, NOT_FOUND, "订单不存在");
+    Product p = product(o.product_id);
+    require(o.buyer_id == uid || p.seller_id == uid, FORBIDDEN, "只能查看自己的订单");
+    return dto(o, TradeOrderResponse.class);
+  }
+
   public TradeOrderResponse create(int uid, OrderInput input) {
     user(uid);
     require(input.product_id() != null, INVALID, "请提供商品编号");

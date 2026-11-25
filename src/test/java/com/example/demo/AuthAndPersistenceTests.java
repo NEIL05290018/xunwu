@@ -123,7 +123,8 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
         jdbc.queryForObject("SELECT title FROM products WHERE product_id=?", String.class, id));
     mvc.perform(get("/api/products?scope=mine").session(userSession(1))).andExpect(status().isOk());
     mvc.perform(get("/api/products/" + id).session(userSession(2)))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     mvc.perform(
             put("/api/products/" + id)
                 .session(userSession(1))
@@ -157,7 +158,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
             "SELECT COUNT(*) FROM favorites WHERE product_id=?", Integer.class, id));
     mvc.perform(get("/api/products/" + id).session(userSession(1)))
         .andExpect(status().isNotFound())
-        .andExpect(content().string(""));
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     mvc.perform(
             put("/api/products/" + id)
                 .session(userSession(1))
@@ -165,13 +166,13 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 .contentType("application/json")
                 .content(INPUT))
         .andExpect(status().isNotFound())
-        .andExpect(content().string(""));
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     mvc.perform(
             delete("/api/products/" + id)
                 .session(userSession(1))
                 .header("X-CSRF-Token", "test-csrf"))
         .andExpect(status().isNotFound())
-        .andExpect(content().string(""));
+        .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     assertTrue(
         catalog
                 .save(

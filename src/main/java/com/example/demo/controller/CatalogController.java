@@ -2,10 +2,9 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.MarketRequests.*;
 import com.example.demo.dto.MarketResponses.*;
-import com.example.demo.service.BusinessException;
 import com.example.demo.service.CatalogService;
+import java.net.URI;
 import java.util.List;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,40 +39,26 @@ public class CatalogController {
   @GetMapping("/{id}")
   public ResponseEntity<ProductResponse> detail(
       @RequestAttribute("userId") int uid, @PathVariable int id) {
-    try {
-      return ResponseEntity.ok(service.detail(uid, id));
-    } catch (BusinessException e) {
-      if (e.kind == BusinessException.Kind.NOT_FOUND) return ResponseEntity.notFound().build();
-      throw e;
-    }
+    return ResponseEntity.ok(service.detail(uid, id));
   }
 
   @PostMapping
   public ResponseEntity<ProductResponse> create(
       @RequestAttribute("userId") int uid, @RequestBody ProductInput input) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(service.save(uid, null, input));
+    ProductResponse saved = service.save(uid, null, input);
+    return ResponseEntity.created(URI.create("/api/products/" + saved.product_id())).body(saved);
   }
 
   @PutMapping("/{id}")
   public ResponseEntity<ProductResponse> update(
       @RequestAttribute("userId") int uid, @PathVariable int id, @RequestBody ProductInput input) {
-    try {
-      return ResponseEntity.ok(service.save(uid, id, input));
-    } catch (BusinessException e) {
-      if (e.kind == BusinessException.Kind.NOT_FOUND) return ResponseEntity.notFound().build();
-      throw e;
-    }
+    return ResponseEntity.ok(service.save(uid, id, input));
   }
 
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> delete(@RequestAttribute("userId") int uid, @PathVariable int id) {
-    try {
-      service.delete(uid, id);
-      return ResponseEntity.noContent().build();
-    } catch (BusinessException e) {
-      if (e.kind == BusinessException.Kind.NOT_FOUND) return ResponseEntity.notFound().build();
-      throw e;
-    }
+    service.delete(uid, id);
+    return ResponseEntity.noContent().build();
   }
 
   @PutMapping("/{id}/favorite")
