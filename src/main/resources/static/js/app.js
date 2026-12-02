@@ -54,7 +54,7 @@ async function favorites(){
  }catch(err){if(seq===searchSequence&&url===location.href)toast(err.message);}
 }
 
-const itemId=()=>location.pathname.match(/^/item/([0-9]+)$/)?.[1] ?? null;
+const itemId=()=>location.pathname.match(/^\/item\/([0-9]+)$/)?.[1] ?? null;
 
 async function showDetail(id){
  const admin=S.account.role==='ADMIN',seq=++searchSequence,url=location.href;

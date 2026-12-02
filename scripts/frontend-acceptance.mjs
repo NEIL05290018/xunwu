@@ -43,7 +43,10 @@ async function login(page, account, admin = false) {
   await page.getByRole('heading', {name: admin ? '管理后台' : '发现你的下一件好物', exact: true}).waitFor();
 }
 async function screenshot(page, name) {
-  await page.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode().catch(() => {}))));
+  await page.locator('img').evaluateAll(images => Promise.all(images.map(image => {
+    image.loading = 'eager';
+    return image.decode().catch(() => {});
+  })));
   await page.screenshot({path: resolve(out, name), fullPage: true});
 }
 async function noOverflow(page, label) {
@@ -57,26 +60,40 @@ try {
   await login(page, '19900000001');
   await screenshot(page, 'desktop-market.png');
   await noOverflow(page, '桌面页面无横向溢出');
-  check(await page.locator('.product-card').count() > 0, '首页显示真实商品');
+  check(await page.locator('.product-card').count() >= 28, '首页显示扩充后的演示商品');
   check(await page.locator('.product-picture img').evaluateAll(images => images.every(image =>
     image.complete && image.naturalWidth > 0 && image.src.includes('/assets/photos/'))),
   '示例商品摄影素材全部从本地加载');
 
+  await page.locator('.category-grid').getByRole('button', {name: '数码设备', exact: true}).click();
+  await page.locator('.subcategory-list').getByRole('button', {name: '手机', exact: true}).click();
+  await page.locator('.subcategory-list').getByRole('button', {name: '手机', exact: true, pressed: true}).waitFor();
+  await page.locator('.product-title', {hasText: '128GB 智能手机'}).waitFor();
+  check((await page.locator('.product-category').allTextContents()).every(text => text.includes('手机')),
+    '一级分类可展开并按细分类筛选');
+
   await page.getByLabel('搜索闲置商品').fill('机械');
   await page.locator('#header-search-form button').click();
-  await page.waitForFunction(() => document.querySelectorAll('.product-card').length === 1);
+  await page.locator('.product-title', {hasText: '机械键盘'}).first().waitFor();
   await page.getByLabel('最低价格（元）').fill('180');
   await page.getByLabel('最高价格（元）').fill('180');
   const priceResponse = page.waitForResponse(response => response.url().includes('/api/products?')
     && response.url().includes('minPrice=18000') && response.url().includes('maxPrice=18000'));
   await page.locator('#search-form button').click();
   assert.equal((await priceResponse).status(), 200);
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length === 1);
   check((await page.locator('.product-card').allTextContents()).every(text => text.includes('机械键盘')),
     '顶部搜索与价格闭区间筛选正常');
   await page.locator('.product-picture').first().click();
   await page.locator('#detail-photo').waitFor();
+  check(new URL(page.url()).pathname === '/item/101', '商品详情有独立网址');
   check((await page.locator('#detail-photo').getAttribute('src')).includes('/assets/photos/keyboard.jpg'),
     '商品详情显示对应摄影素材');
+  await page.getByRole('button', {name: '查看第2张图片', exact: true}).click();
+  check((await page.locator('#photo-count').textContent()).trim().startsWith('2 /'),
+    '商品详情支持切换照片');
+  await page.reload();
+  await page.locator('#detail-photo').waitFor();
   await screenshot(page, 'desktop-detail.png');
   const beforeEdit = await (await page.request.get(base + '/api/market')).json();
   const original = beforeEdit.products.find(product => product.product_id === 101);
@@ -96,17 +113,21 @@ try {
   assert.equal(edited.status(), 200);
   check(edited.request().postDataJSON().images[0] === '/assets/keyboard.svg',
     '旧示例编辑仍提交后端接受的原图片值');
-  await page.getByRole('heading', {name: '我的循物', exact: true}).waitFor();
+  await page.getByRole('heading', {name: '个人中心', exact: true}).waitFor();
   await screenshot(page, 'desktop-profile.png');
 
-  await page.locator('#nav a[href="#orders"]').click();
-  await page.getByRole('heading', {name: '我的订单', exact: true}).waitFor();
+  check(await page.locator('#nav').getByRole('link', {name: '我的收藏', exact: true}).count() === 0,
+    '收藏和订单使用个人中心导航');
+  await page.getByRole('link', {name: '我的收藏', exact: true}).click();
+  await page.getByRole('region', {name: '我的收藏', exact: true}).waitFor();
+  await page.getByRole('link', {name: '我的订单', exact: true}).click();
+  await page.locator('.order-row').first().waitFor();
   check(await page.locator('.order-row').count() > 0, '订单列表显示已有交易');
   await page.locator('[data-action="order-detail"]').first().click();
   await page.locator('#modal[open]').waitFor();
   check((await page.locator('#modal').textContent()).includes('订单'), '订单详情弹窗正常');
   await page.locator('#modal [data-action="close"]').click();
-  await page.locator('#nav a[href="#messages"]').click();
+  await page.locator('#nav').getByRole('link', {name: '消息', exact: true}).click();
   await page.getByRole('heading', {name: '消息', exact: true}).waitFor();
   check(await page.locator('.chat-main').isVisible(), '消息页面布局正常');
 
@@ -115,7 +136,7 @@ try {
   await page.getByLabel('商品标题', {exact: true}).fill(temporaryTitle);
   await page.getByLabel('商品描述', {exact: true}).fill('用于独立测试库的图片上传与编辑验收');
   await page.getByLabel('价格（元）', {exact: true}).fill('45');
-  await page.getByLabel('商品分类', {exact: true}).selectOption('生活用品');
+  await page.getByLabel('商品分类', {exact: true}).selectOption('家居家电/灯具');
   await page.locator('#photo-files').setInputFiles(resolve('src/main/resources/static/assets/photos/camera.jpg'));
   await page.waitForFunction(() => !document.querySelector('#publish-submit').disabled);
   const createResponse = page.waitForResponse(response => response.url().endsWith('/api/products')
@@ -124,11 +145,10 @@ try {
   const newProduct = await (await createResponse).json();
   assert.ok(newProduct.product_id);
   created.push({page, id: newProduct.product_id});
-  await page.getByRole('button', {name: temporaryTitle, exact: true}).click();
+  await page.getByRole('link', {name: temporaryTitle, exact: true}).click();
   await page.locator('#detail-photo').waitFor();
   check((await page.locator('#detail-photo').getAttribute('src')).startsWith('data:image/jpeg;base64,'),
     '新上传图片按原值展示，不被示例照片覆盖');
-  await page.locator('#modal [data-action="close"]').click();
 
   const mobile = await watch({width: 390, height: 844});
   await mobile.goto(base);
