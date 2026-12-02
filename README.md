@@ -33,7 +33,9 @@ GitHub 只同步代码，不同步 MySQL 业务数据和 `.env`。首次克隆�
 
 ### 从空数据库开始（推荐首次部署）
 
-打开 `database/create-database.sql`，把内容复制到 SQL 查询窗口，在窗口中修改数据库账号示例密码，再执行。不要把真实密码写回仓库中的 SQL。该脚本创建 `xunwu` 数据库与应用账号；应用首次启动自动执行 `src/main/resources/db/schema.sql`，创建十二张表。
+打开 `database/create-database.sql`，把内容复制到 SQL 查询窗口，在窗口中修改数据库账号示例密码，再执行。不要把真实密码写回仓库中的 SQL。该脚本创建 `xunwu` 数据库与应用账号。应用启动时通过 `src/main/resources/db/schema.sql` 初始化十二张业务表和演示导入记录表。
+
+启用 `XUNWU_SEED_DEMO=true` 的演示库启动时会导入扩充商品目录。已初始化的演示库也会补入商品，导入记录与商品一起提交。旧演示商品的介绍和图片只在对应内容仍与初始种子一致时补充。
 
 如果电脑已经有旧 `xunwu` 库且不需要复用，可**新建另一个库**（例如 `xunwu_v4`），相应修改建库/授权 SQL 和 `.env` 中的 DB_URL。不要直接删除旧库。
 

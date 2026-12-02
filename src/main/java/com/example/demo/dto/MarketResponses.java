@@ -100,5 +100,24 @@ public final class MarketResponses {
       List<ReportResponse> reports,
       List<FavoriteResponse> favorites) {}
 
+  public record AdminDashboard(
+      List<DashboardProduct> products,
+      List<DashboardImage> product_images,
+      List<DashboardReport> reports,
+      List<DashboardRefund> refunds) {}
+
+  public record DashboardProduct(
+      Integer product_id, String title, String description,
+      Integer price_cents, String category, String seller_nickname) {}
+
+  public record DashboardImage(Integer product_id, String image_url) {}
+
+  public record DashboardReport(
+      Integer report_id, Integer product_id, String product_title,
+      String reason, String report_status, String handle_note) {}
+
+  public record DashboardRefund(
+      Integer order_id, String reason, String refund_status, Integer total_cents) {}
+
   public record ErrorResponse(String code, String message) {}
 }

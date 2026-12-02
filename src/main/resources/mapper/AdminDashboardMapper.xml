@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.AdminDashboardMapper">
+  <select id="products" resultType="com.example.demo.dto.MarketResponses$DashboardProduct">
+    SELECT p.product_id, p.title, p.description, p.price_cents, p.category, u.nickname AS seller_nickname
+    FROM products p JOIN users u ON u.user_id=p.seller_id
+    WHERE p.audit_status='待审核'
+    ORDER BY p.product_id
+  </select>
+  <select id="images" resultType="com.example.demo.dto.MarketResponses$DashboardImage">
+    SELECT i.product_id, i.image_url FROM product_images i
+    JOIN products p ON p.product_id=i.product_id
+    WHERE p.audit_status='待审核'
+    ORDER BY i.image_id
+  </select>
+  <select id="reports" resultType="com.example.demo.dto.MarketResponses$DashboardReport">
+    SELECT r.report_id, r.product_id, p.title AS product_title, r.reason, r.report_status, r.handle_note
+    FROM reports r JOIN products p ON p.product_id=r.product_id
+    ORDER BY r.report_id
+  </select>
+  <select id="refunds" resultType="com.example.demo.dto.MarketResponses$DashboardRefund">
+    SELECT r.order_id, r.reason, r.refund_status, o.deal_price_cents + o.shipping_fee_cents AS total_cents
+    FROM refunds r JOIN orders o ON o.order_id=r.order_id
+    ORDER BY r.refund_id
+  </select>
+</mapper>

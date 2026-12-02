@@ -158,6 +158,10 @@ CREATE TABLE IF NOT EXISTS `reports` (
   CONSTRAINT ck_reports_status CHECK (report_status IN ('待处理','成立','不成立'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `demo_seed_history` (
+  `seed_key` VARCHAR(80) NOT NULL PRIMARY KEY
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `favorites` (
   `user_id` INT NOT NULL,
   `product_id` INT NOT NULL,

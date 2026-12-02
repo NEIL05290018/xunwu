@@ -1,6 +1,8 @@
 package com.example.demo;
 
+import com.example.demo.security.MarketAuthenticationProvider;
 import com.example.demo.security.Passwords;
+import com.example.demo.service.AuthService.Principal;
 import com.fasterxml.jackson.databind.*;
 import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.context.SecurityContextImpl;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -81,17 +85,18 @@ abstract class DatabaseTestSupport {
   }
 
   protected MockHttpSession userSession(int id) {
-    MockHttpSession s = new MockHttpSession();
-    s.setAttribute("role", "USER");
-    s.setAttribute("principalId", id);
-    s.setAttribute("nickname", "测试用户");
-    s.setAttribute("csrf", "test-csrf");
-    return s;
+    return session(id, "USER");
   }
 
   protected MockHttpSession adminSession(int id) {
-    MockHttpSession s = userSession(id);
-    s.setAttribute("role", "ADMIN");
-    return s;
+    return session(id, "ADMIN");
+  }
+
+  private MockHttpSession session(int id, String role) {
+    var authentication = MarketAuthenticationProvider.authenticated(new Principal(id, "测试用户", role));
+    MockHttpSession session = new MockHttpSession();
+    session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+        new SecurityContextImpl(authentication));
+    return session;
   }
 }

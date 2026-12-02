@@ -4,4 +4,5 @@
 <select id="conversationVersion" resultType="int">SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='conversations' AND column_name IN ('pair_low','pair_high')</select>
 <select id="adminCount" resultType="int">SELECT COUNT(*) FROM admins</select>
 <select id="userCount" resultType="int">SELECT COUNT(*) FROM users</select>
+<insert id="registerDemoSeed">INSERT IGNORE INTO demo_seed_history (seed_key) VALUES (#{key})</insert>
 </mapper>

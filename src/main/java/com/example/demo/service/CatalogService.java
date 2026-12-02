@@ -15,11 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class CatalogService extends MarketSupport {
   private final ProductRepository products;
+  private final CatalogCategories categories;
 
   public CatalogService(
-      MarketRepository repository, ProductRepository products, ObjectMapper mapper) {
+      MarketRepository repository, ProductRepository products, ObjectMapper mapper,
+      CatalogCategories categories) {
     super(repository, mapper);
     this.products = products;
+    this.categories = categories;
   }
 
   @Transactional(readOnly = true)
@@ -67,11 +70,7 @@ public class CatalogService extends MarketSupport {
         input.price_cents() != null && input.price_cents() > 0 && input.price_cents() <= 100000000,
         INVALID,
         "价格无效，金额单位为分");
-    require(
-        List.of("数码设备", "数码配件", "图书教材", "生活用品", "服饰箱包", "运动户外")
-            .contains(input.category() == null ? "" : input.category()),
-        INVALID,
-        "分类无效");
+    require(categories.includes(input.category()), INVALID, "分类无效");
     require(
         Boolean.TRUE.equals(input.support_express()) || Boolean.TRUE.equals(input.support_pickup()),
         INVALID,
@@ -86,6 +85,8 @@ public class CatalogService extends MarketSupport {
           image != null
               && image.length() <= 1400000
               && (image.matches("/assets/[a-z-]+\\.svg")
+                  || image.matches("/assets/photos/catalog/pexels-[0-9]+\\.jpg")
+                      && new org.springframework.core.io.ClassPathResource("static" + image).exists()
                   || image.matches("data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+")),
           INVALID,
           "图片格式或大小无效");

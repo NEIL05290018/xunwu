@@ -8,9 +8,9 @@ JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获
 |---|---|---|
 | GET | /api/auth/session | 获取会话信息与 csrf；未登录 role 为 null |
 | POST | /api/auth/register | nickname、phone、password；注册后自动登录 |
-| POST | /api/auth/login | account、password、role（USER/ADMIN） |
+| POST | /api/auth/login | account、password、role（USER/ADMIN），连续失败会触发限流 |
 | POST | /api/auth/logout | 退出，204 |
-| GET | /api/market | 普通用户过滤隐私；管理员获得管理视图 |
+| GET | /api/market | 普通用户市场数据，按当前用户过滤隐私 |
 | GET | /api/products | 普通用户；category、q、scope=market/all/mine |
 | GET | /api/products/{id} | 商品详情，未公开草稿仅本人可见 |
 | POST / PUT | /api/products、/api/products/{id} | 发布/编辑后待审核 |
@@ -26,10 +26,11 @@ JSON 编码 UTF-8，金额单位分。先 GET `/api/auth/session`，浏览器获
 | POST | /api/conversations | peer_id，查找或建立会话 |
 | POST | /api/conversations/{id}/messages | 会话成员发送 content |
 | POST | /api/products/{id}/reports | 举报 content |
+| GET | /api/admin/dashboard | 管理员；待审商品和图片、举报、退款摘要 |
 | PUT | /api/admin/products/{id}/audit | 管理员；agree、note |
 | PUT | /api/admin/reports/{id} | 管理员；agree、note |
 
-200 查询/更新；201 新建；204 成功无内容；400 参数错误；401 未登录/登录失败；403 身份或 CSRF 不符；404 不存在；409 状态或数据库约束冲突。
+查询和更新成功返回 200，新建成功返回 201，成功且无响应体时返回 204。参数错误返回 400，未登录或登录失败返回 401，角色或 CSRF 不符返回 403，资源不存在返回 404，状态或数据库约束冲突返回 409。登录限流返回 429，等待响应头 `Retry-After` 指定的秒数后再试。
 
 API 错误使用 `{ "code": "...", "message": "..." }`，包括商品不存在、参数绑定失败、405 和 415。204 无响应体，不要直接调用 `response.json()`。商品与订单创建成功的201响应包含指向详情的 Location。普通商品详情与 JOIN 详情对他人未公开商品均返回404。
 

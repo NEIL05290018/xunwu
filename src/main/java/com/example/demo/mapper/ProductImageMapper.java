@@ -8,6 +8,8 @@ import org.apache.ibatis.annotations.Param;
 public interface ProductImageMapper {
   List<ProductImage> findAll();
 
+  List<String> findUrlsByProduct(@Param("id") int id);
+
   int insert(ProductImage value);
 
   ProductImage findById(@Param("id") int id);

@@ -1,6 +1,7 @@
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -46,7 +47,7 @@ class MarketApiTests extends DatabaseTestSupport {
         body(mvc.perform(
                     post("/api/products")
                         .session(userSession(2))
-                        .header("X-CSRF-Token", "test-csrf")
+                        .with(csrf().asHeader())
                         .contentType("application/json")
                         .content(productInput()))
                 .andExpect(status().isCreated())
@@ -58,7 +59,7 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             put("/api/admin/products/" + product + "/audit")
                 .session(adminSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"agree\":true,\"note\":\"通过\"}"))
         .andExpect(status().isOk());
@@ -68,7 +69,7 @@ class MarketApiTests extends DatabaseTestSupport {
         body(mvc.perform(
                     post("/api/orders")
                         .session(userSession(1))
-                        .header("X-CSRF-Token", "test-csrf")
+                        .with(csrf().asHeader())
                         .contentType("application/json")
                         .content(orderInput))
                 .andExpect(status().isCreated())
@@ -79,14 +80,14 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(orderInput))
         .andExpect(status().isConflict());
     mvc.perform(
             put("/api/addresses/1")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(
                     "{\"recipient_name\":\"新收件人\",\"recipient_phone\":\"19900000001\",\"detail_address\":\"新的示例地址\"}"))
@@ -101,17 +102,17 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders/" + order + "/actions/pay")
                 .session(userSession(3))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isForbidden());
     mvc.perform(
             post("/api/orders/" + order + "/actions/pay")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isOk());
     mvc.perform(
             post("/api/orders/" + order + "/actions/ship")
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"carrier\":\"演示快递\",\"tracking_no\":\"DEMO-1\"}"))
         .andExpect(status().isOk())
@@ -119,19 +120,19 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders/" + order + "/actions/receive")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isOk());
     mvc.perform(
             post("/api/orders/" + order + "/reviews")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"content\":\"沟通顺利\"}"))
         .andExpect(status().isCreated());
     mvc.perform(
             post("/api/orders/" + order + "/reviews")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"content\":\"重复评价\"}"))
         .andExpect(status().isConflict());
@@ -139,7 +140,7 @@ class MarketApiTests extends DatabaseTestSupport {
         body(mvc.perform(
                     post("/api/orders/" + order + "/refunds")
                         .session(userSession(1))
-                        .header("X-CSRF-Token", "test-csrf")
+                        .with(csrf().asHeader())
                         .contentType("application/json")
                         .content("{\"content\":\"协商退款\"}"))
                 .andExpect(status().isCreated())
@@ -149,7 +150,7 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             put("/api/refunds/" + refund)
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"agree\":true}"))
         .andExpect(status().isOk())
@@ -168,38 +169,38 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"product_id\":101,\"delivery_method\":\"自提\"}"))
         .andExpect(status().isForbidden());
     mvc.perform(
             put("/api/products/101")
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(productInput()))
         .andExpect(status().isForbidden());
     mvc.perform(
             post("/api/products")
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(productInput().replace("18000", "-1")))
         .andExpect(status().isBadRequest());
     mvc.perform(
             post("/api/products")
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(productInput().replace("18000", "12.5")))
         .andExpect(status().isBadRequest());
     mvc.perform(
-            get("/api/products/99999").session(userSession(1)).header("X-CSRF-Token", "test-csrf"))
+            get("/api/products/99999").session(userSession(1)).with(csrf().asHeader()))
         .andExpect(status().isNotFound());
     mvc.perform(
             put("/api/admin/products/111/audit")
                 .session(adminSession(999))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"agree\":true,\"note\":\"通过\"}"))
         .andExpect(status().isForbidden());
@@ -211,7 +212,7 @@ class MarketApiTests extends DatabaseTestSupport {
     JsonNode state =
         body(
             mvc.perform(
-                    get("/api/market").session(userSession(4)).header("X-CSRF-Token", "test-csrf"))
+                    get("/api/market").session(userSession(4)).with(csrf().asHeader()))
                 .andExpect(status().isOk())
                 .andReturn());
     assertEquals(12, state.size());
@@ -221,7 +222,7 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/conversations/301/messages")
                 .session(userSession(4))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"content\":\"越权发送\"}"))
         .andExpect(status().isForbidden());
@@ -229,7 +230,7 @@ class MarketApiTests extends DatabaseTestSupport {
       mvc.perform(
               post("/api/conversations")
                   .session(userSession(1))
-                  .header("X-CSRF-Token", "test-csrf")
+                  .with(csrf().asHeader())
                   .contentType("application/json")
                   .content("{\"peer_id\":2}"))
           .andExpect(status().isOk())
@@ -238,7 +239,7 @@ class MarketApiTests extends DatabaseTestSupport {
       mvc.perform(
               put("/api/products/107/favorite")
                   .session(userSession(1))
-                  .header("X-CSRF-Token", "test-csrf"))
+                  .with(csrf().asHeader()))
           .andExpect(status().isNoContent())
           .andExpect(content().string(""));
     assertEquals(
@@ -249,7 +250,7 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             delete("/api/products/107/favorite")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isNoContent());
   }
 
@@ -259,7 +260,7 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders/202/actions/ship")
                 .session(userSession(3))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"carrier\":\"不应保存\",\"tracking_no\":\" \"}"))
         .andExpect(status().isBadRequest());
@@ -272,14 +273,14 @@ class MarketApiTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders/204/refunds")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"content\":\"申请退款\"}"))
         .andExpect(status().isCreated());
     mvc.perform(
             post("/api/orders/204/actions/receive")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isConflict());
   }
 

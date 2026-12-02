@@ -51,7 +51,7 @@ X-CSRF-Token: {{csrf}}
 > {% client.global.set("csrf", response.body.csrf); %}
 
 ### 管理视图
-GET {{host}}/api/market
+GET {{host}}/api/admin/dashboard
 
 ### 审核商品：把 111 换成实际待审商品编号
 PUT {{host}}/api/admin/products/111/audit

@@ -1,6 +1,7 @@
 package com.example.demo;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -25,6 +26,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
   @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
   @Autowired com.example.demo.service.CatalogService catalog;
   @Autowired ProductRepository products;
+  @Autowired com.example.demo.service.SeedService seeds;
   private static final String INPUT =
       """
 {"title":"数据库测试商品","description":"功能正常，有轻微使用痕迹","price_cents":4500,"category":"生活用品","support_express":true,"support_pickup":true,"images":["/assets/lamp.svg"]}
@@ -36,6 +38,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
         .andExpect(status().isUnauthorized());
     var initial = mvc.perform(get("/api/auth/session")).andExpect(status().isOk()).andReturn();
     MockHttpSession guest = (MockHttpSession) initial.getRequest().getSession();
+    String guestId = guest.getId();
     String csrf =
         testMapper.readTree(initial.getResponse().getContentAsString()).get("csrf").asText();
     String registration =
@@ -57,6 +60,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
             .andExpect(jsonPath("$.role").value("USER"))
             .andReturn();
     MockHttpSession session = (MockHttpSession) registered.getRequest().getSession();
+    assertNotEquals(guestId, session.getId());
     String token =
         testMapper.readTree(registered.getResponse().getContentAsString()).get("csrf").asText();
     String hash =
@@ -84,6 +88,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
         .andExpect(status().isConflict());
     mvc.perform(post("/api/auth/logout").session(session).header("X-CSRF-Token", token))
         .andExpect(status().isNoContent());
+    assertTrue(session.isInvalid());
     var fresh = mvc.perform(get("/api/auth/session")).andReturn();
     MockHttpSession loginSession = (MockHttpSession) fresh.getRequest().getSession();
     String loginToken =
@@ -106,12 +111,48 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
   }
 
   @Test
+  void loginLimitsByAccountAndBySource() throws Exception {
+    var initial = mvc.perform(get("/api/auth/session")).andExpect(status().isOk()).andReturn();
+    var session = (MockHttpSession) initial.getRequest().getSession();
+    String token = testMapper.readTree(initial.getResponse().getContentAsString()).get("csrf").asText();
+
+    for (int i = 1; i <= 5; i++) {
+      mvc.perform(loginAttempt(session, token, "19032100000", "192.0.2." + i))
+          .andExpect(status().isUnauthorized());
+    }
+    mvc.perform(loginAttempt(session, token, "19032100000", "192.0.2.6"))
+        .andExpect(status().isTooManyRequests())
+        .andExpect(header().exists("Retry-After"))
+        .andExpect(jsonPath("$.code").value("TOO_MANY_REQUESTS"));
+
+    for (int i = 0; i < 20; i++) {
+      mvc.perform(loginAttempt(session, token, "190321001" + (10 + i), "198.51.100.10"))
+          .andExpect(status().isUnauthorized());
+    }
+    mvc.perform(loginAttempt(session, token, "19032100199", "198.51.100.10"))
+        .andExpect(status().isTooManyRequests());
+    mvc.perform(loginAttempt(session, token, "19032100199", "198.51.100.11"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder loginAttempt(
+      MockHttpSession session, String token, String account, String source) {
+    return post("/api/auth/login").session(session).header("X-CSRF-Token", token)
+        .contentType("application/json")
+        .content("{\"account\":\"" + account + "\",\"password\":\"incorrect-password\"}")
+        .with(request -> {
+          request.setRemoteAddr(source);
+          return request;
+        });
+  }
+
+  @Test
   void productCrudPersistsAndProtectsHistory() throws Exception {
     var response =
         mvc.perform(
                 post("/api/products")
                     .session(userSession(1))
-                    .header("X-CSRF-Token", "test-csrf")
+                    .with(csrf().asHeader())
                     .contentType("application/json")
                     .content(INPUT))
             .andExpect(status().isCreated())
@@ -128,7 +169,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             put("/api/products/" + id)
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(INPUT.replace("4500", "4600")))
         .andExpect(status().isOk())
@@ -136,17 +177,17 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             delete("/api/products/" + id)
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isForbidden());
     mvc.perform(
             put("/api/products/" + id + "/favorite")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isNoContent());
     mvc.perform(
             delete("/api/products/" + id)
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isNoContent());
     assertEquals(
         0,
@@ -162,7 +203,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             put("/api/products/" + id)
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content(INPUT))
         .andExpect(status().isNotFound())
@@ -170,7 +211,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             delete("/api/products/" + id)
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     assertTrue(
@@ -189,7 +230,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             delete("/api/products/" + historical)
                 .session(userSession(seller))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isConflict());
   }
 
@@ -213,8 +254,25 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     assertEquals(
         12,
         jdbc.queryForObject(
-            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()",
+            "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
+                + "AND table_name <> 'demo_seed_history'",
             Integer.class));
+  }
+
+  @Test
+  void expandsAnExistingDemoCatalogOnceAndPreservesEditedListings() throws Exception {
+    jdbc.update("DELETE FROM demo_seed_history");
+    jdbc.update("UPDATE products SET description=? WHERE product_id=101", "本人编辑的说明");
+    seeds.initialize();
+    int added = jdbc.queryForObject(
+        "SELECT COUNT(*) FROM products WHERE audit_note='课程演示商品'", Integer.class);
+    assertEquals(20, added);
+    assertEquals("本人编辑的说明", products.findById(101).description);
+    assertEquals("家居家电/灯具", products.findById(113).category);
+    assertEquals(3, market.productImage().findUrlsByProduct(113).size());
+    seeds.initialize();
+    assertEquals(added, jdbc.queryForObject(
+        "SELECT COUNT(*) FROM products WHERE audit_note='课程演示商品'", Integer.class));
   }
 
   @Test
@@ -253,7 +311,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 mvc.perform(
                         post("/api/products")
                             .session(userSession(2))
-                            .header("X-CSRF-Token", "test-csrf")
+                            .with(csrf().asHeader())
                             .contentType("application/json")
                             .content(INPUT))
                     .andReturn()
@@ -289,7 +347,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 mvc.perform(
                         post("/api/orders")
                             .session(userSession(4))
-                            .header("X-CSRF-Token", "test-csrf")
+                            .with(csrf().asHeader())
                             .contentType("application/json")
                             .content("{\"product_id\":112,\"delivery_method\":\"自提\"}"))
                     .andExpect(status().isCreated())
@@ -301,7 +359,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders/" + order + "/actions/cancel")
                 .session(userSession(4))
-                .header("X-CSRF-Token", "test-csrf"))
+                .with(csrf().asHeader()))
         .andExpect(status().isOk());
     assertEquals("在售", products.findById(112).product_status);
     int report =
@@ -310,7 +368,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 mvc.perform(
                         post("/api/products/112/reports")
                             .session(userSession(4))
-                            .header("X-CSRF-Token", "test-csrf")
+                            .with(csrf().asHeader())
                             .contentType("application/json")
                             .content("{\"content\":\"描述不符\"}"))
                     .andExpect(status().isCreated())
@@ -322,7 +380,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             put("/api/admin/reports/" + report)
                 .session(adminSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"agree\":true,\"note\":\"核实后下架\"}"))
         .andExpect(status().isOk());
@@ -330,7 +388,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/orders")
                 .session(userSession(4))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"product_id\":112,\"delivery_method\":\"自提\"}"))
         .andExpect(status().isConflict());
@@ -344,7 +402,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 mvc.perform(
                         post("/api/conversations")
                             .session(userSession(5))
-                            .header("X-CSRF-Token", "test-csrf")
+                            .with(csrf().asHeader())
                             .contentType("application/json")
                             .content("{\"peer_id\":4}"))
                     .andExpect(status().isOk())
@@ -356,7 +414,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/conversations/" + conversation + "/messages")
                 .session(userSession(5))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"content\":\"聊天持久化测试\"}"))
         .andExpect(status().isCreated());

@@ -4,6 +4,7 @@ import static com.example.demo.service.BusinessException.Kind.*;
 
 import com.example.demo.dto.MarketRequests.*;
 import com.example.demo.dto.MarketResponses.*;
+import com.example.demo.mapper.AdminDashboardMapper;
 import com.example.demo.model.*;
 import com.example.demo.repository.MarketRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,19 +14,18 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AccountService extends MarketSupport {
-  public AccountService(MarketRepository repository, ObjectMapper mapper) {
+  private final AdminDashboardMapper dashboard;
+
+  public AccountService(MarketRepository repository, ObjectMapper mapper, AdminDashboardMapper dashboard) {
     super(repository, mapper);
+    this.dashboard = dashboard;
   }
 
   @org.springframework.transaction.annotation.Transactional(
       readOnly = true,
       isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-  public Bootstrap bootstrap(int uid, Integer aid) {
+  public Bootstrap bootstrap(int uid) {
     MarketState s = repository.snapshot();
-    if (aid != null) {
-      admin(s, aid);
-      return dto(s, Bootstrap.class);
-    }
     user(s, uid);
     // 返回工作副本并过滤私有交易数据，不泄露其他用户地址或聊天。
     for (int index = s.addresses.size() - 1; index >= 0; index--) {
@@ -80,6 +80,15 @@ public class AccountService extends MarketSupport {
     s.admins.clear();
     for (User u : s.users) if (u.user_id != uid) u.phone = null;
     return dto(s, Bootstrap.class);
+  }
+
+  @org.springframework.transaction.annotation.Transactional(
+      readOnly = true,
+      isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+  public AdminDashboard dashboard(int adminId) {
+    admin(adminId);
+    return new AdminDashboard(
+        dashboard.products(), dashboard.images(), dashboard.reports(), dashboard.refunds());
   }
 
   @org.springframework.transaction.annotation.Transactional

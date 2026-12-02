@@ -63,11 +63,6 @@ public abstract class MarketSupport {
     return o.buyer_id == uid || product(s, o.product_id).seller_id == uid;
   }
 
-  protected static void admin(MarketState s, int id) {
-    for (Admin a : s.admins) if (a.admin_id == id) return;
-    throw new BusinessException(FORBIDDEN, "管理员不存在");
-  }
-
   protected static boolean pendingRefund(MarketState s, int id) {
     for (Refund r : s.refunds) if (r.order_id == id && "待处理".equals(r.refund_status)) return true;
     return false;

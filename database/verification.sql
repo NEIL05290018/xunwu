@@ -1,7 +1,8 @@
 -- 请先在工具中选中要验证的数据库；本文件不会切换数据库。
 SET NAMES utf8mb4;
--- 1. 应为十二张表。
-SELECT COUNT(*) AS table_count FROM information_schema.tables WHERE table_schema=DATABASE();
+-- 1. 应为十二张业务表。demo_seed_history 记录演示目录的导入进度。
+SELECT COUNT(*) AS table_count FROM information_schema.tables
+WHERE table_schema=DATABASE() AND table_name <> 'demo_seed_history';
 -- 2. 一件商品不能存在多笔有效订单；正常结果为空。
 SELECT product_id,COUNT(*) FROM orders WHERE order_status NOT IN ('已取消','已退款') GROUP BY product_id HAVING COUNT(*)>1;
 -- 3. 消息发送者必须属于会话；正常结果为空。

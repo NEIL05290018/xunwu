@@ -1,19 +1,39 @@
 package com.example.demo.controller;
 
-import static com.example.demo.service.BusinessException.Kind.*;
-
+import com.example.demo.dto.MarketResponses.ErrorResponse;
+import com.example.demo.security.LoginRateLimiter;
+import com.example.demo.security.MarketAuthenticationProvider;
+import com.example.demo.security.MarketAuthenticationProvider.LoginIdentity;
+import com.example.demo.service.AuthService;
+import com.example.demo.service.AuthService.Principal;
 import jakarta.servlet.http.*;
-import java.util.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-  private final com.example.demo.service.AuthService service;
+  private final AuthService service;
+  private final AuthenticationManager authenticationManager;
+  private final SecurityContextRepository contextRepository;
+  private final SessionAuthenticationStrategy sessions;
 
-  public AuthController(com.example.demo.service.AuthService service) {
+  public AuthController(AuthService service, AuthenticationManager authenticationManager,
+      SecurityContextRepository contextRepository, SessionAuthenticationStrategy sessions) {
     this.service = service;
+    this.authenticationManager = authenticationManager;
+    this.contextRepository = contextRepository;
+    this.sessions = sessions;
   }
 
   public record Login(String account, String password, String role) {}
@@ -24,50 +44,51 @@ public class AuthController {
       Integer user_id, Integer admin_id, String nickname, String role, String csrf) {}
 
   @GetMapping("/session")
-  public SessionInfo session(HttpServletRequest request) {
-    HttpSession s = request.getSession(true);
-    if (s.getAttribute("csrf") == null) s.setAttribute("csrf", UUID.randomUUID().toString());
-    Integer id = (Integer) s.getAttribute("principalId");
-    String role = (String) s.getAttribute("role");
-    return new SessionInfo(
-        "USER".equals(role) ? id : null,
-        "ADMIN".equals(role) ? id : null,
-        (String) s.getAttribute("nickname"),
-        role,
-        (String) s.getAttribute("csrf"));
+  public SessionInfo session(@AuthenticationPrincipal Principal principal, HttpServletRequest request) {
+    return sessionInfo(principal, request);
   }
 
   @PostMapping("/login")
-  public ResponseEntity<?> login(@RequestBody Login input, HttpServletRequest request) {
-    var principal = service.login(input.account(), input.password(), input.role());
-    if (principal == null)
-      return ResponseEntity.status(401).body(Map.of("code", "UNAUTHORIZED", "message", "账号或密码错误"));
-    authenticate(request, principal.id(), principal.nickname(), principal.role());
-    return ResponseEntity.ok(session(request));
+  public ResponseEntity<?> login(
+      @RequestBody Login input, HttpServletRequest request, HttpServletResponse response) {
+    var identity = new LoginIdentity(input.account(), input.role(), request.getRemoteAddr());
+    try {
+      var authentication = authenticationManager.authenticate(
+          UsernamePasswordAuthenticationToken.unauthenticated(identity, input.password()));
+      return ResponseEntity.ok(establishSession(authentication, request, response));
+    } catch (BadCredentialsException error) {
+      return ResponseEntity.status(401).body(new ErrorResponse("UNAUTHORIZED", error.getMessage()));
+    } catch (LoginRateLimiter.Limited error) {
+      return ResponseEntity.status(429)
+          .header(HttpHeaders.RETRY_AFTER, Long.toString(error.retryAfterSeconds()))
+          .body(new ErrorResponse("TOO_MANY_REQUESTS", "登录尝试过多，请稍后重试"));
+    }
   }
 
   @PostMapping("/register")
   public ResponseEntity<SessionInfo> register(
-      @RequestBody Registration input, HttpServletRequest request) {
+      @RequestBody Registration input, HttpServletRequest request, HttpServletResponse response) {
     var principal = service.register(input.nickname(), input.phone(), input.password());
-    authenticate(request, principal.id(), principal.nickname(), principal.role());
-    return ResponseEntity.status(201).body(session(request));
+    var authentication = MarketAuthenticationProvider.authenticated(principal);
+    return ResponseEntity.status(201).body(establishSession(authentication, request, response));
   }
 
-  @PostMapping("/logout")
-  public ResponseEntity<Void> logout(HttpServletRequest request) {
-    HttpSession s = request.getSession(false);
-    if (s != null) s.invalidate();
-    return ResponseEntity.noContent().build();
+  private SessionInfo establishSession(
+      Authentication authentication, HttpServletRequest request, HttpServletResponse response) {
+    sessions.onAuthentication(authentication, request, response);
+    var context = SecurityContextHolder.createEmptyContext();
+    context.setAuthentication(authentication);
+    SecurityContextHolder.setContext(context);
+    contextRepository.saveContext(context, request, response);
+    return sessionInfo((Principal) authentication.getPrincipal(), request);
   }
 
-  private void authenticate(HttpServletRequest request, int id, String nickname, String role) {
-    HttpSession previous = request.getSession(false);
-    if (previous != null) previous.invalidate();
-    HttpSession s = request.getSession(true);
-    s.setAttribute("principalId", id);
-    s.setAttribute("nickname", nickname);
-    s.setAttribute("role", role);
-    s.setAttribute("csrf", UUID.randomUUID().toString());
+  private SessionInfo sessionInfo(Principal principal, HttpServletRequest request) {
+    String csrf = ((CsrfToken) request.getAttribute(CsrfToken.class.getName())).getToken();
+    if (principal == null) return new SessionInfo(null, null, null, null, csrf);
+    return new SessionInfo(
+        "USER".equals(principal.role()) ? principal.id() : null,
+        "ADMIN".equals(principal.role()) ? principal.id() : null,
+        principal.nickname(), principal.role(), csrf);
   }
 }

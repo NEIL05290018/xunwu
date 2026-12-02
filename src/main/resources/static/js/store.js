@@ -22,7 +22,7 @@ async function request(path,method='GET',body){
 export async function loadSession(){account=await request('/auth/session');csrf=account.csrf;currentUser=account.user_id||0;}
 export async function login(values,register=false){await request(register?'/auth/register':'/auth/login','POST',values);await initialize();}
 export async function logout(){await request('/auth/logout','POST');db=null;await loadSession();}
-export async function refresh(){if(account?.role)db=await request('/market');}
+export async function refresh(){if(account?.role)db=await request(account.role==='ADMIN'?'/admin/dashboard':'/market');}
 export async function initialize(){await loadSession();await refresh();}
 async function change(path,method,body,admin=false){
   const result=await request(path,method,body,admin);

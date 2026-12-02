@@ -8,6 +8,9 @@
   </resultMap>
   <sql id="columns">image_id,product_id,image_url</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `product_images` ORDER BY image_id</select>
+  <select id="findUrlsByProduct" resultType="string">
+    SELECT image_url FROM product_images WHERE product_id=#{id} ORDER BY image_id
+  </select>
   <insert id="insert" useGeneratedKeys="true" keyProperty="image_id" keyColumn="image_id">INSERT INTO `product_images` (image_id,product_id,image_url) VALUES (#{image_id},#{product_id},#{image_url})</insert>
   <select id="findById" resultMap="row">SELECT <include refid="columns"/> FROM `product_images` WHERE image_id=#{id}</select>
   <update id="update">UPDATE `product_images` SET product_id=#{product_id},image_url=#{image_url} WHERE image_id=#{image_id}</update>

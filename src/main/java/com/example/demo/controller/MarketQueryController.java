@@ -1,8 +1,10 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.*;
+import com.example.demo.service.AuthService.Principal;
 import com.example.demo.service.MarketQueryService;
 import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,17 +17,17 @@ public class MarketQueryController {
   }
 
   @GetMapping("/products/{id}")
-  public JoinedProduct detail(@RequestAttribute("userId") int uid, @PathVariable int id) {
-    return service.detail(uid, id);
+  public JoinedProduct detail(@AuthenticationPrincipal Principal principal, @PathVariable int id) {
+    return service.detail(principal.id(), id);
   }
 
   @GetMapping("/favorites")
-  public List<JoinedProduct> favorites(@RequestAttribute("userId") int uid) {
-    return service.favorites(uid);
+  public List<JoinedProduct> favorites(@AuthenticationPrincipal Principal principal) {
+    return service.favorites(principal.id());
   }
 
   @GetMapping("/purchases")
-  public List<PurchaseSummary> purchases(@RequestAttribute("userId") int uid) {
-    return service.purchases(uid);
+  public List<PurchaseSummary> purchases(@AuthenticationPrincipal Principal principal) {
+    return service.purchases(principal.id());
   }
 }

@@ -5,6 +5,8 @@ import com.example.demo.model.*;
 import com.example.demo.repository.MarketRepository;
 import com.example.demo.security.Passwords;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
@@ -38,14 +40,22 @@ public class SeedService {
     if (schema.conversationVersion() != 2)
       throw new IllegalStateException(
           "检测到旧数据库结构，请先备份并执行 database/migrate-v3-to-v4.sql，或新建空数据库。不会自动清空旧数据。");
-    if (schema.adminCount() > 0) return;
+    boolean firstStart = schema.adminCount() == 0;
+    if (!demo && !firstStart) return;
+    MarketState seed = new MarketState();
+    if (demo) {
+      try (var input = new ClassPathResource("demo-seed.json").getInputStream()) {
+        seed = json.readValue(input, MarketState.class);
+      }
+    }
+    if (firstStart) initializeBase(seed);
+    if (demo) expandCatalog(seed);
+  }
+
+  private void initializeBase(MarketState seed) {
     if (schema.userCount() > 0) throw new IllegalStateException("数据库有用户却没有管理员，拒绝覆盖，请检查初始化状态。");
     Passwords.validate(adminPassword);
     if (demo) Passwords.validate(userPassword);
-    MarketState seed;
-    try (var input = new ClassPathResource("demo-seed.json").getInputStream()) {
-      seed = demo ? json.readValue(input, MarketState.class) : new MarketState();
-    }
     if (!demo) {
       Admin admin = new Admin();
       admin.admin_id = 1;
@@ -67,4 +77,57 @@ public class SeedService {
     for (Report value : seed.reports) db.report().insert(value);
     for (Favorite value : seed.favorites) db.favorite().insert(value);
   }
+
+  private void expandCatalog(MarketState base) throws Exception {
+    for (User fixture : base.users) {
+      User seller = db.user().findById(fixture.user_id);
+      if (seller == null || !Objects.equals(seller.phone, fixture.phone)) return;
+    }
+    // 同一数据库只导入一次。记录与商品写入共用事务，初始化中断后可重试。
+    if (schema.registerDemoSeed("catalog-2026-12") == 0) return;
+    DemoCatalog catalog;
+    try (var input = new ClassPathResource("demo-catalog.json").getInputStream()) {
+      catalog = json.readValue(input, DemoCatalog.class);
+    }
+    for (DemoEnhancement update : catalog.updates()) {
+      Product original = base.products.stream()
+          .filter(product -> product.product_id == update.id()).findFirst().orElseThrow();
+      Product current = db.product().lockById(update.id());
+      if (current == null || !Objects.equals(current.seller_id, original.seller_id)
+          || !Objects.equals(current.title, original.title)
+          || !Objects.equals(current.category, original.category)
+          || !Objects.equals(current.description, original.description)) continue;
+      current.category = update.category();
+      current.description = update.description();
+      db.product().update(current);
+      List<String> originalPhotos = base.product_images.stream()
+          .filter(image -> image.product_id == update.id()).map(image -> image.image_url).toList();
+      if (originalPhotos.equals(db.productImage().findUrlsByProduct(update.id())))
+        addPhotos(update.id(), update.photos());
+    }
+    for (DemoListing listing : catalog.items()) {
+      Product product = Product.builder()
+          .seller_id(listing.seller()).title(listing.title()).description(listing.description())
+          .price_cents(listing.price()).category(listing.category())
+          .support_express(listing.pickupOnly() ? 0 : 1).support_pickup(1)
+          .product_status("在售").audit_status("通过").audit_note("课程演示商品").build();
+      db.product().insert(product);
+      addPhotos(product.product_id, listing.photos());
+    }
+  }
+
+  private void addPhotos(int productId, List<Integer> photos) {
+    for (int photo : photos) {
+      ProductImage image = new ProductImage();
+      image.product_id = productId;
+      image.image_url = "/assets/photos/catalog/pexels-" + photo + ".jpg";
+      db.productImage().insert(image);
+    }
+  }
+
+  private record DemoCatalog(List<DemoListing> items, List<DemoEnhancement> updates) {}
+  private record DemoListing(
+      int seller, String title, String category, int price, boolean pickupOnly,
+      String description, List<Integer> photos) {}
+  private record DemoEnhancement(int id, String category, String description, List<Integer> photos) {}
 }

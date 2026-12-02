@@ -3,6 +3,7 @@ package com.example.demo;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -185,14 +186,14 @@ class CourseMyBatisTests extends DatabaseTestSupport {
     mvc.perform(
             post("/api/products/batch-delete")
                 .session(userSession(2))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"ids\":[" + a + "],\"uid\":1}"))
         .andExpect(status().isForbidden());
     mvc.perform(
             post("/api/products/batch-delete")
                 .session(userSession(1))
-                .header("X-CSRF-Token", "test-csrf")
+                .with(csrf().asHeader())
                 .contentType("application/json")
                 .content("{\"ids\":[" + a + "]}"))
         .andExpect(status().isOk())
