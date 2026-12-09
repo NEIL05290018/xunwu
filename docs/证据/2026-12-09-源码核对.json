@@ -1,162 +1,847 @@
 {
-  "date": "2026-12-09",
-  "source_commit": "4b45940",
-  "application_version": "4.1.0",
-  "schemas_identical": true,
-  "schema_sha256": "96e3a565cc83d94cb5008b84f0a6d2b31543af3177c313df466b4f077bae377b",
-  "business_tables": [
-    "admins",
-    "users",
-    "addresses",
-    "products",
-    "product_images",
-    "orders",
-    "conversations",
-    "messages",
-    "refunds",
-    "reviews",
-    "reports",
-    "favorites"
-  ],
-  "technical_tables": [
-    "demo_seed_history"
-  ],
-  "mapper_interfaces": 15,
-  "api_method_path_pairs": 31,
-  "html_item_route": "GET /item/{id:[0-9]+}",
-  "catalog": {
-    "groups": 8,
-    "children": 38,
-    "seed_counts": {
-      "admins": 2,
-      "users": 5,
-      "addresses": 3,
-      "products": 13,
-      "product_images": 14,
-      "orders": 5,
-      "conversations": 2,
-      "messages": 4,
-      "refunds": 1,
-      "reviews": 2,
-      "reports": 1,
-      "favorites": 3
-    },
-    "additions": 20,
-    "enhancements": 13,
-    "photos": 68,
-    "catalog_photos": 54
-  },
-  "test_definitions": [
+  "version": "4.2.0",
+  "base_commit": "4b45940",
+  "files": [
     {
-      "file": "ApiContractTests.java",
-      "count": 9,
-      "tests": [
-        "bindingRoutingAndBodyFailuresUseErrorContract",
-        "itemShellAndNestedCategoryFiltersUseNormalRoutes",
-        "protectedWritesDistinguishMissingSessionFromMissingCsrf",
-        "adminDashboardOnlyReturnsDataNeededForModeration",
-        "createdLocationsIdentifyReadableResources",
-        "ordersAreAvailableOnlyToBuyerAndSeller",
-        "disabledAccountsCannotUseJoinQueriesOrOrders",
-        "repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved",
-        "unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser"
-      ]
+      "path": "src/main/java/com/example/demo/controller/AccountController.java",
+      "sha256": "ff4c5df297ad7355cb5318580d66104ed0755c1ace9bfaa87660f165ca008a57"
     },
     {
-      "file": "AuthAndPersistenceTests.java",
-      "count": 9,
-      "tests": [
-        "registrationLoginLogoutAndIdentitySpoofing",
-        "loginLimitsByAccountAndBySource",
-        "productCrudPersistsAndProtectsHistory",
-        "databaseConstraintsAndRollbackAreReal",
-        "expandsAnExistingDemoCatalogOnceAndPreservesEditedListings",
-        "builderAndRepositorySixMethods",
-        "queryScopesExcludeOtherDrafts",
-        "pickupCancelAndReportLifecycle",
-        "conversationMessagesPersistAndStayPrivate"
-      ]
+      "path": "src/main/java/com/example/demo/controller/AdminController.java",
+      "sha256": "54f2cb26bbf8d2ba3772112f438b13b63211cef03f0db411b4af84b6bad7a821"
     },
     {
-      "file": "CourseMyBatisTests.java",
-      "count": 7,
-      "tests": [
-        "mapperCrudAndGeneratedKeys",
-        "combinedRangesAndInvalidInputs",
-        "batchDeletesChildrenAndDeduplicates",
-        "batchRejectsUnauthorizedMissingHistoryAndEmpty",
-        "batchSqlFailureRollsBackDeletedChildren",
-        "joinsRespectIdentityVisibilityAndSnapshot",
-        "batchHttpRequiresCsrfAndUsesSessionOwner"
-      ]
+      "path": "src/main/java/com/example/demo/controller/ApiExceptionHandler.java",
+      "sha256": "df8d548be5c6dc2de937f5a64333a90d49a7184ce4f2b6d0459cfc245728c868"
     },
     {
-      "file": "DemoApplicationTests.java",
-      "count": 1,
-      "tests": [
-        "contextLoads"
-      ]
+      "path": "src/main/java/com/example/demo/controller/AuthController.java",
+      "sha256": "897a61604c880c1e83726c950811ef9c5ac037dd5b0d30ca33c8b768aef27dc3"
     },
     {
-      "file": "MarketApiTests.java",
-      "count": 5,
-      "tests": [
-        "completeTradingLifecycleAndSnapshots",
-        "rejectsSelfPurchaseInvalidRequestsAndUnauthorizedEdits",
-        "scopesPrivateDataAndDeduplicatesConversationsAndFavorites",
-        "failedShippingRollsBackAndRefundBlocksReceiving",
-        "concurrentBuyersCannotReserveSameProduct"
-      ]
+      "path": "src/main/java/com/example/demo/controller/CatalogController.java",
+      "sha256": "24296a56e04b87a0a6b256cda44717c6206106bc7703143db442e299ec1c51c5"
     },
     {
-      "file": "MyBatisMappingTests.java",
-      "count": 6,
-      "tests": [
-        "dynamicSqlBindsValuesAndMapsFields",
-        "generatedKeyAndDatabaseImageFailureRollback",
-        "actualInitiatorAndConcurrentReverseConversation",
-        "credentialsAreMappedButNeverSerialized",
-        "selfPickupAndShippingDatabaseConstraints",
-        "pickupTradeCompletes"
-      ]
+      "path": "src/main/java/com/example/demo/controller/CommunityController.java",
+      "sha256": "3faddcf8d25f9b78ef2bcb41c6eb8dfd050c148846d7066b67dba2beeabcdb21"
     },
     {
-      "file": "TestDatabaseSafetyTests.java",
-      "count": 2,
-      "tests": [
-        "acceptsExplicitTestDatabaseNames",
-        "rejectsBusinessOrMissingDatabaseBeforeConnecting"
-      ]
+      "path": "src/main/java/com/example/demo/controller/ItemPageController.java",
+      "sha256": "9f4adfaa8b7121a2ed82cc4224b5849dc5567959413412ed91289da30f000ff4"
+    },
+    {
+      "path": "src/main/java/com/example/demo/controller/MarketQueryController.java",
+      "sha256": "1c1c5a17b42ffe593868c10c77dc7f92b32ae6d423dc3db79f8df5183b730ec0"
+    },
+    {
+      "path": "src/main/java/com/example/demo/controller/TradeController.java",
+      "sha256": "da25efc942f9ccc5b475b0f3a90d6b13aab45d64f61479e306224e904850a16a"
+    },
+    {
+      "path": "src/main/java/com/example/demo/DatabaseStartup.java",
+      "sha256": "9886d134a5fd4bc1a68060b0ff71281847e44f9203dc9a83c3f383a535cecbec"
+    },
+    {
+      "path": "src/main/java/com/example/demo/DemoApplication.java",
+      "sha256": "a3f17cc30de838a7e73692e5de81e9aba66bf612da210b84c35f5941f8f7ec98"
+    },
+    {
+      "path": "src/main/java/com/example/demo/dto/JoinedProduct.java",
+      "sha256": "d278ab45c682b3bcd823bbf398e56e45641ea2989576efba84239027b99fbc78"
+    },
+    {
+      "path": "src/main/java/com/example/demo/dto/MarketRequests.java",
+      "sha256": "ad17deb29886135ffdc78d531fd5cfbc859c3a9caffefc096f3c40f935485291"
+    },
+    {
+      "path": "src/main/java/com/example/demo/dto/MarketResponses.java",
+      "sha256": "39901339f2efb02419ee62f614f4fd0361073d28ff98524fc414111cd1151573"
+    },
+    {
+      "path": "src/main/java/com/example/demo/dto/PurchaseSummary.java",
+      "sha256": "601d5546b1a02fc26616e0288d710ae802d91a029fe8e041197ac2cadfdeda6c"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/AddressMapper.java",
+      "sha256": "d0c9b9595c482123eddfef4adcc9357f5e02768c6f08c7bca98d639c1b02a288"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/AdminDashboardMapper.java",
+      "sha256": "14deb80693e4509104cb5a3fd3cee7b393b784595b6f5437d6c60d68dc71f2e4"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/AdminMapper.java",
+      "sha256": "75a3889b21ce4c79180ad4e19eee1942470bf86dce0132862fe667f0879559c3"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/ConversationMapper.java",
+      "sha256": "d70a740f2957220899a2d8eaf22b107f7738ee945a7b863ed233c850fe060e63"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/FavoriteMapper.java",
+      "sha256": "ee5c9b1eca7acba0ff9fdbdd44a96d2d6200bd0cbb9b05492a5898468acb8562"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/MarketQueryMapper.java",
+      "sha256": "4f747410475586f3e93bcee83431a79cfb788761882ed9470955ee70e81e944f"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/MessageMapper.java",
+      "sha256": "2cda5f203012db4149fb78555d64be3eb95518988dee4fe38d5b107cd0ce25ab"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/OrderEventMapper.java",
+      "sha256": "81171b6f20103d7e22116695aacb46b67d7a38b1299cd67fb5df062a8e676796"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/ProductImageMapper.java",
+      "sha256": "18ae995053b01fb2844a45f6b188cd647bf40427eefd75e73c051c703417273e"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/ProductMapper.java",
+      "sha256": "7bc6de26377cc816ca2bba8d13170f149f7144f65a289760a9be49b7a971f59e"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/RefundMapper.java",
+      "sha256": "af93097183cb8c6bd23ebd70b656fc33086b672a5729fb25b2a076e8ab7af275"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/ReportMapper.java",
+      "sha256": "7ef995ea6d3e5ffb5d03b97161dad918c9ca438b507f070ad474d2e084b8c8f1"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/ReviewMapper.java",
+      "sha256": "319740f88ed44b945e8725b3748beff5235c04c37612427ece5d6dbd93c2e472"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/SchemaMapper.java",
+      "sha256": "9491bd0abc4067017d07979264e83d2a570140e373999681fae77fc3cbcd8314"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/TradeOrderMapper.java",
+      "sha256": "1cbccbb80498a864d1956856e05e92fe62854ded91692ce79c98120094b4c25c"
+    },
+    {
+      "path": "src/main/java/com/example/demo/mapper/UserMapper.java",
+      "sha256": "5397e22006d620aea9e6f6d5ecf850070b9b43fda3e9f980e5efb4537c9a1d00"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Address.java",
+      "sha256": "767d41eabaca914dd04e7d15062ddac9f1b42cee1fb73b1a102fa305a03d6f61"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Admin.java",
+      "sha256": "ef14fabccc65465189b10372923f643cb3fbcf7eab3729333800137202a7acca"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Conversation.java",
+      "sha256": "aa80144fd4c61513c82be5869ead84ac526ca603ac0c5b60843e0e57b0a9e9ca"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Favorite.java",
+      "sha256": "d1792ef2e11238baa52d7edfcff9bcb52284c1d40669ac8d8851140b57246474"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/MarketState.java",
+      "sha256": "661b4044ba905f0d3ecca645339556de0d914f3e2d478ca9dd7d0dcd30a8ec13"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Message.java",
+      "sha256": "7d270cb56124d1553993cd2605ac92098bdeaaf46881b9e3bb97eacce98f1dee"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/OrderEvent.java",
+      "sha256": "11f85f0effcdee11952e38f7eee5698b1ea4a34b9b6ea66ef43a0c516e8c8c7e"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Product.java",
+      "sha256": "b5d24c89fc8f8a6d61b1d11e3b3b275d853f557797a0829cfaa1e4ff2e53561f"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/ProductImage.java",
+      "sha256": "bad3d0fb5147b2b12a61d8687e6ffcac6ad63569f323047cb0f5322dbca73fe5"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Refund.java",
+      "sha256": "56eaf20e28db704bb0d7362242bff64510994e1c4c9c699c4632ed24733c3465"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Report.java",
+      "sha256": "47d516b78202cb4fa5d996ae72e4a4048951f39b3f58b2cc852e6419865c8390"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/Review.java",
+      "sha256": "9e229353c180bc25cf14781b08357fb68bcf6047041075b944ddcea8f47e821d"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/TradeOrder.java",
+      "sha256": "7cd7d755dc6f697296bf4ca9db592a9387e3683810ddc5dbf10fcda894c3d74b"
+    },
+    {
+      "path": "src/main/java/com/example/demo/model/User.java",
+      "sha256": "d80d47adf502f813a0373f5b5ecabc92e08e3b2eedd9eb255b80fa56403d381b"
+    },
+    {
+      "path": "src/main/java/com/example/demo/repository/MarketRepository.java",
+      "sha256": "8a48fb0030c9e7b45e1ed9db9e9ec17dfbf830c707b6330fd7e511c24e8cfac4"
+    },
+    {
+      "path": "src/main/java/com/example/demo/repository/ProductRepository.java",
+      "sha256": "c544a8f968fb705b9ef3395c503b6581603ec9c8a0b31c9712a5a060a8535b76"
+    },
+    {
+      "path": "src/main/java/com/example/demo/security/LoginRateLimiter.java",
+      "sha256": "8040f29ce153363794b94031d0d9d919f18e817454930ce7780156aaa62df9c0"
+    },
+    {
+      "path": "src/main/java/com/example/demo/security/MarketAuthenticationProvider.java",
+      "sha256": "1b70e3137c2bfa8c5c9b4b98ef568cbf466313297f0a574b8e8a916ccb73ca84"
+    },
+    {
+      "path": "src/main/java/com/example/demo/security/Passwords.java",
+      "sha256": "7a098ef88107e1a6eceb95e2d926f7fc50d15e79f420c26731a7232a2c3f71dc"
+    },
+    {
+      "path": "src/main/java/com/example/demo/security/SecurityConfig.java",
+      "sha256": "ce5c25ab1c03128ac14e4c618b19055ef0a45e14c15fdb050141d1d75ec0ab71"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/AccountService.java",
+      "sha256": "34e3a76e835f24d0cd741642470f1d146ed320ac717bde7d96604bb25e061cc0"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/AuthService.java",
+      "sha256": "268f73cea5e906e6d7e3f12fe9d1a834da1b16d77b3d6495dd94e3b0f88df78c"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/BusinessException.java",
+      "sha256": "4c5367887b3ae06e63b27b901981634c98ea7ac017622f3c5d75a5721ecaab46"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/CatalogCategories.java",
+      "sha256": "daba99dae8ea936cfac78c9ee64195066858c35ed87705702c38f8a2925daaed"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/CatalogService.java",
+      "sha256": "95544fdff91b11e1aa3483abe29000c630f027f4edd02417ba1b9ee82d9f060d"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/CommunityService.java",
+      "sha256": "b27053b8f4270a44d848bc1636010bcb58ae3d2e75bee8adee2b6f737b169386"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/MarketQueryService.java",
+      "sha256": "b88ed1c635466cdde9de602736cd8040934d0a5791e5fd3bd4bef495b6fa726b"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/MarketSupport.java",
+      "sha256": "723bfefeb09b64a44efe7bd8e97ba82eb4aeed2671b3ddeee2bd24ffb9bb574a"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/OrderExpiredException.java",
+      "sha256": "67881aab0e81e8b5f6ec613d0f0e366efab222aa29f551022cb30ceb504925a9"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/OrderExpiryJob.java",
+      "sha256": "42aa3bab2870324acdc5ae25ff9cd441095878790dcdc2f0f5aec2714c88ddf6"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/OrderWorkflow.java",
+      "sha256": "4dd255b153ca4560a2420f20495d116522c470b59c5d71b9f0ede373a026ef22"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/ProductImages.java",
+      "sha256": "16ec233de2f5ff657f28b2a988d74e928129d9896e6ca2a5929ce7e211c62e6f"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/SeedService.java",
+      "sha256": "4166246c04dfad2f6ba658fe6bfa9f8f366e2249d022a5389128ac1a4a608380"
+    },
+    {
+      "path": "src/main/java/com/example/demo/service/TradeService.java",
+      "sha256": "f6b9f1fd6fdec45629d0c75e39db029054c7dcd2b09bf66833fd963fcd57cecd"
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "sha256": "75d47d0f74b3152c60bbf4119ef78c48573bfaa3242c60b4f3f48c1c740f1258"
+    },
+    {
+      "path": "src/main/resources/db/schema.sql",
+      "sha256": "3513a7b8cd49a5219a01a52506634854cfe7e1051d96984189e3613f12e63627"
+    },
+    {
+      "path": "src/main/resources/demo-catalog.json",
+      "sha256": "c5864db2a9d680af6c4fcf9ef85bfd2892ff68747c575eaa00dc0daf37f2c1e5"
+    },
+    {
+      "path": "src/main/resources/demo-seed.json",
+      "sha256": "ceddef0bdc54086af860e3f8fb3f916808896826096fbe0aacc7c76829619ed9"
+    },
+    {
+      "path": "src/main/resources/mapper/AddressMapper.xml",
+      "sha256": "4f47f3c6cdbbcb49b6a808b5523f47e31f88ed29460e4d495fb322aa68ceba86"
+    },
+    {
+      "path": "src/main/resources/mapper/AdminDashboardMapper.xml",
+      "sha256": "bd46e512c6c88d84730c12bf7f92ae1dc28420b2c3ffba982ba8dda482ef7c28"
+    },
+    {
+      "path": "src/main/resources/mapper/AdminMapper.xml",
+      "sha256": "36159ab1a6a9fadd10b17cf62be5daf92be9355120756e54e1d95a6a6fa53b9e"
+    },
+    {
+      "path": "src/main/resources/mapper/ConversationMapper.xml",
+      "sha256": "fcab1c4b4ea13d4f9ccb737a209464925fb47dd093b1ac62072336d0b4df150e"
+    },
+    {
+      "path": "src/main/resources/mapper/FavoriteMapper.xml",
+      "sha256": "702bce464e4886c0da0ee6dbe27078bc2989eeba5b0830ba7e445366d7232b77"
+    },
+    {
+      "path": "src/main/resources/mapper/MarketQueryMapper.xml",
+      "sha256": "dd6b2ebce3de654cb738690e0f41dae13347cdbe00851a6f12b807795253ec65"
+    },
+    {
+      "path": "src/main/resources/mapper/MessageMapper.xml",
+      "sha256": "8a005edf2cef1d3a6acf24ca880c55a21a90191467ec31bed6b8867f9bc8569c"
+    },
+    {
+      "path": "src/main/resources/mapper/OrderEventMapper.xml",
+      "sha256": "85873c1f85b1ded59b72026a73809d54049d89691384915eca3900401281dec5"
+    },
+    {
+      "path": "src/main/resources/mapper/ProductImageMapper.xml",
+      "sha256": "9d9ac1665d798a962686b1d4aa148590abbafdba2b930c5a23b39d823d2600c9"
+    },
+    {
+      "path": "src/main/resources/mapper/ProductMapper.xml",
+      "sha256": "c37aac9dd233b48173ea1edb4e1b775abf98e9defaeb787fae8634d139f76495"
+    },
+    {
+      "path": "src/main/resources/mapper/RefundMapper.xml",
+      "sha256": "7ee9e8b1ef03baae3cc2fec294aa2400d4a367081904ff75fe0c9ca9b0a4be63"
+    },
+    {
+      "path": "src/main/resources/mapper/ReportMapper.xml",
+      "sha256": "37bb0c7860c7e3f8f0cedb4a48b9493de3d8a9dde490d74a96eea1e6952359bb"
+    },
+    {
+      "path": "src/main/resources/mapper/ReviewMapper.xml",
+      "sha256": "73b6f5474604ad0b8b1f507697034e15daf853e760d799e41c500b5e0a7820df"
+    },
+    {
+      "path": "src/main/resources/mapper/SchemaMapper.xml",
+      "sha256": "40b72b78376b12f8f580ec96bc1c70df478a780ee796f7a2abe5d776f2a80ab4"
+    },
+    {
+      "path": "src/main/resources/mapper/TradeOrderMapper.xml",
+      "sha256": "6eda7dc8f28ddcd9a6e6a036ae067f667c2aae557e5be4e9ac5e9f8c6864f487"
+    },
+    {
+      "path": "src/main/resources/mapper/UserMapper.xml",
+      "sha256": "dcebbd9de3050f4075de8882e7f5891ab106692f2eb13f20a45fd04f64465846"
+    },
+    {
+      "path": "src/main/resources/static/assets/bag.svg",
+      "sha256": "581cc56ac71300adde46b3694cc5e52eb2992a1fd3351c197cc3b9c534e67d5e"
+    },
+    {
+      "path": "src/main/resources/static/assets/bike.svg",
+      "sha256": "3f2436a86bba51d5ba0109b8a3baf536e8eb1fbf38cf08adc856a05280f95673"
+    },
+    {
+      "path": "src/main/resources/static/assets/book.svg",
+      "sha256": "4ab4b5c846c7f014630486dbf8ccf88ba5739885a87f08c217374d9545de91ec"
+    },
+    {
+      "path": "src/main/resources/static/assets/camera.svg",
+      "sha256": "382e4da13d3e590bbb28a2e6266dcc767fe4ba83ad8f9228251abf2e0218bbf0"
+    },
+    {
+      "path": "src/main/resources/static/assets/coffee.svg",
+      "sha256": "0c198814c8fc0274256680beb065a228ae79d5e24975c626822b1b5d7736a7e5"
+    },
+    {
+      "path": "src/main/resources/static/assets/headphones.svg",
+      "sha256": "555bd5bac49ffa4bcac7aec33be0c9cae3a623f9131245f0ed704964c2549ca2"
+    },
+    {
+      "path": "src/main/resources/static/assets/keyboard-detail.svg",
+      "sha256": "9659f7e717a441072650bcd1cec4e6b9fcfce567bf2787b2adb4460403383842"
+    },
+    {
+      "path": "src/main/resources/static/assets/keyboard.svg",
+      "sha256": "6771240142756433a65ae633c0e352816febe964dd9046af1fc01b193820fc07"
+    },
+    {
+      "path": "src/main/resources/static/assets/lamp.svg",
+      "sha256": "23fda2c195c37177509cbc7f1e10433bf94298b48d2fc4a7a0349124e97797e8"
+    },
+    {
+      "path": "src/main/resources/static/assets/logo.svg",
+      "sha256": "0c77782dd9fbe5b00c9671909dde0bc48c45ae587b5666600fa97f24032710f1"
+    },
+    {
+      "path": "src/main/resources/static/assets/monitor.svg",
+      "sha256": "1e16bcd79b5d3c1a69218bf3f5703a023c1864a90d8dac07dc49ee5abd00462a"
+    },
+    {
+      "path": "src/main/resources/static/assets/mouse.svg",
+      "sha256": "849f9ce7be7de4775c25b9dcaad8d8c4a7dbd12bbf3b8735a3836ed5c57bf23e"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/backpack.jpg",
+      "sha256": "068df13c9d062bb3fae26b10a843c20837653606cd5778dd85997677c2af5696"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/bike.jpg",
+      "sha256": "a02ed580bbd4fffb9a47febf13b0bda91fe45188c8554b20ac63bca6cf3e7070"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/book.jpg",
+      "sha256": "458d10ccc8bb421941eb012df3b7af36b1cef9dbe3a50db4f1d8a8a70201647d"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/camera.jpg",
+      "sha256": "dbc18f9e5b4f737bc34700289406f02cec64227e2b812b1eb982a772226f162f"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-10445217.jpg",
+      "sha256": "faa1594b6eb5afc1ba57073e2ae916e65a380127c68b267bca10bc4a23074e4c"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-10667388.jpg",
+      "sha256": "3204697b6281478a0abe89cb94424029a671ebd8dfd2a52097620197a00078fc"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-10695713.jpg",
+      "sha256": "d96a7ed031adee91f4876576319fdbab8db951dd5dbb377d0e620bc1891e15b4"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-10919579.jpg",
+      "sha256": "e879b322bdb20f94698e7cdd12e63d4ac31e7739c3d020b2fbde265182a93510"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-11045874.jpg",
+      "sha256": "d08f06bd9f0ba34e818bd43351d3e0a8512c16853fac08fd27dacad930fd1d84"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-11577992.jpg",
+      "sha256": "cd705e781db2a4958380c31ccd59ff113bb319bb2b8978703dde1baafad02849"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-11690570.jpg",
+      "sha256": "e1f5079799643c5e00eb8e4825dd619ad5aca980b06fca04f2df6f770aff9e1b"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-12116184.jpg",
+      "sha256": "4fd3c4ef18bbcfb38f26ceb0e14bdaacd90c4f53ae6f9ae6323b6b511e3b5fec"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-13095270.jpg",
+      "sha256": "35e8d178edbc9956de8add9d9f4839fbfa29ba0ccffc0ea1ed2cfcd5cfa3a124"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-13415389.jpg",
+      "sha256": "b725eefc6e4ed84163918eb2d4366d8cc8c57d008200005a28e47d98724efa5e"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-14074699.jpg",
+      "sha256": "19f719e3daa5b1477d6ebc38cd666d2b075a5f44fc75bd5815f9cd3a5d021d98"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-14844400.jpg",
+      "sha256": "50c464cad3549e6d02a72da9d78fd64503276f6693f4394b95bae40350684938"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-14887213.jpg",
+      "sha256": "c0a1f63e8b6324f577b22fab970d125193b35f3ac17da30797f42e16fe942128"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-15673108.jpg",
+      "sha256": "d48e93fee679fdfb70bc838ac0de9cf25adc54d8d9896bcc5244af1a58af330a"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-16168364.jpg",
+      "sha256": "18aadc224229c9959aba0ee7fb80bf270dfa840f68258a61f348c1996abab8d5"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-16168366.jpg",
+      "sha256": "1e0f96780fda2f8f9af5ff67c76d49cdaad09c0bcb02a4e73e3c20711a2ffc1e"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-19904813.jpg",
+      "sha256": "d29e97e5afb768c2656ad02bcd6e881ee270a0e7fe27a0f124bb20b58fd572f3"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-2228587.jpg",
+      "sha256": "2383c9d5df75f1bfabdc7e9ad5619e44b19b51aec7a01f4bba5a532c5d8000c3"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-23228196.jpg",
+      "sha256": "e117d18781b2329e87fdc4c7fd3b0b0a0cb402be4d1cfde142ea55f3bd31fb0e"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-2465878.jpg",
+      "sha256": "72e1f7f2fa92675d6488e8eb0e788a1cef79097f270e983cd89ac48240c2248c"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-27084012.jpg",
+      "sha256": "fca17c06a781d8fbc18e77454434d7e650436acb49fe7152886f020f53f48349"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-28642405.jpg",
+      "sha256": "09191e7dabcd52b358aa8207554304c33762628482901413f7bf3a77e52c4972"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-29619143.jpg",
+      "sha256": "854db782d8f9bccf59c6f5b337575379a858746d42276d90e4ddd61782292e0c"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-29711663.jpg",
+      "sha256": "ce23ee8c8cae19bbd7091b58e658401bdfc52a7cba4f3933a406b597186279e4"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-30382341.jpg",
+      "sha256": "4c6b20178c0cb027116796a7d5323a08f2f19ec2901bef67c2aaa2d248510faa"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-30563256.jpg",
+      "sha256": "cda28798b1286b88361dac743db98d17e81f39c2ef3a31123759e4113c8bdc49"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-3192175.jpg",
+      "sha256": "0304695c35b4bc097c61e3dedab3429b4688389910802a65d4f9d52d5868343d"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-31950665.jpg",
+      "sha256": "4fde496d5f2a0bc1d4e8d9454862f64b033ab75e5a0dfba5b39f32c65ae7f0a3"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-32313567.jpg",
+      "sha256": "0799aa2be1982d906b5ece0f1bd6ef6fe739295fa61f2b15a85ec74854a3331b"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-32313568.jpg",
+      "sha256": "deb51b8d79e64034d196e2d36335ea286696590cc9ed9510fdc56ef5ccce510d"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-32698507.jpg",
+      "sha256": "50cda61945d22a7b1ac5d47c94646fbf2156a7ec9884089f75a989cd66899fa2"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-34198195.jpg",
+      "sha256": "2874cc61521bac1ad4c94438e74afd709fb3fc76d71a21070bc43d2ae31cd2ff"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-3521937.jpg",
+      "sha256": "75e107dfb37d47a73040fcd73b981dd7543e764c05686ec233dbc410ef0ceb37"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-35436825.jpg",
+      "sha256": "623695143bb15d2b2d389895407505a8318571cb5c207f8bfbf0793101d4ee1a"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-362135.jpg",
+      "sha256": "47d218e0f1104b94f79aeee64afa30f65cb2eb9d3f68e96edfc0cdf80f59d8f2"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-37210791.jpg",
+      "sha256": "c02613468126eaac2c88a5511eaad7dcacefd54c8c99ac2adb93cbb322c687bd"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-3847567.jpg",
+      "sha256": "29b9a6dd64e51337dd9da5ef99487caa610c2c95ae2804c591464e4b41b36af9"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-3847574.jpg",
+      "sha256": "ea1979bf0762fe21dd950afc594c2240e0d7ea397a0b4b58ac1689b18b9bf4b0"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-38781114.jpg",
+      "sha256": "bd69214e44dffc49890c01f195e3b9dea75df5bf6695556641dbe539ba1438a0"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-40843846.jpg",
+      "sha256": "73a44c12a941016d365b2926c928d1ee40802908871b1dfff7e4d65718dcb074"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-4211331.jpg",
+      "sha256": "c86ec17772aa09dde93b958f4d693b29571cb1813186ef753c1c9f9ee0675a40"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-4211339.jpg",
+      "sha256": "733c6e50a22cb7068d2057a65706c460661896859171ece518ac2218c3f5ba0f"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-4792353.jpg",
+      "sha256": "04c21156a479a67d9837f0ae37db41de356efa151ddb6f3f2ab555d3217823d7"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-5206034.jpg",
+      "sha256": "feb19ce7caa145039a2e23013dbe27ea58303a7a9e473a5859f0235bd5caa50d"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-5334179.jpg",
+      "sha256": "ac460f741b920c053ec7a2a625125d63df61a6ed15e112c37a26d14ff35fcaa6"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-6023354.jpg",
+      "sha256": "368efdb97df3ba689afa5a54ea4abe2001b50e527a9070876eb80b76b6035338"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-6260581.jpg",
+      "sha256": "b4c57bd711885313bc2e9eb70035f16d9a7c626fb23067821d87829b52c55828"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-6717551.jpg",
+      "sha256": "c48bdb23220a0f4292d2a74914dc18ef7414e2a01c5c5a66eab7d9838c4091a6"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-6800557.jpg",
+      "sha256": "953c274249e4b33b4896c70ffc019dc868b5c88cc6a8e5b44c0b8d764bcfece5"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-7776901.jpg",
+      "sha256": "dd15e081357d6a6767a9e098368a16196bc7054102146e20443ffdced9154e42"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-7862240.jpg",
+      "sha256": "b675b97970acae2e0c45e9d9abf30c833dc2d5cad33998c5647c496291357453"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-8289844.jpg",
+      "sha256": "f419803535af1d9babc39e4960a716a17fd4ee693f419fa9c643a516c3da2efa"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-8414344.jpg",
+      "sha256": "1e077d5b12fc61bf5c17141924b04f9ab18ae68285955b818a69cd263e97cdba"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/catalog/pexels-9043622.jpg",
+      "sha256": "018d6f40cbc14b6b2593cba024103d8e73d3ec6ba60923570e1447fb0e4e92ee"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/coffee.jpg",
+      "sha256": "9026dce3fe3382f9fe4ded3a3cad7589eb04f022f618534f989a849d1ee7ed25"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/headphones.jpg",
+      "sha256": "6a02ba520cd9349345d75cfaaad1a137ccd54d15fb02888e402a9cc6df333db5"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/keyboard-detail.jpg",
+      "sha256": "3b2d3a3726c38e9a278219a059b0f6b7fe9500c4c73ef5533c073f74bd70108f"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/keyboard.jpg",
+      "sha256": "4f5dade81c69679d30e37fd3a8b5fa1c63ebeabd16f446a7c1670e64b52a4964"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/lamp.jpg",
+      "sha256": "bfb30cb60a94fad7a471f2a790ca74150ca0ac768fe8a5521b0d567a71c46692"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/monitor.jpg",
+      "sha256": "6781b3c94964b7cc4abe369b8cfb3156721568a2a6643f7b83880b71dc17f62d"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/mouse.jpg",
+      "sha256": "02277ece9aa3f10a95f2ddd732cc94fbbab648bbd7516e9c7fc3bd1e8610a437"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/router.jpg",
+      "sha256": "a4c3ed0f3000b1e812ed07b0d183463481fdd8d179a816a847817fdd3b2f9fb3"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/speaker.jpg",
+      "sha256": "e3f47d0003c67ec8786a53b4f2a82f78878410a997215b7c008dea2763b14bb8"
+    },
+    {
+      "path": "src/main/resources/static/assets/photos/tote.jpg",
+      "sha256": "2b56e769450f86a6e2acc9a15f2a4e0a0e5a2f2921c16da02f21e73217847a31"
+    },
+    {
+      "path": "src/main/resources/static/assets/placeholder.svg",
+      "sha256": "e589aa9c90deb96bb5b76c2015e4e8e4ff0f2eb9e103cce2e1d1cca38a5d641e"
+    },
+    {
+      "path": "src/main/resources/static/assets/router.svg",
+      "sha256": "32e9c597b285545848dc77d5027c7b1d60c2cf9142b2c0123906136cca4427ed"
+    },
+    {
+      "path": "src/main/resources/static/assets/speaker.svg",
+      "sha256": "0336b741f8e3cd5e8ee20f28f737cdf61ad7994fdd29e40a9c222d9dc0a9cdbf"
+    },
+    {
+      "path": "src/main/resources/static/css/app.css",
+      "sha256": "63c355ec1f61a2658d803cee7911e48b3ff1dfe87734f4f8d47b89af3e2c8a00"
+    },
+    {
+      "path": "src/main/resources/static/css/market.css",
+      "sha256": "5a4586a002cc0da40620006e0269e31a4f8edf37db3c58f2c89b499418b6e034"
+    },
+    {
+      "path": "src/main/resources/static/data/categories.json",
+      "sha256": "523d5a8d05e02f3619d56051b63260b288806b751b9893d5347b645f98fe58b0"
+    },
+    {
+      "path": "src/main/resources/static/index.html",
+      "sha256": "6e802e6a9b61379763edda2adb310d541f65a2baa2c1b2d4286ce8589a1bde0d"
+    },
+    {
+      "path": "src/main/resources/static/js/app.js",
+      "sha256": "157f2adc864ad8f749a5c3d34834354ef7f2f603c287fb59ebc71edd44da02b2"
+    },
+    {
+      "path": "src/main/resources/static/js/business-ui.js",
+      "sha256": "cd3f3fde7ade68c8912632b1a9f44138f242b9b601f1b3c986fc7458a64b4886"
+    },
+    {
+      "path": "src/main/resources/static/js/catalog-ui.js",
+      "sha256": "171f99d873c063af087c9bb1eb23e06ec793be726647ce7f865946c409e58315"
+    },
+    {
+      "path": "src/main/resources/static/js/chat.js",
+      "sha256": "8d6f4828ef63a716c61ff23845610db25ffe85a0bbb562de9232a1c29c9cd771"
+    },
+    {
+      "path": "src/main/resources/static/js/product-media.js",
+      "sha256": "76de73cd67d88bff9fc9fc8c3b18e0edd8a47bd82b7801ccc5c8ae98b6616028"
+    },
+    {
+      "path": "src/main/resources/static/js/store.js",
+      "sha256": "a9c764bf42581f6163b524b5fbcc9cfe59dc2dc699f1867732e54444869d399e"
+    },
+    {
+      "path": "src/main/resources/static/js/ui.js",
+      "sha256": "2256d2c6bb95089dbf6e9be222dc4e6717c697f8f12f74ef4e152b15fc20e7d7"
+    },
+    {
+      "path": "src/main/resources/static/photo-credits.html",
+      "sha256": "a96065df8e9faed9a448b48f161bca43024553d1678284063183fddfebedcdc9"
+    },
+    {
+      "path": "src/test/java/com/example/demo/ApiContractTests.java",
+      "sha256": "94a43afc7ea38189078f76cb2a67fd567161f3aec9492462c475eddb82d45b8b"
+    },
+    {
+      "path": "src/test/java/com/example/demo/AuthAndPersistenceTests.java",
+      "sha256": "6abb6888290a45e04ffbbda553c71fcbb20b18faab66f1b84074795408e594f2"
+    },
+    {
+      "path": "src/test/java/com/example/demo/CoreWorkflowTests.java",
+      "sha256": "5d0d0e805b8ad2ff6777917bfc2878f6d9459cc436e009fd64236b8a67bf4756"
+    },
+    {
+      "path": "src/test/java/com/example/demo/CourseMyBatisTests.java",
+      "sha256": "04cb35a29b0a56b0b13b959978ae39684eef098b7ea41b515a506053e702dc7c"
+    },
+    {
+      "path": "src/test/java/com/example/demo/DatabaseTestSupport.java",
+      "sha256": "9f837e17fa90f56da52e22afe5ea8b9a3c574b82ad512c4ace1a7f3e9d7d74b0"
+    },
+    {
+      "path": "src/test/java/com/example/demo/DemoApplicationTests.java",
+      "sha256": "3582bd3285609ebbcba347df3b159c3793f512c439b33280d51868e203d683ca"
+    },
+    {
+      "path": "src/test/java/com/example/demo/MarketApiTests.java",
+      "sha256": "3bf57d60436af28ed9175a8ccb59e6d09e5a5553179bf8c3ccf1a75add459d04"
+    },
+    {
+      "path": "src/test/java/com/example/demo/MediaValidationTests.java",
+      "sha256": "1d8a7da1c115bd2a3466e90c7dea92fe670f16f0fb42a18739043a9d43754b15"
+    },
+    {
+      "path": "src/test/java/com/example/demo/MyBatisMappingTests.java",
+      "sha256": "ac918e4d3cd1db6f58ee6f46e6c6bc9db5ebc6351a461a21c5c7ab9be335e88a"
+    },
+    {
+      "path": "src/test/java/com/example/demo/TestDatabaseSafetyTests.java",
+      "sha256": "d4d4e9a3e291f8016575f8516c06e87df8858cb9c92416b7167ca66d17aeff22"
+    },
+    {
+      "path": "src/test/resources/application-test.properties",
+      "sha256": "32506661f89594c4a02999ba943a5d774ab92f8fc139c74ad292793b2209c210"
+    },
+    {
+      "path": "database/create-database.sql",
+      "sha256": "03e645e23173189705d2963b6378d3e229d42b3772aa6dc71482b456ca31106e"
+    },
+    {
+      "path": "database/insert-demo.sql",
+      "sha256": "fb401ebc963029a818ee7c8b3545ca7a397e276a67e82366387172edccb6ce0f"
+    },
+    {
+      "path": "database/migrate-v3-to-v4.sql",
+      "sha256": "aee9c99735c9772fe191fcb07232188dde1237108e9b4d7e5c0f30220b14e000"
+    },
+    {
+      "path": "database/migrate-v4.1-to-v4.2.sql",
+      "sha256": "28af2d4067af2186bca74d6e03843fff43bdb4f319e137c4400483a367ac8ea0"
+    },
+    {
+      "path": "database/schema.sql",
+      "sha256": "3513a7b8cd49a5219a01a52506634854cfe7e1051d96984189e3613f12e63627"
+    },
+    {
+      "path": "database/verification.sql",
+      "sha256": "f12c68c109fdc6cd2db3c7df11eec13cf0290ccedb158b948ece8ef4384c7e66"
+    },
+    {
+      "path": "scripts/browser-acceptance.py",
+      "sha256": "1191a33ec914a3dde116aff8d0e7c6d8646713a94fa227d55165006b18cd022f"
+    },
+    {
+      "path": "scripts/browser-course-acceptance.py",
+      "sha256": "cddedb4d98271ff2d6407f289947e0f1d201d45af9f705c99acfe6d0c7c43abe"
+    },
+    {
+      "path": "scripts/build-docs.py",
+      "sha256": "d0e5be0a61d16897f1663f535adf90511b81d1e02242d6734845dc36baffacef"
+    },
+    {
+      "path": "scripts/core-browser-acceptance.mjs",
+      "sha256": "c2b87b2fd907208644d10a45d0317955ce4ab109cb777408e180c3b4e87497bd"
+    },
+    {
+      "path": "scripts/frontend-acceptance.mjs",
+      "sha256": "a9b234c6b5c13afcb656fa39a45baace2ecbaf1c74208065ff3caa1365fc1ccf"
+    },
+    {
+      "path": "scripts/product-media.test.mjs",
+      "sha256": "9b9855174762b0afbbc5a239bca0a23352aa817419b2b1971fa4a63e8a0ac3b3"
+    },
+    {
+      "path": "requests/api-contract.http",
+      "sha256": "c30204701905548a8d590778339694180667b26c4df6f57594fc62daacfd0537"
+    },
+    {
+      "path": "requests/core-workflows.http",
+      "sha256": "b4526d159c996f0a09f2ba83496236a558bc361c5dd10831684c0eb82d791630"
+    },
+    {
+      "path": "requests/mybatis-course.http",
+      "sha256": "5d69e01439357482ccd5a6d6d797c8e32e4b727d034d6dad415b7d4f12e1fd04"
+    },
+    {
+      "path": "requests/platform.http",
+      "sha256": "b147b758a6ef16e2c497f1b7c33e78817cb8d15ed576b4a86847e2233a47b325"
+    },
+    {
+      "path": "requests/product-crud.http",
+      "sha256": "795bfee0a51c5990aa797527cf906b68ba6ab25d766cb4d7dec52e5d0dc00208"
+    },
+    {
+      "path": "build.gradle",
+      "sha256": "00e9503171c74eafb764c2dc9f364f35cb98486e6af1d2c036e1673f798aadad"
+    },
+    {
+      "path": "settings.gradle",
+      "sha256": "3dbe8a3990ada61ca63024941a1b54bc774900e40a3c5cf4d874fc90dbc81f07"
     }
   ],
-  "superseded_artifacts": [
-    {
-      "path": "release\\xunwu-demo-4.1.0.jar",
-      "sha256": "2c8cb76fd3d33e73aeed8fd3507c59f9d0ea796660adba0f0d8417fe6420ede8",
-      "bytes": 26770287,
-      "spring_security": false,
-      "security_config": false,
-      "catalog_json": false,
-      "source_matches": {
-        "static/js/app.js": false,
-        "static/js/catalog-ui.js": false,
-        "db/schema.sql": false,
-        "static/data/categories.json": false
-      }
-    },
-    {
-      "path": "build\\libs\\xunwu-demo-4.1.0.jar",
-      "sha256": "cdb16191066f5f2b9846772cbf983b8ddd0bfe88c5ec7ab949e74dd524ddafa7",
-      "bytes": 27613279,
-      "spring_security": false,
-      "security_config": false,
-      "catalog_json": false,
-      "source_matches": {
-        "static/js/app.js": false,
-        "static/js/catalog-ui.js": false,
-        "db/schema.sql": false,
-        "static/data/categories.json": false
-      }
-    }
-  ]
+  "schema_copies_equal": true
 }

@@ -1,0 +1,24 @@
+{
+  "migration": "v4.1 -> v4.2",
+  "database": "xunwu_upgrade_v42_test",
+  "old_counts_preserved": {
+    "admins": 2,
+    "users": 5,
+    "addresses": 3,
+    "products": 13,
+    "product_images": 14,
+    "orders": 5,
+    "conversations": 2,
+    "messages": 4,
+    "refunds": 1,
+    "reviews": 2,
+    "reports": 3,
+    "favorites": 3
+  },
+  "order_ids_preserved": true,
+  "passwords_unchanged": true,
+  "snapshots_backfilled": true,
+  "historical_report_orders_reconciled": true,
+  "events": 7,
+  "table_count": 14
+}

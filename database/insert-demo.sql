@@ -1,7 +1,7 @@
 -- MySQL 8.0.16+：只在已执行 schema.sql 的空库执行；无需与应用自动种子重复执行。
 -- 虚构教学数据：管理员 admin01/admin02 密码 DemoAdmin_2026；用户19900000001..005 密码 DemoUser_2026。
 -- 密码是演示专用；每个账号独立 PBKDF2 盐。数据库连接密码由您自己设置。
--- 来源：上传的插入数据.sql，移除旧版字段/第13表，成色并入描述，替换缺失图片，扩充6件展示商品。
+-- 来源：上传的插入数据.sql，移除旧版字段和 conversation_products 表，成色并入描述，替换缺失图片，扩充6件展示商品。
 SET NAMES utf8mb4;
 START TRANSACTION;
 INSERT INTO `admins` (`admin_id`,`login_name`,`password_hash`) VALUES (1,'admin01','210000:lpJkvF4L/yugl3m1ZJy8Mg==:Qon7y5E4sJC4jTha4CCm+6pNJN6iE7NIdgSLJlBzSLw=');
@@ -59,4 +59,11 @@ INSERT INTO `reports` (`report_id`,`reporter_id`,`product_id`,`reason`,`report_s
 INSERT INTO `favorites` (`user_id`,`product_id`,`favorited_at`) VALUES (2,101,'2026-10-17 18:00:00');
 INSERT INTO `favorites` (`user_id`,`product_id`,`favorited_at`) VALUES (3,101,'2026-10-17 18:00:00');
 INSERT INTO `favorites` (`user_id`,`product_id`,`favorited_at`) VALUES (1,107,'2026-10-17 18:00:00');
+-- 新建演示库的快照和付款期限；不适用于已有业务库。
+UPDATE orders o JOIN products p ON p.product_id=o.product_id SET o.snapshot_description=p.description,
+ o.snapshot_image=(SELECT i.image_url FROM product_images i WHERE i.product_id=o.product_id ORDER BY i.image_id LIMIT 1),
+ o.payment_deadline=IF(o.order_status='待付款',DATE_FORMAT(DATE_ADD(NOW(),INTERVAL 15 MINUTE),'%Y-%m-%d %H:%i:%s'),NULL);
+UPDATE products p SET moderation_hold=IF(EXISTS(SELECT 1 FROM reports r WHERE r.product_id=p.product_id AND r.report_status='成立'),1,0),seller_paused=IF(product_status='下架',1,0);
+INSERT INTO order_events(order_id,actor_role,actor_name,action,from_status,to_status,detail,created_at)
+ SELECT order_id,'SYSTEM','系统','DEMO_IMPORT',NULL,order_status,'手工导入的课程历史订单，快照按导入商品资料保存；付款期限从导入起计算。',DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s') FROM orders;
 COMMIT;

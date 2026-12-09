@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite name="com.example.demo.ApiContractTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:33.752Z" time="3.495">
-  <testcase name="adminDashboardOnlyReturnsDataNeededForModeration()" classname="com.example.demo.ApiContractTests" time="2.469" />
-  <testcase name="unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser()" classname="com.example.demo.ApiContractTests" time="0.16" />
-  <testcase name="disabledAccountsCannotUseJoinQueriesOrOrders()" classname="com.example.demo.ApiContractTests" time="0.115" />
-  <testcase name="repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved()" classname="com.example.demo.ApiContractTests" time="0.121" />
-  <testcase name="bindingRoutingAndBodyFailuresUseErrorContract()" classname="com.example.demo.ApiContractTests" time="0.155" />
-  <testcase name="ordersAreAvailableOnlyToBuyerAndSeller()" classname="com.example.demo.ApiContractTests" time="0.134" />
-  <testcase name="protectedWritesDistinguishMissingSessionFromMissingCsrf()" classname="com.example.demo.ApiContractTests" time="0.107" />
-  <testcase name="createdLocationsIdentifyReadableResources()" classname="com.example.demo.ApiContractTests" time="0.121" />
-  <testcase name="itemShellAndNestedCategoryFiltersUseNormalRoutes()" classname="com.example.demo.ApiContractTests" time="0.108" />
-</testsuite>
+<testsuite name="com.example.demo.ApiContractTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:49:08.474Z" hostname="NEIL" time="5.539">
+  <testcase name="adminDashboardOnlyReturnsDataNeededForModeration()" classname="com.example.demo.ApiContractTests" time="3.48" />
+  <testcase name="unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser()" classname="com.example.demo.ApiContractTests" time="0.359" />
+  <testcase name="disabledAccountsCannotUseJoinQueriesOrOrders()" classname="com.example.demo.ApiContractTests" time="0.278" />
+  <testcase name="repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved()" classname="com.example.demo.ApiContractTests" time="0.232" />
+  <testcase name="bindingRoutingAndBodyFailuresUseErrorContract()" classname="com.example.demo.ApiContractTests" time="0.313" />
+  <testcase name="ordersAreAvailableOnlyToBuyerAndSeller()" classname="com.example.demo.ApiContractTests" time="0.262" />
+  <testcase name="protectedWritesDistinguishMissingSessionFromMissingCsrf()" classname="com.example.demo.ApiContractTests" time="0.187" />
+  <testcase name="createdLocationsIdentifyReadableResources()" classname="com.example.demo.ApiContractTests" time="0.214" />
+  <testcase name="itemShellAndNestedCategoryFiltersUseNormalRoutes()" classname="com.example.demo.ApiContractTests" time="0.206" />
+  </testsuite>

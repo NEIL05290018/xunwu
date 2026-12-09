@@ -24,6 +24,24 @@ public class CommunityController {
     return ResponseEntity.ok(service.conversation(principal.id(), input));
   }
 
+  @GetMapping("/conversations")
+  public java.util.List<ChatSummary> conversations(@AuthenticationPrincipal Principal principal) {
+    return service.conversations(principal.id());
+  }
+
+  @GetMapping("/conversations/{id}/messages")
+  public java.util.List<MessageResponse> messages(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id, @RequestParam(defaultValue = "0") int after) {
+    return service.messages(principal.id(), id, after);
+  }
+
+  @PostMapping("/conversations/{id}/read")
+  public ResponseEntity<Void> read(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id, @RequestBody ReadInput input) {
+    service.markRead(principal.id(), id, input.last_message_id());
+    return ResponseEntity.noContent().build();
+  }
+
   @PostMapping("/conversations/{id}/messages")
   public ResponseEntity<MessageResponse> message(
       @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody TextInput input) {

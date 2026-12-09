@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<testsuite name="com.example.demo.TestDatabaseSafetyTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:44.822Z" time="0.001">
-  <testcase name="acceptsExplicitTestDatabaseNames()" classname="com.example.demo.TestDatabaseSafetyTests" time="0.001" />
-  <testcase name="rejectsBusinessOrMissingDatabaseBeforeConnecting()" classname="com.example.demo.TestDatabaseSafetyTests" time="0.0" />
-</testsuite>
+<testsuite name="com.example.demo.TestDatabaseSafetyTests" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:49:32.937Z" hostname="NEIL" time="0.002">
+  <testcase name="acceptsExplicitTestDatabaseNames()" classname="com.example.demo.TestDatabaseSafetyTests" time="0.0" />
+  <testcase name="rejectsBusinessOrMissingDatabaseBeforeConnecting()" classname="com.example.demo.TestDatabaseSafetyTests" time="0.001" />
+  </testsuite>

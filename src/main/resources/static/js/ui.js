@@ -18,7 +18,7 @@ const paths={
  home:'<path d="m2 11 10-9 10 9M5 9v13h14V9M9 22v-8h6v8"/>'
 };
 export function icon(name) {return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.box}</svg>`;}
-export function status(text){const cls=['通过','已完成','退款成功','正常','在售'].includes(text)?'good':['待付款','待审核','待处理','待交付','待收货'].includes(text)?'warn':['驳回','成立','停用','已拒绝'].includes(text)?'bad':'';return `<span class="status ${cls}">${escape(text)}</span>`;}
+export function status(text){const cls=['通过','已完成','退款成功','正常','在售'].includes(text)?'good':['待付款','待审核','待处理','待交付','待收货','待确认自提','待退回','待收退货','待仲裁'].includes(text)?'warn':['驳回','成立','停用','已拒绝'].includes(text)?'bad':'';return `<span class="status ${cls}">${escape(text)}</span>`;}
 export function empty(text, link=''){return `<div class="empty">${icon('box')}${escape(text)}${link}</div>`;}
 let timer;
 export function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),3200);}

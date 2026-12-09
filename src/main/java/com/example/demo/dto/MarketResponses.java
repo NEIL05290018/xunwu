@@ -28,7 +28,9 @@ public final class MarketResponses {
       String product_status,
       String audit_status,
       Integer audit_admin_id,
-      String audit_note) {}
+      String audit_note,
+      Integer moderation_hold,
+      Integer seller_paused) {}
 
   public record ProductImageResponse(Integer image_id, Integer product_id, String image_url) {}
 
@@ -46,7 +48,12 @@ public final class MarketResponses {
       String order_status,
       String carrier,
       String tracking_no,
-      String created_at) {}
+      String created_at,
+      String snapshot_description,
+      String snapshot_image,
+      String payment_deadline,
+      Integer fulfillment_hold,
+      String hold_reason) {}
 
   public record ConversationResponse(
       Integer conversation_id, Integer initiator_id, Integer peer_id, String created_at) {}
@@ -56,7 +63,11 @@ public final class MarketResponses {
       Integer conversation_id,
       Integer sender_id,
       String content,
-      String sent_at) {}
+      String sent_at,
+      String message_type,
+      Integer product_id,
+      String snapshot_title,
+      Integer snapshot_price_cents) {}
 
   public record RefundResponse(
       Integer refund_id,
@@ -65,7 +76,15 @@ public final class MarketResponses {
       String refund_status,
       Integer admin_id,
       String admin_opinion,
-      String created_at) {}
+      String created_at,
+      String refund_type,
+      String seller_reply,
+      String processed_at,
+      String return_method,
+      String return_carrier,
+      String return_tracking_no,
+      String returned_at,
+      String dispute_reason) {}
 
   public record ReviewResponse(
       Integer review_id,
@@ -104,7 +123,8 @@ public final class MarketResponses {
       List<DashboardProduct> products,
       List<DashboardImage> product_images,
       List<DashboardReport> reports,
-      List<DashboardRefund> refunds) {}
+      List<DashboardRefund> refunds,
+      List<HeldOrder> held_orders) {}
 
   public record DashboardProduct(
       Integer product_id, String title, String description,
@@ -117,7 +137,22 @@ public final class MarketResponses {
       String reason, String report_status, String handle_note) {}
 
   public record DashboardRefund(
-      Integer order_id, String reason, String refund_status, Integer total_cents) {}
+      Integer refund_id, Integer order_id, String reason, String refund_status, Integer total_cents,
+      String refund_type, String seller_reply, String dispute_reason,
+      String return_method, String return_carrier, String return_tracking_no, String returned_at,
+      String admin_opinion) {}
+
+  public record OrderEventResponse(
+      Integer event_id, Integer order_id, String actor_role, String actor_name,
+      String action, String from_status, String to_status, String detail, String created_at) {}
+
+  public record ChatSummary(
+      Integer conversation_id, Integer peer_id, String peer_nickname,
+      String last_content, String last_sent_at, Integer unread_count) {}
+
+  public record HeldOrder(Integer order_id, Integer product_id, String snapshot_title,
+      String order_status, Integer total_cents, String buyer_nickname,
+      String seller_nickname, String hold_reason) {}
 
   public record ErrorResponse(String code, String message) {}
 }

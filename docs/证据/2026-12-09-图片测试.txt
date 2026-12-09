@@ -1,8 +1,8 @@
-✔ every legacy seed image resolves to an actual local photograph (8.1351ms)
-✔ backpack and tote use different photographs despite the shared legacy path (0.1539ms)
-✔ a newly published item without a photo has a neutral placeholder (0.0752ms)
-✔ uploaded image data is preserved exactly (0.0617ms)
-✔ display and edit image values remain separate in the API store (18.0287ms)
+✔ every legacy seed image resolves to an actual local photograph (7.6472ms)
+✔ backpack and tote use different photographs despite the shared legacy path (0.1582ms)
+✔ a newly published item without a photo has a neutral placeholder (0.0732ms)
+✔ uploaded image data is preserved exactly (0.0603ms)
+✔ display and edit image values remain separate in the API store (18.0714ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 127.6656
+ℹ duration_ms 128.8631

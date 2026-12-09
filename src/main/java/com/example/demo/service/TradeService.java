@@ -1,7 +1,6 @@
 package com.example.demo.service;
 
 import static com.example.demo.service.BusinessException.Kind.*;
-
 import com.example.demo.dto.MarketRequests.*;
 import com.example.demo.dto.MarketResponses.*;
 import com.example.demo.model.*;
@@ -14,162 +13,287 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class TradeService extends MarketSupport {
-  public TradeService(MarketRepository repository, ObjectMapper mapper) {
-    super(repository, mapper);
+  private final OrderWorkflow workflow;
+  public TradeService(MarketRepository repository, ObjectMapper mapper, OrderWorkflow workflow) {
+    super(repository, mapper); this.workflow = workflow;
   }
 
   @Transactional(readOnly = true)
   public List<TradeOrderResponse> find(int uid) {
     user(uid);
     return repository.tradeOrder().findForParticipant(uid).stream()
-        .map(o -> dto(o, TradeOrderResponse.class))
-        .toList();
+        .map(o -> dto(o, TradeOrderResponse.class)).toList();
   }
 
   @Transactional(readOnly = true)
   public TradeOrderResponse detail(int uid, int id) {
-    user(uid);
-    TradeOrder o = repository.tradeOrder().findById(id);
-    require(o != null, NOT_FOUND, "订单不存在");
-    Product p = product(o.product_id);
-    require(o.buyer_id == uid || p.seller_id == uid, FORBIDDEN, "只能查看自己的订单");
-    return dto(o, TradeOrderResponse.class);
+    user(uid); TradeOrder order = readOrder(id);
+    participant(uid, order, product(order.product_id));
+    return dto(order, TradeOrderResponse.class);
+  }
+
+  @Transactional(readOnly = true)
+  public List<OrderEventResponse> events(int uid, int id) {
+    detail(uid, id);
+    return workflow.events(id).stream().map(e -> dto(e, OrderEventResponse.class)).toList();
+  }
+
+  @Transactional(readOnly = true)
+  public List<OrderEventResponse> adminEvents(int aid, int id) {
+    admin(aid);
+    require(repository.refund().findByOrder(id) != null || readOrder(id).fulfillment_hold == 1,
+        FORBIDDEN, "只能核对售后或暂停履约订单的操作记录");
+    return workflow.events(id).stream().map(e -> dto(e, OrderEventResponse.class)).toList();
   }
 
   public TradeOrderResponse create(int uid, OrderInput input) {
-    user(uid);
-    require(input.product_id() != null, INVALID, "请提供商品编号");
-    // 同一商品的并发买家等待同一行锁；持锁读取最新状态，再写订单和商品。
-    Product p = lockProduct(input.product_id());
-    require(p.seller_id != uid, FORBIDDEN, "不能购买自己的商品");
-    require("通过".equals(p.audit_status) && "在售".equals(p.product_status), CONFLICT, "商品当前不可购买");
-    require(repository.tradeOrder().activeCount(p.product_id) == 0, CONFLICT, "该商品已有有效订单");
+    user(uid); require(input.product_id() != null, INVALID, "请提供商品编号");
+    Product product = lockProduct(input.product_id());
+    require(product.seller_id != uid, FORBIDDEN, "不能购买自己的商品");
+    workflow.expireProductLocked(product);
+    require(workflow.saleAllowed(product) && "在售".equals(product.product_status), CONFLICT, "商品当前不可购买");
+    require(repository.tradeOrder().activeCount(product.product_id) == 0, CONFLICT, "该商品已有有效订单");
     boolean express = "快递".equals(input.delivery_method());
     require(express || "自提".equals(input.delivery_method()), INVALID, "交付方式无效");
-    require(express ? p.support_express == 1 : p.support_pickup == 1, INVALID, "商品不支持此交付方式");
+    require(express ? product.support_express == 1 : product.support_pickup == 1, INVALID, "商品不支持此交付方式");
     Address address = null;
     if (express) {
       require(input.address_id() != null, INVALID, "请选择自己的收货地址");
       address = repository.address().findById(input.address_id());
       require(address != null && address.user_id == uid, INVALID, "请选择自己的收货地址");
     }
-    TradeOrder o = new TradeOrder();
-    o.product_id = p.product_id;
-    o.buyer_id = uid;
-    o.snapshot_title = p.title;
-    o.deal_price_cents = p.price_cents;
-    o.shipping_fee_cents = express ? 600 : 0;
-    o.delivery_method = input.delivery_method();
-    o.order_status = "待付款";
-    o.created_at = now();
+    TradeOrder order = new TradeOrder();
+    order.product_id = product.product_id; order.buyer_id = uid;
+    order.snapshot_title = product.title; order.snapshot_description = product.description;
+    List<String> photos = repository.productImage().findUrlsByProduct(product.product_id);
+    order.snapshot_image = photos.isEmpty() ? "/assets/placeholder.svg" : photos.get(0);
+    order.deal_price_cents = product.price_cents; order.shipping_fee_cents = express ? 600 : 0;
+    order.delivery_method = input.delivery_method(); order.order_status = "待付款";
+    order.created_at = now(); order.payment_deadline = workflow.deadline();
     if (express) {
-      o.recipient_name = address.recipient_name;
-      o.recipient_phone = address.recipient_phone;
-      o.recipient_address = address.detail_address;
+      order.recipient_name = text(address.recipient_name, 80);
+      order.recipient_phone = phone(address.recipient_phone);
+      order.recipient_address = text(address.detail_address, 200);
     }
-    repository.tradeOrder().insert(o);
-    p.product_status = "锁定";
-    repository.product().update(p);
-    return dto(o, TradeOrderResponse.class);
+    repository.tradeOrder().insert(order);
+    product.product_status = "锁定"; repository.product().update(product);
+    workflow.record(order, "USER", uid, "CREATE", null,
+        "创建" + order.delivery_method + "订单，合计" + (order.deal_price_cents + order.shipping_fee_cents) + "分，保存商品与收件快照");
+    return dto(order, TradeOrderResponse.class);
   }
 
+  @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED,
+      noRollbackFor = OrderExpiredException.class)
   public TradeOrderResponse transition(int uid, int id, String action, ShippingInput shipping) {
-    user(uid);
-    TradeOrder o = lockOrder(id);
-    Product p = lockProduct(o.product_id);
-    boolean buyer = o.buyer_id == uid, seller = p.seller_id == uid;
-    require(buyer || seller, FORBIDDEN, "不能操作他人的订单");
+    user(uid); OrderWorkflow.Locked locked = workflow.lock(id);
+    Product product = locked.product(); TradeOrder order = locked.order();
+    participant(uid, order, product);
+    if (workflow.expireLocked(product, order)) throw new OrderExpiredException();
+    boolean buyer = order.buyer_id == uid;
+    if (List.of("pay", "ship", "receive").contains(action))
+      require(order.fulfillment_hold != 1, CONFLICT, "该订单因商品问题暂停履约，请查看处理原因并从售后入口处理");
+    String from = order.order_status, detail;
     switch (action) {
       case "pay" -> {
         require(buyer, FORBIDDEN, "仅买家可付款");
-        require("待付款".equals(o.order_status), CONFLICT, "订单不在待付款状态");
-        o.order_status = "待交付";
+        require("待付款".equals(order.order_status), CONFLICT, "订单不在待付款状态");
+        require(product.moderation_hold != 1, CONFLICT, "商品已被暂停销售，本单不能付款");
+        order.order_status = "待交付"; detail = "买家完成模拟付款，不发生真实资金扣款";
       }
       case "cancel" -> {
         require(buyer, FORBIDDEN, "仅买家可取消");
-        require("待付款".equals(o.order_status), CONFLICT, "已付款订单请申请退款");
-        o.order_status = "已取消";
-        p.product_status =
-            "通过".equals(p.audit_status) && repository.report().upheldCount(p.product_id) == 0
-                ? "在售"
-                : "下架";
+        require("待付款".equals(order.order_status), CONFLICT, "已付款订单请申请售后");
+        order.order_status = "已取消"; detail = "买家取消未付款订单";
       }
       case "ship" -> {
-        require(seller, FORBIDDEN, "仅卖家可交付");
-        require("待交付".equals(o.order_status) && !pendingRefund(id), CONFLICT, "当前不能交付");
-        if ("自提".equals(o.delivery_method)) {
-          o.order_status = "已完成";
-          p.product_status = "已售";
-        } else {
+        require(!buyer, FORBIDDEN, "仅卖家可交付");
+        require("待交付".equals(order.order_status) && !pendingRefund(id), CONFLICT, "当前不能交付，请先处理售后");
+        if ("快递".equals(order.delivery_method)) {
           require(shipping != null, INVALID, "请填写物流信息");
-          o.carrier = text(shipping.carrier(), 80);
-          o.tracking_no = text(shipping.tracking_no(), 80);
-          o.order_status = "待收货";
-        }
+          String carrier = text(shipping.carrier(), 40), number = tracking(shipping.tracking_no());
+          require(carrier.length() >= 2, INVALID, "快递公司至少需要两个字符");
+          order.carrier = carrier; order.tracking_no = number;
+          detail = "卖家发货，" + carrier + "，单号" + number;
+        } else detail = "卖家标记自提已交付，等待买家确认收到";
+        order.order_status = "待收货";
       }
       case "receive" -> {
         require(buyer, FORBIDDEN, "仅买家可确认收货");
-        require("待收货".equals(o.order_status) && !pendingRefund(id), CONFLICT, "当前不能确认收货");
-        o.order_status = "已完成";
-        p.product_status = "已售";
+        require("待收货".equals(order.order_status) && !pendingRefund(id), CONFLICT, "当前不能确认，请先处理售后");
+        order.order_status = "已完成"; product.product_status = "已售";
+        detail = "买家确认" + ("自提".equals(order.delivery_method) ? "已收到自提物品" : "收货") + "，交易完成";
       }
       default -> throw new BusinessException(INVALID, "不支持的订单操作");
     }
-    repository.tradeOrder().update(o);
-    repository.product().update(p);
-    return dto(o, TradeOrderResponse.class);
+    repository.tradeOrder().update(order);
+    if ("cancel".equals(action)) workflow.restore(product); else repository.product().update(product);
+    workflow.record(order, "USER", uid, action.toUpperCase(java.util.Locale.ROOT), from, detail);
+    return dto(order, TradeOrderResponse.class);
   }
 
   public RefundResponse refund(int uid, int id, TextInput input) {
-    user(uid);
-    TradeOrder o = lockOrder(id);
-    require(o.buyer_id == uid, FORBIDDEN, "仅买家可申请退款");
-    require(List.of("待交付", "待收货", "已完成").contains(o.order_status), CONFLICT, "未付款或已结束的订单不能退款");
-    require(repository.refund().findByOrder(id) == null, CONFLICT, "该订单已有退款记录");
-    Refund r = new Refund();
-    r.order_id = id;
-    r.reason = text(input.content(), 500);
-    r.refund_status = "待处理";
-    r.created_at = now();
-    repository.refund().insert(r);
-    return dto(r, RefundResponse.class);
+    return refund(uid, id, new RefundInput(input.content(), null));
+  }
+
+  public RefundResponse refund(int uid, int id, RefundInput input) {
+    user(uid); OrderWorkflow.Locked locked = workflow.lock(id); TradeOrder order = locked.order();
+    require(order.buyer_id == uid, FORBIDDEN, "仅买家可申请售后");
+    require(List.of("待交付", "待收货", "已完成").contains(order.order_status), CONFLICT, "当前订单不能申请售后");
+    String type = input.refund_type() == null ? "仅退款" : input.refund_type();
+    require(List.of("仅退款", "退货退款").contains(type), INVALID, "售后类型无效");
+    require(!"待交付".equals(order.order_status) || "仅退款".equals(type), INVALID, "尚未交付的订单请选择仅退款");
+    String reason = text(input.content(), 500);
+    Refund refund = repository.refund().findByOrder(id); boolean first = refund == null;
+    if (first) { refund = new Refund(); refund.order_id = id; refund.created_at = now(); }
+    else {
+      refund = repository.refund().lockById(refund.refund_id);
+      require(List.of("已拒绝", "已撤回").contains(refund.refund_status), CONFLICT, "该订单已有进行中或已完成的售后");
+      require(refund.returned_at == null, CONFLICT, "物品已经退回，请通过平台核对处理，不能重新清除退货记录");
+    }
+    refund.reason = reason; refund.refund_type = type; refund.refund_status = "待处理";
+    refund.seller_reply = null; refund.processed_at = null; refund.admin_id = null;
+    refund.admin_opinion = null; refund.dispute_reason = null;
+    refund.return_method = null; refund.return_carrier = null; refund.return_tracking_no = null;
+    if (first) repository.refund().insert(refund); else repository.refund().update(refund);
+    workflow.record(order, "USER", uid, "REFUND_REQUEST", order.order_status,
+        (first ? "申请" : "补充后重新申请") + type + "：" + reason);
+    return dto(refund, RefundResponse.class);
   }
 
   public RefundResponse decideRefund(int uid, int id, DecisionInput input) {
-    user(uid);
-    Refund existing = repository.refund().findById(id);
-    require(existing != null, NOT_FOUND, "退款记录不存在");
-    TradeOrder o = lockOrder(existing.order_id);
-    Product p = lockProduct(o.product_id);
-    // 同一订单作为退款与交付的共同互斥点，锁后重新读退款最新状态。
-    Refund r = repository.refund().lockById(id);
-    require(p.seller_id == uid, FORBIDDEN, "仅订单卖家可处理退款");
-    require("待处理".equals(r.refund_status), CONFLICT, "退款已处理");
+    user(uid); Refund hint = refundRecord(id); OrderWorkflow.Locked locked = workflow.lock(hint.order_id);
+    Refund refund = repository.refund().lockById(id);
+    require(locked.product().seller_id == uid, FORBIDDEN, "仅订单卖家可处理售后");
+    require(List.of("待处理", "已同意").contains(refund.refund_status), CONFLICT, "当前售后不能由卖家重复处理");
     require(input.agree() != null, INVALID, "请选择处理结果");
-    r.refund_status = input.agree() ? "退款成功" : "已拒绝";
-    if (input.agree()) {
-      o.order_status = "已退款";
-      p.product_status = "下架";
-      repository.tradeOrder().update(o);
-      repository.product().update(p);
+    refund.seller_reply = input.agree() ? optionalNote(input.note(), "同意售后申请") : text(input.note(), 500);
+    refund.processed_at = now(); String from = locked.order().order_status, detail;
+    if (!input.agree()) { refund.refund_status = "已拒绝"; detail = "卖家拒绝售后：" + refund.seller_reply; }
+    else if ("退货退款".equals(refund.refund_type)) {
+      refund.refund_status = "待退回"; detail = "卖家同意退货，等待买家提交退回信息：" + refund.seller_reply;
+    } else { finishRefund(locked, refund); detail = "卖家同意仅退款并关闭订单：" + refund.seller_reply; }
+    repository.refund().update(refund);
+    workflow.record(locked.order(), "USER", uid, input.agree() ? "REFUND_AGREE" : "REFUND_REJECT", from, detail);
+    return dto(refund, RefundResponse.class);
+  }
+
+  public RefundResponse returnGoods(int uid, int id, ReturnInput input) {
+    user(uid); Refund hint = refundRecord(id); OrderWorkflow.Locked locked = workflow.lock(hint.order_id);
+    Refund refund = repository.refund().lockById(id);
+    require(locked.order().buyer_id == uid, FORBIDDEN, "仅买家可提交退回信息");
+    require("待退回".equals(refund.refund_status), CONFLICT, "当前售后不在待退回阶段");
+    require("快递".equals(input.return_method()) || "自提".equals(input.return_method()), INVALID, "请选择快递退回或自提退回");
+    refund.return_method = input.return_method();
+    if ("快递".equals(refund.return_method)) {
+      refund.return_carrier = text(input.carrier(), 40);
+      require(refund.return_carrier.length() >= 2, INVALID, "快递公司至少需要两个字符");
+      refund.return_tracking_no = tracking(input.tracking_no());
+    } else { refund.return_carrier = null; refund.return_tracking_no = null; }
+    refund.returned_at = now(); refund.refund_status = "待收退货";
+    repository.refund().update(refund);
+    workflow.record(locked.order(), "USER", uid, "RETURN_SUBMIT", locked.order().order_status,
+        "买家提交" + refund.return_method + "退回，等待卖家确认收回。" + optionalNote(input.note(), ""));
+    return dto(refund, RefundResponse.class);
+  }
+
+  public RefundResponse refundAction(int uid, int id, String action, TextInput input) {
+    user(uid); Refund hint = refundRecord(id); OrderWorkflow.Locked locked = workflow.lock(hint.order_id);
+    participant(uid, locked.order(), locked.product()); Refund refund = repository.refund().lockById(id);
+    String from = locked.order().order_status, detail;
+    switch (action) {
+      case "withdraw" -> {
+        require(locked.order().buyer_id == uid, FORBIDDEN, "仅买家可撤回申请");
+        require(List.of("待处理", "已拒绝", "待退回").contains(refund.refund_status)
+            && refund.returned_at == null, CONFLICT, "物品已提交退回或售后已结束，不能直接撤回");
+        refund.refund_status = "已撤回"; detail = "买家撤回售后，原订单流程恢复；违规暂停另行核对";
+      }
+      case "escalate" -> {
+        require(!List.of("待仲裁", "已撤回", "退款成功").contains(refund.refund_status), CONFLICT, "当前售后不能重复申请平台核对");
+        refund.dispute_reason = text(input == null ? null : input.content(), 500);
+        refund.refund_status = "待仲裁"; detail = (locked.order().buyer_id == uid ? "买家" : "卖家") + "请求平台核对：" + refund.dispute_reason;
+      }
+      case "confirm-return" -> {
+        require(locked.product().seller_id == uid, FORBIDDEN, "仅卖家可确认退回物品");
+        require("待收退货".equals(refund.refund_status), CONFLICT, "尚未提交退回或该售后已经处理");
+        finishRefund(locked, refund); detail = "卖家确认已收回退货，订单退款关闭";
+      }
+      default -> throw new BusinessException(INVALID, "不支持的售后操作");
     }
-    repository.refund().update(r);
-    return dto(r, RefundResponse.class);
+    refund.processed_at = now(); repository.refund().update(refund);
+    workflow.record(locked.order(), "USER", uid, "REFUND_" + action.toUpperCase(java.util.Locale.ROOT), from, detail);
+    return dto(refund, RefundResponse.class);
+  }
+
+  public RefundResponse arbitrate(int aid, int id, DecisionInput input) {
+    admin(aid); String note = text(input.note(), 500);
+    require(input.agree() != null, INVALID, "请选择核对结果");
+    Refund hint = refundRecord(id); OrderWorkflow.Locked locked = workflow.lock(hint.order_id);
+    Refund refund = repository.refund().lockById(id);
+    require("待仲裁".equals(refund.refund_status), CONFLICT, "该售后不在待平台核对状态");
+    String from = locked.order().order_status;
+    refund.admin_id = aid; refund.admin_opinion = note; refund.processed_at = now();
+    if (!input.agree()) refund.refund_status = "已拒绝";
+    else if ("退货退款".equals(refund.refund_type) && refund.returned_at == null) refund.refund_status = "待退回";
+    else finishRefund(locked, refund);
+    repository.refund().update(refund);
+    workflow.record(locked.order(), "ADMIN", aid, "ARBITRATE", from,
+        "平台核对：" + note + "；售后结果：" + refund.refund_status);
+    return dto(refund, RefundResponse.class);
+  }
+
+  public TradeOrderResponse resolveHold(int aid, int id, String action, String note) {
+    admin(aid); String reason = text(note, 500); OrderWorkflow.Locked locked = workflow.lock(id);
+    TradeOrder order = locked.order();
+    require(order.fulfillment_hold == 1 && List.of("待交付", "待收货").contains(order.order_status), CONFLICT, "该订单不在违规暂停状态");
+    String from = order.order_status;
+    require("resume".equals(action) || "refund".equals(action), INVALID, "请选择恢复本单履约或退款关闭");
+    if ("resume".equals(action)) {
+      require(!pendingRefund(id), CONFLICT, "请先处理进行中的售后，再恢复履约");
+      order.fulfillment_hold = 0; order.hold_reason = "平台核实后恢复本单履约：" + reason;
+      repository.tradeOrder().update(order);
+      locked.product().product_status = "锁定"; repository.product().update(locked.product());
+    } else {
+      Refund refund = repository.refund().findByOrder(id);
+      if (refund == null) {
+        refund = new Refund(); refund.order_id = id; refund.created_at = now();
+        refund.reason = "商品问题导致履约暂停，平台核实后退款关闭"; refund.refund_status = "待仲裁";
+        repository.refund().insert(refund);
+      } else refund = repository.refund().lockById(refund.refund_id);
+      refund.admin_id = aid; refund.admin_opinion = reason; refund.processed_at = now();
+      finishRefund(locked, refund); repository.refund().update(refund);
+    }
+    workflow.record(order, "ADMIN", aid, "RESOLVE_HOLD", from,
+        ("resume".equals(action) ? "核实后恢复本单履约，商品仍停止公开销售：" : "核实物品处置后退款关闭：") + reason);
+    return dto(order, TradeOrderResponse.class);
   }
 
   public ReviewResponse review(int uid, int id, TextInput input) {
-    user(uid);
-    TradeOrder o = lockOrder(id);
-    Product p = product(o.product_id);
-    require(o.buyer_id == uid || p.seller_id == uid, FORBIDDEN, "只能评价自己的交易");
-    require("已完成".equals(o.order_status), CONFLICT, "完成交易后才可评价");
+    user(uid); OrderWorkflow.Locked locked = workflow.lock(id); participant(uid, locked.order(), locked.product());
+    require("已完成".equals(locked.order().order_status), CONFLICT, "完成交易后才可评价");
     require(repository.review().countByAuthor(id, uid) == 0, CONFLICT, "请勿重复评价");
-    Review r = new Review();
-    r.order_id = id;
-    r.reviewer_id = uid;
-    r.content = text(input.content(), 500);
-    r.created_at = now();
-    repository.review().insert(r);
-    return dto(r, ReviewResponse.class);
+    Review review = new Review(); review.order_id = id; review.reviewer_id = uid;
+    review.content = text(input.content(), 500); review.created_at = now(); repository.review().insert(review);
+    workflow.record(locked.order(), "USER", uid, "REVIEW", locked.order().order_status, "提交交易文字评价");
+    return dto(review, ReviewResponse.class);
+  }
+
+  private void finishRefund(OrderWorkflow.Locked locked, Refund refund) {
+    refund.refund_status = "退款成功"; locked.order().order_status = "已退款"; locked.order().fulfillment_hold = 0;
+    locked.product().seller_paused = 1; locked.product().product_status = "下架";
+    repository.tradeOrder().update(locked.order()); repository.product().update(locked.product());
+  }
+  private void participant(int uid, TradeOrder order, Product product) {
+    require(order.buyer_id == uid || product.seller_id == uid, FORBIDDEN, "只能操作自己的订单");
+  }
+  private TradeOrder readOrder(int id) {
+    TradeOrder order = repository.tradeOrder().findById(id);
+    require(order != null, NOT_FOUND, "订单不存在"); return order;
+  }
+  private Refund refundRecord(int id) {
+    Refund refund = repository.refund().findById(id);
+    require(refund != null, NOT_FOUND, "售后记录不存在"); return refund;
+  }
+  private String optionalNote(String note, String fallback) {
+    return note == null || note.isBlank() ? fallback : text(note, 500);
   }
 }

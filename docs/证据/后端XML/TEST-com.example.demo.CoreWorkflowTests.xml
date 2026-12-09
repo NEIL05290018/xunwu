@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.example.demo.CoreWorkflowTests" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:49:18.079Z" hostname="NEIL" time="4.289">
+  <testcase name="returnRefundWaitsForActualReturnAndSellerConfirmation()" classname="com.example.demo.CoreWorkflowTests" time="0.907" />
+  <testcase name="reportAndPaymentRaceAlwaysLeavesOrderSafe()" classname="com.example.demo.CoreWorkflowTests" time="0.254" />
+  <testcase name="paidHoldBlocksFulfillmentAndAdminCanRefund()" classname="com.example.demo.CoreWorkflowTests" time="0.282" />
+  <testcase name="chatContextIncrementalReadAndMembershipAreReal()" classname="com.example.demo.CoreWorkflowTests" time="0.298" />
+  <testcase name="activeTradeBlocksEditAuditAndVoluntaryWithdraw()" classname="com.example.demo.CoreWorkflowTests" time="0.219" />
+  <testcase name="snapshotAndTimelineAreStablePrivateAndAtomic()" classname="com.example.demo.CoreWorkflowTests" time="0.248" />
+  <testcase name="overdueReservationIsReleasedWhenNextBuyerCreatesOrder()" classname="com.example.demo.CoreWorkflowTests" time="0.216" />
+  <testcase name="rejectionNeedsReasonAndReapplicationPreservesEventHistory()" classname="com.example.demo.CoreWorkflowTests" time="0.281" />
+  <testcase name="reportCancelsUnpaidAndNeverResurrectsListing()" classname="com.example.demo.CoreWorkflowTests" time="0.219" />
+  <testcase name="eitherPartyCanEscalateAndAdminCannotSkipReturnBeforeRefund()" classname="com.example.demo.CoreWorkflowTests" time="0.309" />
+  <testcase name="timeoutAndPaymentRaceDoesNotCreateContradictoryStates()" classname="com.example.demo.CoreWorkflowTests" time="0.23" />
+  <testcase name="deadlineRejectsPaymentAndCancellationCommits()" classname="com.example.demo.CoreWorkflowTests" time="0.213" />
+  <testcase name="heldOrderCanResumeOnlyAfterOpenAfterSaleIsResolved()" classname="com.example.demo.CoreWorkflowTests" time="0.359" />
+  <testcase name="pickupNeedsBothPartiesAndCannotBeCompletedTwice()" classname="com.example.demo.CoreWorkflowTests" time="0.234" />
+  </testsuite>

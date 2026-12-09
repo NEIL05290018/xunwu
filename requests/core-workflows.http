@@ -1,0 +1,99 @@
+@host = http://localhost:8080
+@orderId = 201
+@refundId = 402
+@productId = 101
+@conversationId = 301
+
+# 先按platform.http登录，以下动作使用当前Cookie身份。
+# 买家、卖家、管理员需分别登录，不能用客户端伪造身份编号。
+# 写操作会修改数据，演示与复现优先使用独立_test数据库。
+### 刷新当前身份与CSRF
+GET {{host}}/api/auth/session
+
+> {% client.global.set("csrf", response.body.csrf); %}
+
+### 查看订单与快照（交易双方）
+GET {{host}}/api/orders/{{orderId}}
+
+### 查看操作时间线（交易双方）
+GET {{host}}/api/orders/{{orderId}}/events
+
+### 买家申请售后；未交付时只能仅退款；拒绝/撤回后可重提
+POST {{host}}/api/orders/{{orderId}}/refunds
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"content":"实际使用发现按键间歇失灵，已与卖家沟通","refund_type":"退货退款"}
+
+### 卖家拒绝时必须给出原因
+PUT {{host}}/api/refunds/{{refundId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"agree":false,"note":"请补充故障发生条件及实物情况，便于核对"}
+
+### 卖家同意退货，不会立即退款
+PUT {{host}}/api/refunds/{{refundId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"agree":true,"note":"同意退回，收回核对后退款"}
+
+### 买家真实退回后填写快递信息；当面退回可使用自提且不传物流
+POST {{host}}/api/refunds/{{refundId}}/return
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"return_method":"快递","carrier":"顺丰","tracking_no":"SF123456789","note":"已按协商地址寄回"}
+
+### 卖家确认实际收回，退款关闭订单
+POST {{host}}/api/refunds/{{refundId}}/actions/confirm-return
+X-CSRF-Token: {{csrf}}
+
+### 双方均可请求平台核对
+POST {{host}}/api/refunds/{{refundId}}/actions/escalate
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"content":"双方对物品状况有分歧，请核对交接记录"}
+
+### 管理员核对；退货申请未提交退回时，只会同意先退回
+PUT {{host}}/api/admin/refunds/{{refundId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"agree":true,"note":"已核对双方陈述与物品处置，按当前退回阶段处理"}
+
+### 管理员处置暂停履约单；refund需先核实物品处置
+PUT {{host}}/api/admin/orders/{{orderId}}/resolution
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"action":"resume","note":"核对后商品问题已处理，双方同意本单继续"}
+
+### 卖家主动下架；重新上架改为relist
+POST {{host}}/api/products/{{productId}}/listing
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"action":"withdraw"}
+
+### 带商品语境联系卖家；同一对用户复用会话
+POST {{host}}/api/conversations
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"peer_id":2,"product_id":101}
+
+### 未读摘要
+GET {{host}}/api/conversations
+
+### 当前会话增量；后续以已取得的最大message_id作为after
+GET {{host}}/api/conversations/{{conversationId}}/messages?after=0
+
+### 读到的位置必须属于该会话；不能用别的会话消息编号
+POST {{host}}/api/conversations/{{conversationId}}/read
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{"last_message_id":12}

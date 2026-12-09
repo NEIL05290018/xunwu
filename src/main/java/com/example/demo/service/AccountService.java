@@ -88,7 +88,7 @@ public class AccountService extends MarketSupport {
   public AdminDashboard dashboard(int adminId) {
     admin(adminId);
     return new AdminDashboard(
-        dashboard.products(), dashboard.images(), dashboard.reports(), dashboard.refunds());
+        dashboard.products(), dashboard.images(), dashboard.reports(), dashboard.refunds(), dashboard.heldOrders());
   }
 
   @org.springframework.transaction.annotation.Transactional
@@ -104,7 +104,7 @@ public class AccountService extends MarketSupport {
       require(a.user_id == uid, FORBIDDEN, "只能修改自己的地址");
     }
     a.recipient_name = text(input.recipient_name(), 80);
-    a.recipient_phone = text(input.recipient_phone(), 80);
+    a.recipient_phone = phone(input.recipient_phone());
     a.detail_address = text(input.detail_address(), 200);
     if (id == null) repository.address().insert(a);
     else repository.address().update(a);

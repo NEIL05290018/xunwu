@@ -2,6 +2,9 @@ package com.example.demo.model;
 
 /** products：对应最终报告，数据访问只通过 Repository。 */
 public class Product {
+  public Integer moderation_hold = 0;
+  public Integer seller_paused = 0;
+
   public Integer product_id;
   public Integer seller_id;
   public String title;

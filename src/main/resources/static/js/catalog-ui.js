@@ -126,8 +126,8 @@ export function itemView(p, admin, photoIndex) {
   const images = S.images(id);
   const index = Math.min(photoIndex, Math.max(images.length - 1, 0));
   const own = p.seller_id === S.currentUser;
-  const editable = !['锁定', '已售'].includes(p.product_status);
-  const available = p.product_status === '在售' && p.audit_status === '通过';
+  const editable = !S.hasActiveOrder(id);
+  const available = p.product_status === '在售' && p.audit_status === '通过' && p.moderation_hold!==1 && p.seller_paused!==1;
   const seller = p.seller_nickname;
   const liked = !admin && S.liked(id);
   let actions;
@@ -136,10 +136,11 @@ export function itemView(p, admin, photoIndex) {
       <button class="secondary" data-action="audit-reject" data-id="${id}">驳回</button>`;
   } else if (own) {
     actions = `<button class="primary" data-action="edit-product" data-id="${id}" ${editable ? '' : 'disabled'}>编辑我的商品</button>
-      <button class="secondary" data-action="delete-product" data-id="${id}" ${editable ? '' : 'disabled'}>删除商品</button>`;
+      <button class="secondary" data-action="delete-product" data-id="${id}" ${S.db.orders.some(o=>o.product_id===id)?'disabled':''}>删除商品</button>
+      ${editable&&p.audit_status==='通过'&&p.moderation_hold!==1?`<button class="secondary" data-business="${p.seller_paused===1||p.product_status==='下架'?'relist':'withdrawListing'}" data-id="${id}">${p.seller_paused===1||p.product_status==='下架'?'核对后重新上架':'下架商品'}</button>`:''}`;
   } else {
     actions = `<button class="primary" data-action="buy" data-id="${id}" ${available ? '' : 'disabled'}>我想要</button>
-      <button class="secondary" data-action="contact" data-id="${p.seller_id}">联系卖家</button>`;
+      <button class="secondary" data-action="contact" data-id="${p.seller_id}" data-product="${id}">联系卖家</button>`;
   }
   return `<div class="item-breadcrumb">${itemBackLink(admin)}<span>${e(p.category.split('/').join(' / '))}</span></div>
     <article class="item-layout">

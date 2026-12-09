@@ -1,38 +1,14 @@
 {
+  "version": "4.2.0",
+  "base_commit": "4b45940",
+  "source_state": "本地未提交完善",
   "date": "2026-12-09",
-  "source_commit": "4b45940",
-  "application_version": "4.1.0",
-  "environment": {
-    "os": "Windows",
-    "java": "17.0.2",
-    "gradle": "8.14.3",
-    "mysql": "8.0.45",
-    "mysql_port": 18369,
-    "application_port": 18370,
-    "database": "isolated temporary xunwu_docs_test and xunwu_ui_test",
-    "build": "offline using read-only dependency cache"
-  },
-  "backend": {
-    "tests": 39,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0
-  },
-  "media": {
-    "tests": 5,
-    "passed": 5
-  },
-  "browser": {
-    "checks": 22,
-    "passed": 22,
-    "errors": [],
-    "failed_requests": []
-  },
-  "jar": {
-    "sha256": "db76347efaa1e9c1925c46d8e94a8ebaa4136b77f76a809fce13d126fee0eb5c",
-    "bytes": 37979711,
-    "classpath_security": true
-  },
-  "screenshots": 8,
-  "data_scope": "Only isolated schemas on the temporary MySQL instance; original .env and business database not read or changed"
+  "backend": 57,
+  "media": 5,
+  "browser": 45,
+  "core_browser": 23,
+  "errors": 0,
+  "migration_dry_run": "PASS",
+  "payment_seconds": 900,
+  "test_payment_seconds": 30
 }

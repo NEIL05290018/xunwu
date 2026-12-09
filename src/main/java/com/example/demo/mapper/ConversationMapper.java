@@ -17,4 +17,8 @@ public interface ConversationMapper {
   int deleteById(@Param("id") int id);
 
   Conversation findPair(@Param("first") int first, @Param("second") int second);
+
+  List<com.example.demo.dto.MarketResponses.ChatSummary> summaries(@Param("uid") int uid);
+
+  int markRead(@Param("id") int id, @Param("uid") int uid, @Param("last") int last);
 }

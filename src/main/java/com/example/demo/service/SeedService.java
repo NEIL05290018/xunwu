@@ -17,6 +17,7 @@ public class SeedService {
   private final MarketRepository db;
   private final SchemaMapper schema;
   private final ObjectMapper json;
+  private final OrderWorkflow workflow;
   private final boolean demo;
   private final String adminPassword, userPassword;
 
@@ -24,12 +25,14 @@ public class SeedService {
       MarketRepository db,
       SchemaMapper schema,
       ObjectMapper json,
+      OrderWorkflow workflow,
       @Value("${xunwu.seed-demo:false}") boolean demo,
       @Value("${xunwu.admin-password:}") String adminPassword,
       @Value("${xunwu.demo-password:}") String userPassword) {
     this.db = db;
     this.schema = schema;
     this.json = json;
+    this.workflow = workflow;
     this.demo = demo;
     this.adminPassword = adminPassword;
     this.userPassword = userPassword;
@@ -69,7 +72,15 @@ public class SeedService {
     for (Address value : seed.addresses) db.address().insert(value);
     for (Product value : seed.products) db.product().insert(value);
     for (ProductImage value : seed.product_images) db.productImage().insert(value);
-    for (TradeOrder value : seed.orders) db.tradeOrder().insert(value);
+    for (TradeOrder value : seed.orders) {
+      Product product = db.product().findById(value.product_id);
+      value.snapshot_description = product.description;
+      List<String> images = db.productImage().findUrlsByProduct(value.product_id);
+      value.snapshot_image = images.isEmpty() ? "/assets/placeholder.svg" : images.get(0);
+      if ("待付款".equals(value.order_status)) value.payment_deadline = workflow.deadline();
+      db.tradeOrder().insert(value);
+      workflow.record(value,"SYSTEM",null,"DEMO_IMPORT",null,"课程演示历史订单，按初次导入时的商品资料保存快照；付款期限从本次导入起计算");
+    }
     for (Conversation value : seed.conversations) db.conversation().insert(value);
     for (Message value : seed.messages) db.message().insert(value);
     for (Refund value : seed.refunds) db.refund().insert(value);

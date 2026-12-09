@@ -32,6 +32,12 @@ public class CatalogController {
 
   public record BatchDeleteInput(List<Integer> ids) {}
 
+  @PostMapping("/{id}/listing")
+  public ResponseEntity<ProductResponse> listing(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id, @RequestBody ListingInput input) {
+    return ResponseEntity.ok(service.listing(principal.id(), id, input.action()));
+  }
+
   @PostMapping("/batch-delete")
   public java.util.Map<String, Integer> deleteBatch(
       @AuthenticationPrincipal Principal principal, @RequestBody BatchDeleteInput input) {

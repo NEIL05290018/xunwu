@@ -5,4 +5,13 @@
 <select id="adminCount" resultType="int">SELECT COUNT(*) FROM admins</select>
 <select id="userCount" resultType="int">SELECT COUNT(*) FROM users</select>
 <insert id="registerDemoSeed">INSERT IGNORE INTO demo_seed_history (seed_key) VALUES (#{key})</insert>
+  <select id="featureVersion" resultType="int">
+    SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND (
+      (table_name='products' AND column_name IN ('moderation_hold','seller_paused')) OR
+      (table_name='orders' AND column_name IN ('snapshot_description','snapshot_image','payment_deadline','fulfillment_hold','hold_reason')) OR
+      (table_name='refunds' AND column_name IN ('refund_type','seller_reply','processed_at','return_method','return_carrier','return_tracking_no','returned_at','dispute_reason')) OR
+      (table_name='conversations' AND column_name IN ('initiator_read_id','peer_read_id')) OR
+      (table_name='messages' AND column_name IN ('message_type','product_id','snapshot_title','snapshot_price_cents')) OR
+      (table_name='order_events' AND column_name IN ('event_id','order_id','actor_role','actor_id','actor_name','action','from_status','to_status','detail','created_at')))
+  </select>
 </mapper>

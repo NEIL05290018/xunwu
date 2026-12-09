@@ -13,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class CommunityService extends MarketSupport {
-  public CommunityService(MarketRepository repository, ObjectMapper mapper) {
+  private final OrderWorkflow workflow;
+  public CommunityService(MarketRepository repository, ObjectMapper mapper, OrderWorkflow workflow) {
     super(repository, mapper);
+    this.workflow = workflow;
   }
 
   public ConversationResponse conversation(int uid, ConversationInput input) {
@@ -33,6 +35,21 @@ public class CommunityService extends MarketSupport {
       c.peer_id = peer;
       c.created_at = now();
       repository.conversation().insert(c);
+    }
+    if (input.product_id() != null) {
+      Product product = product(input.product_id());
+      require(product.seller_id == uid || product.seller_id == peer, INVALID, "该商品与会话双方无关");
+      require(product.seller_id == uid || "通过".equals(product.audit_status), NOT_FOUND, "商品不存在或尚未公开");
+      Message last = repository.message().lastMessage(c.conversation_id);
+      if (last == null || !"PRODUCT".equals(last.message_type) || last.sender_id != uid
+          || !product.product_id.equals(last.product_id)) {
+        Message context = new Message();
+        context.conversation_id = c.conversation_id; context.sender_id = uid;
+        context.content = "咨询商品：" + product.title; context.sent_at = now();
+        context.message_type = "PRODUCT"; context.product_id = product.product_id;
+        context.snapshot_title = product.title; context.snapshot_price_cents = product.price_cents;
+        repository.message().insert(context);
+      }
     }
     return dto(c, ConversationResponse.class);
   }
@@ -79,9 +96,57 @@ public class CommunityService extends MarketSupport {
     r.handle_note = text(input.note(), 500);
     repository.report().update(r);
     if (input.agree()) {
+      p.moderation_hold = 1;
       p.product_status = "下架";
       repository.product().update(p);
+      for (TradeOrder hint : repository.tradeOrder().findActiveByProduct(p.product_id)) {
+        TradeOrder order = lockOrder(hint.order_id);
+        String from = order.order_status;
+        if ("待付款".equals(order.order_status)) {
+          order.order_status = "已取消";
+          repository.tradeOrder().update(order);
+          workflow.record(order, "ADMIN", aid, "MODERATION_CANCEL", from, "商品举报成立，取消尚未付款订单：" + r.handle_note);
+        } else if (java.util.List.of("待交付", "待收货").contains(order.order_status)) {
+          order.fulfillment_hold = 1;
+          order.hold_reason = "商品举报成立，履约暂停：" + r.handle_note;
+          repository.tradeOrder().update(order);
+          workflow.record(order, "ADMIN", aid, "MODERATION_HOLD", from,
+              order.hold_reason + "。可申请售后，平台也可核实后恢复本单或退款关闭");
+        } else workflow.record(order, "ADMIN", aid, "PRODUCT_MODERATION", from,
+            "交易关联商品被举报下架，历史订单保留：" + r.handle_note);
+      }
     }
     return dto(r, ReportResponse.class);
+  }
+
+  @Transactional(readOnly = true)
+  public java.util.List<com.example.demo.dto.MarketResponses.ChatSummary> conversations(int uid) {
+    user(uid);
+    return repository.conversation().summaries(uid);
+  }
+
+  @Transactional(readOnly = true)
+  public java.util.List<MessageResponse> messages(int uid, int id, int after) {
+    member(uid, id);
+    require(after >= 0, INVALID, "消息位置不能小于0");
+    return repository.message().findAfter(id, after).stream().map(m -> dto(m, MessageResponse.class)).toList();
+  }
+
+  public void markRead(int uid, int id, Integer last) {
+    member(uid, id);
+    require(last != null && last >= 0, INVALID, "请提供有效的已读位置");
+    if (last > 0) {
+      Message message = repository.message().findById(last);
+      require(message != null && message.conversation_id == id, INVALID, "已读位置不属于当前会话");
+    }
+    repository.conversation().markRead(id, uid, last);
+  }
+
+  private Conversation member(int uid, int id) {
+    user(uid);
+    Conversation c = repository.conversation().findById(id);
+    require(c != null, NOT_FOUND, "会话不存在");
+    require(c.initiator_id == uid || c.peer_id == uid, FORBIDDEN, "当前用户不属于此会话");
+    return c;
   }
 }

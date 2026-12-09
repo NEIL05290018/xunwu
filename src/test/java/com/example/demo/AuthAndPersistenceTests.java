@@ -252,7 +252,7 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
                 }));
     assertNotEquals("不应保存", products.findById(101).title);
     assertEquals(
-        12,
+        13,
         jdbc.queryForObject(
             "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() "
                 + "AND table_name <> 'demo_seed_history'",

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.OrderEventMapper">
+  <resultMap id="row" type="com.example.demo.model.OrderEvent">
+    <id column="event_id" property="event_id"/>
+    <result column="order_id" property="order_id"/>
+    <result column="actor_role" property="actor_role"/>
+    <result column="actor_id" property="actor_id"/>
+    <result column="actor_name" property="actor_name"/>
+    <result column="action" property="action"/>
+    <result column="from_status" property="from_status"/>
+    <result column="to_status" property="to_status"/>
+    <result column="detail" property="detail"/>
+    <result column="created_at" property="created_at"/>
+  </resultMap>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="event_id">
+    INSERT INTO order_events(order_id,actor_role,actor_id,actor_name,action,from_status,to_status,detail,created_at)
+    VALUES(#{order_id},#{actor_role},#{actor_id},#{actor_name},#{action},#{from_status},#{to_status},#{detail},#{created_at})
+  </insert>
+  <select id="findByOrder" resultMap="row">
+    SELECT * FROM order_events WHERE order_id=#{id} ORDER BY event_id
+  </select>
+</mapper>

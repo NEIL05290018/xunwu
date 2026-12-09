@@ -117,7 +117,8 @@ class MyBatisMappingTests extends DatabaseTestSupport {
     assertEquals(0, order.shipping_fee_cents());
     trades.transition(4, order.order_id(), "pay", null);
     int seller = products.findById(112).seller_id;
-    assertEquals("已完成", trades.transition(seller, order.order_id(), "ship", null).order_status());
+    assertEquals("待收货", trades.transition(seller, order.order_id(), "ship", null).order_status());
+    assertEquals("已完成", trades.transition(4, order.order_id(), "receive", null).order_status());
     assertEquals("已售", products.findById(112).product_status);
   }
 }

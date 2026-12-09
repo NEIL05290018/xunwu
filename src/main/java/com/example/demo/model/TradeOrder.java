@@ -2,6 +2,12 @@ package com.example.demo.model;
 
 /** orders：对应最终报告，数据访问只通过 Repository。 */
 public class TradeOrder {
+  public String snapshot_description;
+  public String snapshot_image;
+  public String payment_deadline;
+  public Integer fulfillment_hold = 0;
+  public String hold_reason;
+
   public Integer order_id;
   public Integer product_id;
   public Integer buyer_id;

@@ -7,11 +7,22 @@
     <result column="sender_id" property="sender_id"/>
     <result column="content" property="content"/>
     <result column="sent_at" property="sent_at"/>
+    <result column="message_type" property="message_type"/>
+    <result column="product_id" property="product_id"/>
+    <result column="snapshot_title" property="snapshot_title"/>
+    <result column="snapshot_price_cents" property="snapshot_price_cents"/>
   </resultMap>
-  <sql id="columns">message_id,conversation_id,sender_id,content,sent_at</sql>
+  <sql id="columns">message_id,conversation_id,sender_id,content,sent_at,message_type,product_id,snapshot_title,snapshot_price_cents</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `messages` ORDER BY message_id</select>
-  <insert id="insert" useGeneratedKeys="true" keyProperty="message_id" keyColumn="message_id">INSERT INTO `messages` (message_id,conversation_id,sender_id,content,sent_at) VALUES (#{message_id},#{conversation_id},#{sender_id},#{content},#{sent_at})</insert>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="message_id" keyColumn="message_id">INSERT INTO `messages` (message_id,conversation_id,sender_id,content,sent_at,message_type,product_id,snapshot_title,snapshot_price_cents) VALUES (#{message_id},#{conversation_id},#{sender_id},#{content},#{sent_at},COALESCE(#{message_type},'TEXT'),#{product_id},#{snapshot_title},#{snapshot_price_cents})</insert>
   <select id="findById" resultMap="row">SELECT <include refid="columns"/> FROM `messages` WHERE message_id=#{id}</select>
-  <update id="update">UPDATE `messages` SET conversation_id=#{conversation_id},sender_id=#{sender_id},content=#{content},sent_at=#{sent_at} WHERE message_id=#{message_id}</update>
+  <update id="update">UPDATE `messages` SET conversation_id=#{conversation_id},sender_id=#{sender_id},content=#{content},sent_at=#{sent_at},message_type=#{message_type},product_id=#{product_id},snapshot_title=#{snapshot_title},snapshot_price_cents=#{snapshot_price_cents} WHERE message_id=#{message_id}</update>
   <delete id="deleteById">DELETE FROM `messages` WHERE message_id=#{id}</delete>
+  <select id="findAfter" resultMap="row">
+    SELECT <include refid="columns"/> FROM messages
+    WHERE conversation_id=#{id} AND message_id &gt; #{after} ORDER BY message_id
+  </select>
+  <select id="lastMessage" resultMap="row">
+    SELECT <include refid="columns"/> FROM messages WHERE conversation_id=#{id} ORDER BY message_id DESC LIMIT 1
+  </select>
 </mapper>

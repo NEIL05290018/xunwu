@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @org.mybatis.spring.annotation.MapperScan("com.example.demo.mapper")
 @SpringBootApplication
+@org.springframework.scheduling.annotation.EnableScheduling
 public class DemoApplication {
 
   public static void main(String[] args) {

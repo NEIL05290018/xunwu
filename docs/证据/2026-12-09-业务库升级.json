@@ -1,0 +1,43 @@
+{
+  "database": "xunwu",
+  "backup": "数据库升级前备份_20261209_225255.sql",
+  "backup_sha256": "70f0ffda1db8f8e7ef56a0c277be4c2193509c457535c901399c4a648262ca68",
+  "backup_bytes": 36353,
+  "counts_before": {
+    "addresses": 3,
+    "admins": 2,
+    "conversations": 3,
+    "demo_seed_history": 1,
+    "favorites": 3,
+    "messages": 5,
+    "orders": 6,
+    "product_images": 72,
+    "products": 33,
+    "refunds": 1,
+    "reports": 1,
+    "reviews": 2,
+    "users": 9
+  },
+  "migration": "v4.1 -> v4.2",
+  "status": "migrated",
+  "counts_after": {
+    "addresses": 3,
+    "admins": 2,
+    "conversations": 3,
+    "demo_seed_history": 1,
+    "favorites": 3,
+    "messages": 5,
+    "orders": 6,
+    "product_images": 72,
+    "products": 33,
+    "refunds": 1,
+    "reports": 1,
+    "reviews": 2,
+    "users": 9
+  },
+  "old_rows_preserved": true,
+  "passwords_unchanged": true,
+  "order_ids_preserved": true,
+  "table_count": 14,
+  "events": 6
+}

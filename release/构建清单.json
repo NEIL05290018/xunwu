@@ -1,14 +1,15 @@
 {
-  "source_commit": "4b45940",
-  "source_date": "2026-12-02",
+  "application_version": "4.2.0",
+  "source_commit_base": "4b45940",
+  "source_state": "基于4b45940的本地完善，未提交",
   "built_and_verified": "2026-12-09",
-  "application_version": "4.1.0",
   "java": "17.0.2",
   "gradle": "8.14.3",
-  "jar": "xunwu-demo-4.1.0.jar",
-  "sha256": "db76347efaa1e9c1925c46d8e94a8ebaa4136b77f76a809fce13d126fee0eb5c",
-  "bytes": 37979711,
-  "backend_tests": 39,
+  "jar": "xunwu-demo-4.2.0.jar",
+  "sha256": "d8147cd5343c611b00c49c1e36f4da7c92a35bdb44af55a81d280835e1953d82",
+  "bytes": 38610442,
+  "schema_sha256": "3513a7b8cd49a5219a01a52506634854cfe7e1051d96984189e3613f12e63627",
+  "backend_tests": 57,
   "media_tests": 5,
-  "browser_checks": 22
+  "browser_checks": 45
 }

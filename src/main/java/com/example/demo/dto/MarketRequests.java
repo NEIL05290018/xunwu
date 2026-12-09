@@ -22,7 +22,19 @@ public final class MarketRequests {
 
   public record TextInput(String content) {}
 
-  public record ConversationInput(Integer peer_id) {}
+  public record ConversationInput(Integer peer_id, Integer product_id) {
+    public ConversationInput(Integer peer_id) { this(peer_id, null); }
+  }
+
+  public record RefundInput(String content, String refund_type) {}
+
+  public record ReturnInput(String return_method, String carrier, String tracking_no, String note) {}
+
+  public record ReadInput(Integer last_message_id) {}
+
+  public record ListingInput(String action) {}
+
+  public record HoldResolutionInput(String action, String note) {}
 
   public record DecisionInput(Boolean agree, String note) {}
 }

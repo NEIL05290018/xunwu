@@ -1,104 +1,344 @@
 [
   {
-    "test_class": "com.example.demo.ApiContractTests",
-    "tests": 9,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "adminDashboardOnlyReturnsDataNeededForModeration()",
-      "unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser()",
-      "disabledAccountsCannotUseJoinQueriesOrOrders()",
-      "repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved()",
-      "bindingRoutingAndBodyFailuresUseErrorContract()",
-      "ordersAreAvailableOnlyToBuyerAndSeller()",
-      "protectedWritesDistinguishMissingSessionFromMissingCsrf()",
-      "createdLocationsIdentifyReadableResources()",
-      "itemShellAndNestedCategoryFiltersUseNormalRoutes()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "adminDashboardOnlyReturnsDataNeededForModeration()",
+    "seconds": "3.48",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.AuthAndPersistenceTests",
-    "tests": 9,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "pickupCancelAndReportLifecycle()",
-      "databaseConstraintsAndRollbackAreReal()",
-      "loginLimitsByAccountAndBySource()",
-      "registrationLoginLogoutAndIdentitySpoofing()",
-      "productCrudPersistsAndProtectsHistory()",
-      "builderAndRepositorySixMethods()",
-      "expandsAnExistingDemoCatalogOnceAndPreservesEditedListings()",
-      "conversationMessagesPersistAndStayPrivate()",
-      "queryScopesExcludeOtherDrafts()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser()",
+    "seconds": "0.359",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.CourseMyBatisTests",
-    "tests": 7,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "mapperCrudAndGeneratedKeys()",
-      "batchDeletesChildrenAndDeduplicates()",
-      "batchRejectsUnauthorizedMissingHistoryAndEmpty()",
-      "batchSqlFailureRollsBackDeletedChildren()",
-      "joinsRespectIdentityVisibilityAndSnapshot()",
-      "batchHttpRequiresCsrfAndUsesSessionOwner()",
-      "combinedRangesAndInvalidInputs()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "disabledAccountsCannotUseJoinQueriesOrOrders()",
+    "seconds": "0.278",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.DemoApplicationTests",
-    "tests": 1,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "contextLoads()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved()",
+    "seconds": "0.232",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.MarketApiTests",
-    "tests": 5,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "scopesPrivateDataAndDeduplicatesConversationsAndFavorites()",
-      "failedShippingRollsBackAndRefundBlocksReceiving()",
-      "concurrentBuyersCannotReserveSameProduct()",
-      "rejectsSelfPurchaseInvalidRequestsAndUnauthorizedEdits()",
-      "completeTradingLifecycleAndSnapshots()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "bindingRoutingAndBodyFailuresUseErrorContract()",
+    "seconds": "0.313",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.MyBatisMappingTests",
-    "tests": 6,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "generatedKeyAndDatabaseImageFailureRollback()",
-      "actualInitiatorAndConcurrentReverseConversation()",
-      "pickupTradeCompletes()",
-      "selfPickupAndShippingDatabaseConstraints()",
-      "credentialsAreMappedButNeverSerialized()",
-      "dynamicSqlBindsValuesAndMapsFields()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "ordersAreAvailableOnlyToBuyerAndSeller()",
+    "seconds": "0.262",
+    "result": "PASS"
   },
   {
-    "test_class": "com.example.demo.TestDatabaseSafetyTests",
-    "tests": 2,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "cases": [
-      "acceptsExplicitTestDatabaseNames()",
-      "rejectsBusinessOrMissingDatabaseBeforeConnecting()"
-    ]
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "protectedWritesDistinguishMissingSessionFromMissingCsrf()",
+    "seconds": "0.187",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "createdLocationsIdentifyReadableResources()",
+    "seconds": "0.214",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.ApiContractTests",
+    "test": "itemShellAndNestedCategoryFiltersUseNormalRoutes()",
+    "seconds": "0.206",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "pickupCancelAndReportLifecycle()",
+    "seconds": "0.264",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "databaseConstraintsAndRollbackAreReal()",
+    "seconds": "0.276",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "loginLimitsByAccountAndBySource()",
+    "seconds": "0.28",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "registrationLoginLogoutAndIdentitySpoofing()",
+    "seconds": "0.439",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "productCrudPersistsAndProtectsHistory()",
+    "seconds": "0.281",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "builderAndRepositorySixMethods()",
+    "seconds": "0.148",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "expandsAnExistingDemoCatalogOnceAndPreservesEditedListings()",
+    "seconds": "0.313",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "conversationMessagesPersistAndStayPrivate()",
+    "seconds": "0.247",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.AuthAndPersistenceTests",
+    "test": "queryScopesExcludeOtherDrafts()",
+    "seconds": "0.209",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "returnRefundWaitsForActualReturnAndSellerConfirmation()",
+    "seconds": "0.907",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "reportAndPaymentRaceAlwaysLeavesOrderSafe()",
+    "seconds": "0.254",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "paidHoldBlocksFulfillmentAndAdminCanRefund()",
+    "seconds": "0.282",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "chatContextIncrementalReadAndMembershipAreReal()",
+    "seconds": "0.298",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "activeTradeBlocksEditAuditAndVoluntaryWithdraw()",
+    "seconds": "0.219",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "snapshotAndTimelineAreStablePrivateAndAtomic()",
+    "seconds": "0.248",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "overdueReservationIsReleasedWhenNextBuyerCreatesOrder()",
+    "seconds": "0.216",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "rejectionNeedsReasonAndReapplicationPreservesEventHistory()",
+    "seconds": "0.281",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "reportCancelsUnpaidAndNeverResurrectsListing()",
+    "seconds": "0.219",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "eitherPartyCanEscalateAndAdminCannotSkipReturnBeforeRefund()",
+    "seconds": "0.309",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "timeoutAndPaymentRaceDoesNotCreateContradictoryStates()",
+    "seconds": "0.23",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "deadlineRejectsPaymentAndCancellationCommits()",
+    "seconds": "0.213",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "heldOrderCanResumeOnlyAfterOpenAfterSaleIsResolved()",
+    "seconds": "0.359",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CoreWorkflowTests",
+    "test": "pickupNeedsBothPartiesAndCannotBeCompletedTwice()",
+    "seconds": "0.234",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "mapperCrudAndGeneratedKeys()",
+    "seconds": "0.189",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "batchDeletesChildrenAndDeduplicates()",
+    "seconds": "0.225",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "batchRejectsUnauthorizedMissingHistoryAndEmpty()",
+    "seconds": "0.21",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "batchSqlFailureRollsBackDeletedChildren()",
+    "seconds": "0.19",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "joinsRespectIdentityVisibilityAndSnapshot()",
+    "seconds": "0.224",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "batchHttpRequiresCsrfAndUsesSessionOwner()",
+    "seconds": "0.22",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.CourseMyBatisTests",
+    "test": "combinedRangesAndInvalidInputs()",
+    "seconds": "0.237",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.DemoApplicationTests",
+    "test": "contextLoads()",
+    "seconds": "0.15",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MarketApiTests",
+    "test": "scopesPrivateDataAndDeduplicatesConversationsAndFavorites()",
+    "seconds": "0.262",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MarketApiTests",
+    "test": "failedShippingRollsBackAndRefundBlocksReceiving()",
+    "seconds": "0.254",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MarketApiTests",
+    "test": "concurrentBuyersCannotReserveSameProduct()",
+    "seconds": "0.196",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MarketApiTests",
+    "test": "rejectsSelfPurchaseInvalidRequestsAndUnauthorizedEdits()",
+    "seconds": "0.219",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MarketApiTests",
+    "test": "completeTradingLifecycleAndSnapshots()",
+    "seconds": "0.346",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MediaValidationTests",
+    "test": "decodesPngJpegAndWebpContents()",
+    "seconds": "0.326",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MediaValidationTests",
+    "test": "rejectsExcessiveDimensionsBeforeFullDecode()",
+    "seconds": "0.202",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MediaValidationTests",
+    "test": "rejectsCorruptMissingAndMismatchedImagesWithoutPartialProduct()",
+    "seconds": "0.215",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MediaValidationTests",
+    "test": "telephoneValidationPreservesExistingAddressOnFailure()",
+    "seconds": "0.198",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "generatedKeyAndDatabaseImageFailureRollback()",
+    "seconds": "0.214",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "actualInitiatorAndConcurrentReverseConversation()",
+    "seconds": "0.209",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "pickupTradeCompletes()",
+    "seconds": "0.198",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "selfPickupAndShippingDatabaseConstraints()",
+    "seconds": "0.172",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "credentialsAreMappedButNeverSerialized()",
+    "seconds": "0.186",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.MyBatisMappingTests",
+    "test": "dynamicSqlBindsValuesAndMapsFields()",
+    "seconds": "0.17",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.TestDatabaseSafetyTests",
+    "test": "acceptsExplicitTestDatabaseNames()",
+    "seconds": "0.0",
+    "result": "PASS"
+  },
+  {
+    "class_name": "com.example.demo.TestDatabaseSafetyTests",
+    "test": "rejectsBusinessOrMissingDatabaseBeforeConnecting()",
+    "seconds": "0.001",
+    "result": "PASS"
   }
 ]

@@ -6,12 +6,31 @@
     <result column="initiator_id" property="initiator_id"/>
     <result column="peer_id" property="peer_id"/>
     <result column="created_at" property="created_at"/>
+    <result column="initiator_read_id" property="initiator_read_id"/>
+    <result column="peer_read_id" property="peer_read_id"/>
   </resultMap>
-  <sql id="columns">conversation_id,initiator_id,peer_id,created_at</sql>
+  <sql id="columns">conversation_id,initiator_id,peer_id,created_at,initiator_read_id,peer_read_id</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `conversations` ORDER BY conversation_id</select>
-  <insert id="insert" useGeneratedKeys="true" keyProperty="conversation_id" keyColumn="conversation_id">INSERT INTO `conversations` (conversation_id,initiator_id,peer_id,created_at) VALUES (#{conversation_id},#{initiator_id},#{peer_id},#{created_at})</insert>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="conversation_id" keyColumn="conversation_id">INSERT INTO `conversations` (conversation_id,initiator_id,peer_id,created_at,initiator_read_id,peer_read_id) VALUES (#{conversation_id},#{initiator_id},#{peer_id},#{created_at},COALESCE(#{initiator_read_id},0),COALESCE(#{peer_read_id},0))</insert>
   <select id="findById" resultMap="row">SELECT <include refid="columns"/> FROM `conversations` WHERE conversation_id=#{id}</select>
-  <update id="update">UPDATE `conversations` SET initiator_id=#{initiator_id},peer_id=#{peer_id},created_at=#{created_at} WHERE conversation_id=#{conversation_id}</update>
+  <update id="update">UPDATE `conversations` SET initiator_id=#{initiator_id},peer_id=#{peer_id},created_at=#{created_at},initiator_read_id=#{initiator_read_id},peer_read_id=#{peer_read_id} WHERE conversation_id=#{conversation_id}</update>
   <delete id="deleteById">DELETE FROM `conversations` WHERE conversation_id=#{id}</delete>
   <select id="findPair" resultMap="row">SELECT <include refid="columns"/> FROM conversations WHERE (initiator_id=#{first} AND peer_id=#{second}) OR (initiator_id=#{second} AND peer_id=#{first})</select>
+  <select id="summaries" resultType="com.example.demo.dto.MarketResponses$ChatSummary">
+    SELECT c.conversation_id,IF(c.initiator_id=#{uid},c.peer_id,c.initiator_id) AS peer_id,
+      u.nickname AS peer_nickname,
+      (SELECT m.content FROM messages m WHERE m.conversation_id=c.conversation_id ORDER BY m.message_id DESC LIMIT 1) AS last_content,
+      (SELECT m.sent_at FROM messages m WHERE m.conversation_id=c.conversation_id ORDER BY m.message_id DESC LIMIT 1) AS last_sent_at,
+      (SELECT COUNT(*) FROM messages m WHERE m.conversation_id=c.conversation_id AND m.sender_id &lt;&gt; #{uid}
+        AND m.message_id &gt; IF(c.initiator_id=#{uid},c.initiator_read_id,c.peer_read_id)) AS unread_count
+    FROM conversations c JOIN users u ON u.user_id=IF(c.initiator_id=#{uid},c.peer_id,c.initiator_id)
+    WHERE c.initiator_id=#{uid} OR c.peer_id=#{uid}
+    ORDER BY last_sent_at DESC,c.conversation_id DESC
+  </select>
+  <update id="markRead">
+    UPDATE conversations SET
+      initiator_read_id=IF(initiator_id=#{uid},GREATEST(initiator_read_id,#{last}),initiator_read_id),
+      peer_read_id=IF(peer_id=#{uid},GREATEST(peer_read_id,#{last}),peer_read_id)
+    WHERE conversation_id=#{id} AND (initiator_id=#{uid} OR peer_id=#{uid})
+  </update>
 </mapper>

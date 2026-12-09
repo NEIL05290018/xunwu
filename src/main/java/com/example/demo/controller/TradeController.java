@@ -37,6 +37,11 @@ public class TradeController {
     return ResponseEntity.created(URI.create("/api/orders/" + saved.order_id())).body(saved);
   }
 
+  @GetMapping("/orders/{id}/events")
+  public List<OrderEventResponse> events(@AuthenticationPrincipal Principal principal, @PathVariable int id) {
+    return service.events(principal.id(), id);
+  }
+
   @PostMapping("/orders/{id}/actions/{action}")
   public ResponseEntity<TradeOrderResponse> transition(
       @AuthenticationPrincipal Principal principal,
@@ -48,7 +53,7 @@ public class TradeController {
 
   @PostMapping("/orders/{id}/refunds")
   public ResponseEntity<RefundResponse> refund(
-      @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody TextInput input) {
+      @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody RefundInput input) {
     return ResponseEntity.status(HttpStatus.CREATED).body(service.refund(principal.id(), id, input));
   }
 
@@ -56,6 +61,18 @@ public class TradeController {
   public ResponseEntity<RefundResponse> decideRefund(
       @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody DecisionInput input) {
     return ResponseEntity.ok(service.decideRefund(principal.id(), id, input));
+  }
+
+  @PostMapping("/refunds/{id}/return")
+  public RefundResponse returnGoods(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id, @RequestBody ReturnInput input) {
+    return service.returnGoods(principal.id(), id, input);
+  }
+
+  @PostMapping("/refunds/{id}/actions/{action}")
+  public RefundResponse refundAction(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id, @PathVariable String action, @RequestBody(required = false) TextInput input) {
+    return service.refundAction(principal.id(), id, action, input);
   }
 
   @PostMapping("/orders/{id}/reviews")

@@ -15,4 +15,8 @@ public interface MessageMapper {
   int update(Message value);
 
   int deleteById(@Param("id") int id);
+
+  List<Message> findAfter(@Param("id") int conversationId, @Param("after") int after);
+
+  Message lastMessage(@Param("id") int conversationId);
 }

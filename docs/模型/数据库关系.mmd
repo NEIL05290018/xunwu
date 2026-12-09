@@ -9,8 +9,8 @@ erDiagram
     users ||--o{ conversations : 另一方
     conversations ||--o{ messages : 包含
     users ||--o{ messages : 发送
-    orders ||--o| refunds : 一次退款
-    admins o|--o{ refunds : 预留处理字段
+    orders ||--o| refunds : 售后主记录
+    admins o|--o{ refunds : 平台核对
     orders ||--o{ reviews : 文字评价
     users ||--o{ reviews : 评价者
     products ||--o{ reports : 被举报
@@ -18,3 +18,5 @@ erDiagram
     admins o|--o{ reports : 处理
     users ||--o{ favorites : 收藏
     products ||--o{ favorites : 被收藏
+
+    orders ||--o{ order_events : 操作记录

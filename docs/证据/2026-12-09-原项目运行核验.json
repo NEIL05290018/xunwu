@@ -1,0 +1,22 @@
+{
+  "runtime_url": "http://localhost:8080",
+  "version": "4.2.0",
+  "jar_sha256": "d8147cd5343c611b00c49c1e36f4da7c92a35bdb44af55a81d280835e1953d82",
+  "database": "xunwu",
+  "table_count": 14,
+  "orders": 7,
+  "snapshots_and_deadlines_complete": true,
+  "invalid_available_products": 0,
+  "late_orders_reconciled": [
+    208
+  ],
+  "runtime_restarted_to_v42": true,
+  "anonymous_session_ok": true,
+  "authenticated_read_checks": [
+    "orders",
+    "conversations",
+    "order_events"
+  ],
+  "backup_after": "数据库升级后备份_20261209_230724.sql",
+  "backup_after_sha256": "5d97da75421c4d5e3ad391730f2298d591527fc669954a476332f7b7d707bbfc"
+}

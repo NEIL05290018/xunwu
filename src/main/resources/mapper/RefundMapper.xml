@@ -9,12 +9,20 @@
     <result column="admin_id" property="admin_id"/>
     <result column="admin_opinion" property="admin_opinion"/>
     <result column="created_at" property="created_at"/>
+    <result column="refund_type" property="refund_type"/>
+    <result column="seller_reply" property="seller_reply"/>
+    <result column="processed_at" property="processed_at"/>
+    <result column="return_method" property="return_method"/>
+    <result column="return_carrier" property="return_carrier"/>
+    <result column="return_tracking_no" property="return_tracking_no"/>
+    <result column="returned_at" property="returned_at"/>
+    <result column="dispute_reason" property="dispute_reason"/>
   </resultMap>
-  <sql id="columns">refund_id,order_id,reason,refund_status,admin_id,admin_opinion,created_at</sql>
+  <sql id="columns">refund_id,order_id,reason,refund_status,admin_id,admin_opinion,created_at,refund_type,seller_reply,processed_at,return_method,return_carrier,return_tracking_no,returned_at,dispute_reason</sql>
   <select id="findAll" resultMap="row">SELECT <include refid="columns"/> FROM `refunds` ORDER BY refund_id</select>
-  <insert id="insert" useGeneratedKeys="true" keyProperty="refund_id" keyColumn="refund_id">INSERT INTO `refunds` (refund_id,order_id,reason,refund_status,admin_id,admin_opinion,created_at) VALUES (#{refund_id},#{order_id},#{reason},#{refund_status},#{admin_id},#{admin_opinion},#{created_at})</insert>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="refund_id" keyColumn="refund_id">INSERT INTO `refunds` (refund_id,order_id,reason,refund_status,admin_id,admin_opinion,created_at,refund_type,seller_reply,processed_at,return_method,return_carrier,return_tracking_no,returned_at,dispute_reason) VALUES (#{refund_id},#{order_id},#{reason},#{refund_status},#{admin_id},#{admin_opinion},#{created_at},COALESCE(#{refund_type},'仅退款'),#{seller_reply},#{processed_at},#{return_method},#{return_carrier},#{return_tracking_no},#{returned_at},#{dispute_reason})</insert>
   <select id="findById" resultMap="row">SELECT <include refid="columns"/> FROM `refunds` WHERE refund_id=#{id}</select>
-  <update id="update">UPDATE `refunds` SET order_id=#{order_id},reason=#{reason},refund_status=#{refund_status},admin_id=#{admin_id},admin_opinion=#{admin_opinion},created_at=#{created_at} WHERE refund_id=#{refund_id}</update>
+  <update id="update">UPDATE `refunds` SET order_id=#{order_id},reason=#{reason},refund_status=#{refund_status},admin_id=#{admin_id},admin_opinion=#{admin_opinion},created_at=#{created_at},refund_type=#{refund_type},seller_reply=#{seller_reply},processed_at=#{processed_at},return_method=#{return_method},return_carrier=#{return_carrier},return_tracking_no=#{return_tracking_no},returned_at=#{returned_at},dispute_reason=#{dispute_reason} WHERE refund_id=#{refund_id}</update>
   <delete id="deleteById">DELETE FROM `refunds` WHERE refund_id=#{id}</delete>
   <select id="findByOrder" resultMap="row">SELECT <include refid="columns"/> FROM refunds WHERE order_id=#{id}</select>
 <select id="lockById" resultMap="row">SELECT <include refid="columns"/> FROM refunds WHERE refund_id=#{id} FOR UPDATE</select>

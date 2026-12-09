@@ -22,5 +22,7 @@ classDiagram
     Product "1" --> "0..*" ProductImage : 图片
     Product "1" --> "0..*" TradeOrder : 历史订单
     User "1" --> "0..*" TradeOrder : 购买
-    TradeOrder "1" --> "0..1" Refund : 一次退款
+    TradeOrder "1" --> "0..1" Refund : 售后主记录
     TradeOrder "1" --> "0..2" Review : 双方各一次
+
+    TradeOrder "1" --> "0..*" OrderEvent : 操作记录

@@ -40,6 +40,20 @@ public abstract class MarketSupport {
         .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
   }
 
+  protected static String phone(String value) {
+    String result = text(value, 24);
+    String digits = result.replaceAll("[^0-9]", "");
+    require(result.matches("\\+?[0-9][0-9 -]*[0-9]") && digits.length() >= 7
+        && digits.length() <= 15, INVALID, "收货电话需为7至15位数字，可含国际区号、空格或短横线");
+    return result;
+  }
+
+  protected static String tracking(String value) {
+    String result = text(value, 40);
+    require(result.matches("[A-Za-z0-9][A-Za-z0-9-]{5,39}"), INVALID, "快递单号需为6至40位字母、数字或短横线");
+    return result;
+  }
+
   protected static User user(MarketState s, int id) {
     for (User x : s.users)
       if (x.user_id == id) {
@@ -64,7 +78,7 @@ public abstract class MarketSupport {
   }
 
   protected static boolean pendingRefund(MarketState s, int id) {
-    for (Refund r : s.refunds) if (r.order_id == id && "待处理".equals(r.refund_status)) return true;
+    for (Refund r : s.refunds) if (r.order_id == id && OrderWorkflow.OPEN_REFUNDS.contains(r.refund_status)) return true;
     return false;
   }
 
@@ -99,6 +113,6 @@ public abstract class MarketSupport {
 
   protected boolean pendingRefund(int id) {
     Refund r = repository.refund().findByOrder(id);
-    return r != null && "待处理".equals(r.refund_status);
+    return r != null && OrderWorkflow.OPEN_REFUNDS.contains(r.refund_status);
   }
 }

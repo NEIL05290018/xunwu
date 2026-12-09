@@ -19,8 +19,17 @@
     ORDER BY r.report_id
   </select>
   <select id="refunds" resultType="com.example.demo.dto.MarketResponses$DashboardRefund">
-    SELECT r.order_id, r.reason, r.refund_status, o.deal_price_cents + o.shipping_fee_cents AS total_cents
+    SELECT r.refund_id, r.order_id, r.reason, r.refund_status, o.deal_price_cents + o.shipping_fee_cents AS total_cents,
+      r.refund_type,r.seller_reply,r.dispute_reason,r.return_method,r.return_carrier,r.return_tracking_no,r.returned_at,r.admin_opinion
     FROM refunds r JOIN orders o ON o.order_id=r.order_id
     ORDER BY r.refund_id
+  </select>
+  <select id="heldOrders" resultType="com.example.demo.dto.MarketResponses$HeldOrder">
+    SELECT o.order_id,o.product_id,o.snapshot_title,o.order_status,
+      o.deal_price_cents+o.shipping_fee_cents AS total_cents,
+      b.nickname AS buyer_nickname,s.nickname AS seller_nickname,o.hold_reason
+    FROM orders o JOIN products p ON p.product_id=o.product_id
+    JOIN users b ON b.user_id=o.buyer_id JOIN users s ON s.user_id=p.seller_id
+    WHERE o.fulfillment_hold=1 AND o.order_status IN ('待交付','待收货') ORDER BY o.order_id
   </select>
 </mapper>

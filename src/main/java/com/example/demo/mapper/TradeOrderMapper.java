@@ -21,4 +21,8 @@ public interface TradeOrderMapper {
   TradeOrder lockById(@Param("id") int id);
 
   int activeCount(@Param("id") int id);
+
+  List<TradeOrder> findActiveByProduct(@Param("id") int id);
+
+  List<Integer> findExpired(@Param("now") String now);
 }

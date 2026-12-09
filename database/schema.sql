@@ -1,5 +1,5 @@
 SET NAMES utf8mb4;
--- MySQL 8.0.16+ / 8.4. Exactly 12 business tables; UTF-8; money in integer cents.
+-- MySQL 8.0.16+ / 8.4. 13 business tables plus the demo seed history table; UTF-8; money in integer cents.
 CREATE TABLE IF NOT EXISTS `admins` (
   `admin_id` INT NOT NULL AUTO_INCREMENT,
   `login_name` VARCHAR(255) NOT NULL,
@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS `addresses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `products` (
+  `moderation_hold` INT NOT NULL DEFAULT 0,
+  `seller_paused` INT NOT NULL DEFAULT 0,
   `product_id` INT NOT NULL AUTO_INCREMENT,
   `seller_id` INT NOT NULL,
   `title` VARCHAR(255) NOT NULL,
@@ -62,6 +64,11 @@ CREATE TABLE IF NOT EXISTS `product_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `orders` (
+  `snapshot_description` TEXT NULL,
+  `snapshot_image` MEDIUMTEXT NULL,
+  `payment_deadline` VARCHAR(19) NULL,
+  `fulfillment_hold` INT NOT NULL DEFAULT 0,
+  `hold_reason` TEXT NULL,
   `order_id` INT NOT NULL AUTO_INCREMENT,
   `product_id` INT NOT NULL,
   `buyer_id` INT NOT NULL,
@@ -79,6 +86,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
   PRIMARY KEY (`order_id`),
   `active_product_id` INT GENERATED ALWAYS AS (CASE WHEN order_status IN ('待付款','待交付','待收货','已完成') THEN product_id ELSE NULL END) STORED,
   UNIQUE KEY uq_active_product (`active_product_id`),
+  KEY ix_order_expiry (`order_status`,`payment_deadline`),
   FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`),
   FOREIGN KEY (`buyer_id`) REFERENCES `users` (`user_id`),
   CONSTRAINT ck_orders_0 CHECK (deal_price_cents > 0),
@@ -90,6 +98,8 @@ CREATE TABLE IF NOT EXISTS `orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `conversations` (
+  `initiator_read_id` INT NOT NULL DEFAULT 0,
+  `peer_read_id` INT NOT NULL DEFAULT 0,
   `conversation_id` INT NOT NULL AUTO_INCREMENT,
   `initiator_id` INT NOT NULL,
   `peer_id` INT NOT NULL,
@@ -105,6 +115,10 @@ CREATE TABLE IF NOT EXISTS `conversations` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `messages` (
+  `message_type` VARCHAR(16) NOT NULL DEFAULT 'TEXT',
+  `product_id` INT NULL,
+  `snapshot_title` VARCHAR(255) NULL,
+  `snapshot_price_cents` INT NULL,
   `message_id` INT NOT NULL AUTO_INCREMENT,
   `conversation_id` INT NOT NULL,
   `sender_id` INT NOT NULL,
@@ -116,6 +130,14 @@ CREATE TABLE IF NOT EXISTS `messages` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `refunds` (
+  `refund_type` VARCHAR(20) NOT NULL DEFAULT '仅退款',
+  `seller_reply` TEXT NULL,
+  `processed_at` VARCHAR(19) NULL,
+  `return_method` VARCHAR(20) NULL,
+  `return_carrier` VARCHAR(80) NULL,
+  `return_tracking_no` VARCHAR(80) NULL,
+  `returned_at` VARCHAR(19) NULL,
+  `dispute_reason` TEXT NULL,
   `refund_id` INT NOT NULL AUTO_INCREMENT,
   `order_id` INT NOT NULL,
   `reason` TEXT NOT NULL,
@@ -127,7 +149,7 @@ CREATE TABLE IF NOT EXISTS `refunds` (
   UNIQUE KEY uq_refund_order (`order_id`),
   FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),
   FOREIGN KEY (`admin_id`) REFERENCES `admins` (`admin_id`),
-  CONSTRAINT ck_refunds_status CHECK (refund_status IN ('待处理','已同意','已拒绝','退款成功'))
+  CONSTRAINT ck_refunds_status CHECK (refund_status IN ('待处理','已同意','已拒绝','已撤回','待退回','待收退货','待仲裁','退款成功'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `reviews` (
@@ -171,3 +193,19 @@ CREATE TABLE IF NOT EXISTS `favorites` (
   FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+CREATE TABLE IF NOT EXISTS `order_events` (
+  `event_id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `order_id` INT NOT NULL,
+  `actor_role` VARCHAR(16) NOT NULL,
+  `actor_id` INT NULL,
+  `actor_name` VARCHAR(80) NOT NULL,
+  `action` VARCHAR(40) NOT NULL,
+  `from_status` VARCHAR(40) NULL,
+  `to_status` VARCHAR(40) NOT NULL,
+  `detail` TEXT NOT NULL,
+  `created_at` VARCHAR(19) NOT NULL,
+  KEY ix_event_order (`order_id`,`event_id`),
+  FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),
+  CONSTRAINT ck_event_role CHECK (actor_role IN ('USER','ADMIN','SYSTEM'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

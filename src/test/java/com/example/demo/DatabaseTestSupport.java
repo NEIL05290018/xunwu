@@ -54,6 +54,7 @@ abstract class DatabaseTestSupport {
     String db = jdbc.queryForObject("SELECT DATABASE()", String.class);
     if (db == null || !db.endsWith("_test"))
       throw new IllegalStateException("测试数据库名称必须以 _test 结尾，拒绝清空其他库");
+    jdbc.update("DELETE FROM order_events");
     for (int i = TABLES.length - 1; i >= 0; i--) jdbc.update("DELETE FROM `" + TABLES[i] + "`");
     JsonNode seed = testMapper.readTree(new ClassPathResource("demo-seed.json").getInputStream());
     for (String table : TABLES)

@@ -1,4 +1,6 @@
 import * as S from './store.js';
+import * as B from './business-ui.js';
+import * as Chats from './chat.js';
 import {ALL, categoryOptions, productCard, marketView, itemView, itemBackLink} from './catalog-ui.js';
 import {escape as e,money,icon,status,empty,toast,modal,close,error} from './ui.js';
 
@@ -100,31 +102,13 @@ function orders(){
  const list=all.filter(o=>orderTab==='全部'||o.order_status===orderTab).sort((a,b)=>b.order_id-a.order_id);
  app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>t==='全部'||o.order_status===t).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p><div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
 }
-function orderRow(o){
- const p=S.product(o.product_id),buyer=o.buyer_id===S.currentUser,refund=S.db.refunds.find(r=>r.order_id===o.order_id),pending=refund?.refund_status==='待处理';
- let actions=`<button class="secondary" data-action="order-detail" data-id="${o.order_id}">订单详情</button>`;
- if(buyer&&o.order_status==='待付款')actions+=`<button class="secondary" data-action="cancel" data-id="${o.order_id}">取消</button><button class="primary" data-action="pay" data-id="${o.order_id}">模拟付款</button>`;
- if(!buyer&&o.order_status==='待交付'&&!pending)actions+=`<button class="primary" data-action="ship" data-id="${o.order_id}">${o.delivery_method==='自提'?'确认自提交付':'填写发货信息'}</button>`;
- if(buyer&&o.order_status==='待收货'&&!pending)actions+=`<button class="primary" data-action="receive" data-id="${o.order_id}">确认收货</button>`;
- if(buyer&&['待交付','待收货','已完成'].includes(o.order_status)&&!refund)actions+=`<button class="secondary" data-action="refund" data-id="${o.order_id}">申请退款</button>`;
- if(!buyer&&pending)actions+=`<button class="secondary" data-action="refund-reject" data-id="${refund.refund_id}">拒绝退款</button><button class="primary" data-action="refund-agree" data-id="${refund.refund_id}">同意退款</button>`;
- if(o.order_status==='已完成'&&!S.db.reviews.some(r=>r.order_id===o.order_id&&r.reviewer_id===S.currentUser))actions+=`<button class="secondary" data-action="review" data-id="${o.order_id}">写评价</button>`;
- return `<article class="order-row"><img src="${e(S.image(o.product_id))}" alt="${e(o.snapshot_title)}示意图"><div><div class="small">订单 #${o.order_id} · ${e(o.created_at.slice(0,10))}</div><h3>${e(o.snapshot_title)}</h3><div class="small">${buyer?'卖家':'买家'}：${e(S.user(buyer?p.seller_id:o.buyer_id)?.nickname)} · ${e(o.delivery_method)} ${refund?' · 退款：'+e(refund.refund_status):''}</div>${refund?`<div class="small">退款原因：${e(refund.reason)}</div>`:''}${status(o.order_status)}</div><div class="order-price"><span class="price"><small>¥</small>${money(o.deal_price_cents+o.shipping_fee_cents)}</span><div class="order-actions">${actions}</div></div></article>`;
-}
-function orderDetail(id){const o=findOrder(id);modal('订单 #'+id,`<div class="info-list"><p><b>商品快照</b>${e(o.snapshot_title)}</p><p><b>订单状态</b>${status(o.order_status)}</p><p><b>成交金额</b>¥${money(o.deal_price_cents)} + 运费 ¥${money(o.shipping_fee_cents)}</p><p><b>交付方式</b>${e(o.delivery_method)}</p><p><b>创建时间</b>${e(o.created_at)}</p>${o.delivery_method==='快递'?`<p><b>收货人</b>${e(o.recipient_name)} · ${e(o.recipient_phone)}</p><p><b>地址快照</b>${e(o.recipient_address)}</p><p><b>物流信息</b>${e(o.carrier||'尚未发货')} ${e(o.tracking_no||'')}</p>`:'<p>自提时间和地点由双方通过聊天协商。</p>'}</div><h3>双方评价</h3>${S.db.reviews.filter(r=>r.order_id===o.order_id).map(r=>`<div class="review"><b>${e(S.user(r.reviewer_id)?.nickname)}</b><p>${e(r.content)}</p><span class="small">${e(r.created_at)}</span></div>`).join('')||'<p class="small">暂时没有评价。</p>'}`);}
-function messages(){
- const list=S.db.conversations.filter(c=>[c.initiator_id,c.peer_id].includes(S.currentUser));
- if(!list.some(c=>c.conversation_id===selectedChat))selectedChat=list[0]?.conversation_id;
- const current=list.find(c=>c.conversation_id===selectedChat),peer=current&&(current.initiator_id===S.currentUser?current.peer_id:current.initiator_id);
- app.innerHTML=title('消息','和买家、卖家沟通商品与交付。')+`<div class="panel chat"><aside class="chat-sidebar">${list.map(c=>{const id=c.initiator_id===S.currentUser?c.peer_id:c.initiator_id,last=S.db.messages.filter(m=>m.conversation_id===c.conversation_id).at(-1);return `<button class="chat-person ${selectedChat===c.conversation_id?'active':''}" data-action="chat" data-id="${c.conversation_id}"><b>${e(S.user(id)?.nickname)}</b><p>${e(last?.content||'开始聊聊吧')}</p></button>`;}).join('')||'<p class="small">还没有会话</p>'}</aside><section class="chat-main">${current?`<div class="chat-header">${e(S.user(peer)?.nickname)}<p class="small">沟通成色、配件与交付时间</p></div><div class="chat-log">${S.db.messages.filter(m=>m.conversation_id===selectedChat).map(m=>`<div class="bubble ${m.sender_id===S.currentUser?'mine':''}"><time>${e(S.user(m.sender_id)?.nickname)} · ${e(m.sent_at.slice(5,16))}</time><p>${e(m.content)}</p></div>`).join('')}</div><form id="chat-form" class="chat-compose"><input name="content" aria-label="消息内容" placeholder="和对方聊聊这件好物…" required maxlength="500" autocomplete="off"><button class="primary">发送消息</button></form>`:empty('在商品详情中点击“联系卖家”，开始一段对话。')}</section></div>`;
- const log=document.querySelector('.chat-log');if(log)log.scrollTop=log.scrollHeight;
-}
+function orderRow(o){return B.orderRow(o);}
+function orderDetail(id){return B.orderDetail(id);}
+function messages(){const preferred=selectedChat;selectedChat=null;return Chats.open(preferred);}
 function profile(){
- const u=S.user();app.innerHTML=profileHeader('profile',`<button class="secondary" data-action="purchases">购买记录</button><button class="secondary" data-action="identity">账号与退出</button>`)+`<div class="two-column"><section class="panel"><div class="row"><span class="avatar" style="display:grid;place-items:center">${e(u.nickname[0])}</span><div><h3>${e(u.nickname)}</h3><span class="small">${e(u.phone)} · ${status(u.account_status)}</span></div></div><p class="hint">您已登录。个人地址、订单和消息仅对相关账号开放。</p><div class="row"><button class="secondary" data-action="address">＋ 添加地址</button></div></section><section class="panel"><h3>我的收货地址</h3>${S.db.addresses.filter(a=>a.user_id===S.currentUser).map(a=>`<div class="review"><b>${e(a.recipient_name)}</b> · ${e(a.recipient_phone)}<p>${e(a.detail_address)}</p><button class="inline-link" data-action="address" data-id="${a.address_id}">编辑地址</button></div>`).join('')||'<p class="small">还没有地址，购买快递商品前请先添加。</p>'}</section></div><div class="section-heading"><div><h2>我发布的闲置</h2><p>待审核、在售和交易中的物品都在这里。</p></div><div class="row"><button class="secondary" data-action="batch-delete">批量删除所选</button><button class="secondary" data-action="publish">＋ 发布</button></div></div><div class="product-grid">${S.db.products.filter(p=>p.seller_id===S.currentUser).map(p=>`<div><div class="row" style="margin-bottom:9px">${status(p.product_status)}${status(p.audit_status)}<label class="check"><input type="checkbox" name="selected-product" value="${p.product_id}" ${['锁定','已售'].includes(p.product_status)?'disabled':''}>选择</label></div>${productCard(p)}${p.audit_note?`<p class="small">审核意见：${e(p.audit_note)}</p>`:''}</div>`).join('')||empty('还没有发布闲置。')}</div>`;
+ const u=S.user();app.innerHTML=profileHeader('profile',`<button class="secondary" data-action="purchases">购买记录</button><button class="secondary" data-action="identity">账号与退出</button>`)+`<div class="two-column"><section class="panel"><div class="row"><span class="avatar" style="display:grid;place-items:center">${e(u.nickname[0])}</span><div><h3>${e(u.nickname)}</h3><span class="small">${e(u.phone)} · ${status(u.account_status)}</span></div></div><p class="hint">您已登录。个人地址、订单和消息仅对相关账号开放。</p><div class="row"><button class="secondary" data-action="address">＋ 添加地址</button></div></section><section class="panel"><h3>我的收货地址</h3>${S.db.addresses.filter(a=>a.user_id===S.currentUser).map(a=>`<div class="review"><b>${e(a.recipient_name)}</b> · ${e(a.recipient_phone)}<p>${e(a.detail_address)}</p><button class="inline-link" data-action="address" data-id="${a.address_id}">编辑地址</button></div>`).join('')||'<p class="small">还没有地址，购买快递商品前请先添加。</p>'}</section></div><div class="section-heading"><div><h2>我发布的闲置</h2><p>待审核、在售和交易中的物品都在这里。</p></div><div class="row"><button class="secondary" data-action="batch-delete">批量删除所选</button><button class="secondary" data-action="publish">＋ 发布</button></div></div><div class="product-grid">${S.db.products.filter(p=>p.seller_id===S.currentUser).map(p=>`<div><div class="row" style="margin-bottom:9px">${status(p.product_status)}${status(p.audit_status)}<label class="check"><input type="checkbox" name="selected-product" value="${p.product_id}" ${S.db.orders.some(o=>o.product_id===p.product_id)?'disabled':''}>选择</label></div>${productCard(p)}${p.audit_note?`<p class="small">审核意见：${e(p.audit_note)}</p>`:''}</div>`).join('')||empty('还没有发布闲置。')}</div>`;
 }
-function admin(){
- app.innerHTML=title('管理后台','处理商品审核、举报及退款记录。')+`<p class="hint">审核通过后商品进入市场。处理举报前，请核对商品描述与图片。</p><div class="two-column"><section class="panel"><h3>待审核商品</h3>${S.db.products.map(p=>`<article class="admin-item"><div><span class="small">商品 #${p.product_id} · ${e(p.seller_nickname)}</span><h3>${e(p.title)}</h3><p class="small">${e(p.description)}</p><a class="inline-link" href="/item/${p.product_id}">查看详情与图片</a></div><div class="order-actions"><button class="secondary" data-action="audit-reject" data-id="${p.product_id}">驳回</button><button class="primary" data-action="audit-pass" data-id="${p.product_id}">通过</button></div></article>`).join('')||empty('待审核商品已全部处理。')}</section><section class="panel"><h3>商品举报</h3>${S.db.reports.map(r=>`<article class="admin-item"><div><span class="small">举报 #${r.report_id} · 商品 #${r.product_id}</span><h3>${e(r.product_title)}</h3><p class="small">${e(r.reason)}</p>${status(r.report_status)}<p class="small">${e(r.handle_note||'等待处理')}</p></div>${r.report_status==='待处理'?`<div class="order-actions"><button class="secondary" data-action="report-dismiss" data-id="${r.report_id}">不成立</button><button class="primary" data-action="report-uphold" data-id="${r.report_id}">成立并下架</button></div>`:''}</article>`).join('')||empty('暂时没有举报。')}</section></div><section class="panel" style="margin-top:22px"><h3>退款记录</h3>${S.db.refunds.map(r=>`<div class="review">订单 #${r.order_id} · ${e(r.reason)} ${status(r.refund_status)}<span class="small"> · 全额退款 ¥${money(r.total_cents)}</span></div>`).join('')||'<p class="small">暂无退款申请</p>'}<p class="hint">退款由卖家在“我卖出的”中处理。这里展示退款记录，不涉及真实资金划转。</p></section>`;
-}
+function admin(){return B.admin();}
 function identity(){if(!S.account?.role)return authPage();modal('当前账号',`<p>${e(S.account.nickname)} · ${S.account.role==='ADMIN'?'管理员':'普通用户'}</p><p class="small">退出后可登录其他账号，已有交易和聊天记录会保留。</p><button class="primary" data-action="logout">退出登录</button>`);}
 function authPage(mode='login') {
  const register=mode==='register',adminLogin=mode==='admin';
@@ -181,7 +165,7 @@ document.addEventListener('click',async event=>{
  const {action,id,value}=btn.dataset;
  if(btn.disabled)return;btn.disabled=true;
  try{
-  if(action==='close')return close();
+  if(action==='close'){close();if(location.hash==='#profile/orders')render();return;}
   if(action==='purchases'){
    const rows=await S.purchases();modal('我的购买记录',rows.map(o=>`<div class="review"><b>${e(o.snapshot_title)}</b><p>订单 #${o.order_id} · 卖家 ${e(o.seller_nickname)} · ¥${money(o.deal_price_cents+o.shipping_fee_cents)}</p>${status(o.order_status)}</div>`).join('')||empty('还没有购买记录。'));return;
   }
@@ -196,7 +180,7 @@ document.addEventListener('click',async event=>{
   if(action==='favorite'||action==='detail-favorite'){await S.favorite(Number(id));render();return;}
   if(action==='buy')return buy(id);
   if(action==='publish'||action==='edit-product')return publish(id);
-  if(action==='contact'){selectedChat=await S.conversation(Number(id));close();navigate('messages');return;}
+  if(action==='contact'){selectedChat=await S.conversation(Number(id),Number(btn.dataset.product)||null);close();navigate('messages');return;}
   if(action==='role'){orderRole=orderRole==='buy'?'sell':'buy';orderTab='全部';return orders();}
   if(action==='order-tab'){orderTab=value;return orders();}
   if(action==='order-detail')return orderDetail(id);
@@ -207,7 +191,7 @@ document.addEventListener('click',async event=>{
   if(action==='delete-product')return confirmAction('删除商品','删除后无法恢复；有订单或举报历史的商品不能删除。','delete-product',id);
   if(action==='address')return addressForm(id);
   if(['report','refund','review','audit-reject','report-uphold','report-dismiss'].includes(action))return reasonForm(action,id);
-  if(['pay','cancel','receive','refund-agree','refund-reject'].includes(action))return confirmAction({pay:'模拟付款',cancel:'取消订单',receive:'确认收货','refund-agree':'同意全额退款','refund-reject':'拒绝退款'}[action],{pay:'仅更新演示订单状态，不会扣款。',cancel:'取消后商品将恢复为在售状态。',receive:'请确认本次演示订单已收货。','refund-agree':'订单将标记为已退款，商品下架。','refund-reject':'退款申请将标记为已拒绝，订单保持当前状态。'}[action],action,id);
+  if(['pay','cancel','receive'].includes(action))return confirmAction({pay:'模拟付款',cancel:'取消订单',receive:'确认收货'}[action],{pay:'仅更新演示订单状态，不会扣款。',cancel:'取消后按商品当前审核和下架状态释放占用。',receive:'请在实际收到物品并核对后确认。'}[action],action,id);
   if(action.startsWith('confirmed-')){
    const op=action.replace('confirmed-','');
    if(op==='batch-delete'){await S.deleteProducts(pendingDelete);pendingDelete=[];}
@@ -217,7 +201,7 @@ document.addEventListener('click',async event=>{
    close();if(op==='delete-product'&&itemId())navigate('profile');else render();toast('演示状态已更新');return;
   }
   if(action==='ship'){
-   const o=findOrder(id);if(o.delivery_method==='自提')return confirmAction('确认自提交付','演示确认后订单完成，商品标记为已售。','ship',id);
+   const o=findOrder(id);if(o.delivery_method==='自提')return confirmAction('确认自提交付','请在实际交给买家后标记交付，等待买家确认收到。','ship',id);
    return modal('填写发货信息',`<form id="ship-form" data-id="${id}"><div class="form-grid">${field('carrier','快递公司')}${field('tracking_no','快递单号')}</div><div class="form-actions"><button class="primary">确认演示发货</button></div></form>`);
   }
   if(action==='audit-pass'){
@@ -248,9 +232,9 @@ document.addEventListener('submit',async event=>{
   if(form.id==='chat-form'){const content=values.content.trim();if(!content)throw new Error('请输入消息内容。');const chat=selectedChat;await S.send(chat,content);if(location.hash==='#messages'&&selectedChat===chat){messages();document.querySelector('#chat-form input')?.focus();}return;}
   if(form.id==='address-form'){
    if(Object.values(values).some(v=>!v.trim()))throw new Error('请完整填写地址信息。');
-   await S.address(id,values);close();render();return toast('地址已保存');
+   B.validatePhone(values.recipient_phone);await S.address(id,values);close();render();return toast('地址已保存');
   }
-  if(form.id==='ship-form'){await S.transition(id,'ship',values);close();render();return toast('演示订单已发货');}
+  if(form.id==='ship-form'){B.validateTracking(values);await S.transition(id,'ship',values);close();render();return toast('演示订单已发货');}
   if(form.id==='reason-form'){
    const reason=values.reason.trim();if(!reason)throw new Error('请输入内容。');
    const kind=form.dataset.kind;
@@ -268,13 +252,13 @@ document.addEventListener('change',async event=>{
  if(event.target.id==='pickup-filter'){pickup=event.target.checked;discover();}
  if(event.target.id==='delivery')updateDelivery();
  if(event.target.id==='photo-files'){
-  const button=document.querySelector('#publish-submit'),files=[...event.target.files];button.disabled=true;
+  const button=document.querySelector('#publish-submit'),input=event.target,files=[...input.files];button.disabled=true;
   try{
-   if(files.length>4)throw new Error('最多选择 4 张图片。');
-   for(const f of files)if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>1024*1024)throw new Error('仅支持 1MB 以内的 PNG、JPEG、WebP 图片。');
-   const result=await Promise.all(files.map(file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('图片读取失败'));reader.readAsDataURL(file);})));if(result.length)uploadImages=result;
+   const result=await B.filesToDataURLs(files);
+   if(!input.isConnected||!document.querySelector('#modal').open)return;
+   if(result.length)uploadImages=result;
    document.querySelector('#upload-preview').innerHTML=uploadImages.map(src=>`<img src="${e(src)}" alt="商品预览">`).join('');
-  }catch(err){error(err.message);event.target.value='';}finally{button.disabled=false;}
+  }catch(err){if(input.isConnected){error(err.message);input.value='';}}finally{if(button.isConnected)button.disabled=false;}
  }
 });
 document.querySelector('#publish-btn').addEventListener('click',()=>S.account?.role==='USER'?publish():authPage());
@@ -289,6 +273,7 @@ window.addEventListener('hashchange',async()=>{
  }catch(err){toast(err.message);}
 });
 window.addEventListener('popstate',()=>{if(renderedPath!==location.pathname)render();});
+B.configure(render);
 try{
  const [response]=await Promise.all([fetch('/data/categories.json'),S.initialize()]);
  if(!response.ok)throw new Error('加载商品分类失败');
