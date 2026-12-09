@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.example.demo.AuthAndPersistenceTests" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:37.254Z" time="1.191">
+  <testcase name="pickupCancelAndReportLifecycle()" classname="com.example.demo.AuthAndPersistenceTests" time="0.126" />
+  <testcase name="databaseConstraintsAndRollbackAreReal()" classname="com.example.demo.AuthAndPersistenceTests" time="0.117" />
+  <testcase name="loginLimitsByAccountAndBySource()" classname="com.example.demo.AuthAndPersistenceTests" time="0.134" />
+  <testcase name="registrationLoginLogoutAndIdentitySpoofing()" classname="com.example.demo.AuthAndPersistenceTests" time="0.213" />
+  <testcase name="productCrudPersistsAndProtectsHistory()" classname="com.example.demo.AuthAndPersistenceTests" time="0.136" />
+  <testcase name="builderAndRepositorySixMethods()" classname="com.example.demo.AuthAndPersistenceTests" time="0.099" />
+  <testcase name="expandsAnExistingDemoCatalogOnceAndPreservesEditedListings()" classname="com.example.demo.AuthAndPersistenceTests" time="0.141" />
+  <testcase name="conversationMessagesPersistAndStayPrivate()" classname="com.example.demo.AuthAndPersistenceTests" time="0.113" />
+  <testcase name="queryScopesExcludeOtherDrafts()" classname="com.example.demo.AuthAndPersistenceTests" time="0.108" />
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.example.demo.MyBatisMappingTests" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:44.191Z" time="0.631">
+  <testcase name="generatedKeyAndDatabaseImageFailureRollback()" classname="com.example.demo.MyBatisMappingTests" time="0.106" />
+  <testcase name="actualInitiatorAndConcurrentReverseConversation()" classname="com.example.demo.MyBatisMappingTests" time="0.104" />
+  <testcase name="pickupTradeCompletes()" classname="com.example.demo.MyBatisMappingTests" time="0.102" />
+  <testcase name="selfPickupAndShippingDatabaseConstraints()" classname="com.example.demo.MyBatisMappingTests" time="0.097" />
+  <testcase name="credentialsAreMappedButNeverSerialized()" classname="com.example.demo.MyBatisMappingTests" time="0.124" />
+  <testcase name="dynamicSqlBindsValuesAndMapsFields()" classname="com.example.demo.MyBatisMappingTests" time="0.094" />
+</testsuite>

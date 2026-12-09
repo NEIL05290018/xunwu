@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant B as 买家页面
+    participant S as Spring Security
+    participant C as TradeController
+    participant T as TradeService
+    participant M as Mapper和MySQL
+    B->>S: POST /api/orders 含Session和CSRF
+    S->>C: 注入当前Principal
+    C->>T: create 当前用户和请求
+    T->>M: 锁定商品 FOR UPDATE
+    M-->>T: 最新商品状态
+    T->>T: 校验归属 可售状态 交付和地址
+    T->>M: 插入订单快照 更新商品锁定
+    Note over T,M: 同一个事务提交 失败全部回滚
+    T-->>C: TradeOrderResponse
+    C-->>B: 201 Created 和Location

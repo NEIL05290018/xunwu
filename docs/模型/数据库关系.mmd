@@ -1,0 +1,20 @@
+erDiagram
+    users ||--o{ addresses : 拥有
+    users ||--o{ products : 发布
+    admins o|--o{ products : 审核
+    products ||--o{ product_images : 图片
+    products ||--o{ orders : 历史订单
+    users ||--o{ orders : 买家
+    users ||--o{ conversations : 发起
+    users ||--o{ conversations : 另一方
+    conversations ||--o{ messages : 包含
+    users ||--o{ messages : 发送
+    orders ||--o| refunds : 一次退款
+    admins o|--o{ refunds : 预留处理字段
+    orders ||--o{ reviews : 文字评价
+    users ||--o{ reviews : 评价者
+    products ||--o{ reports : 被举报
+    users ||--o{ reports : 举报者
+    admins o|--o{ reports : 处理
+    users ||--o{ favorites : 收藏
+    products ||--o{ favorites : 被收藏

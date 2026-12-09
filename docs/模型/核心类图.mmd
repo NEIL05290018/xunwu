@@ -1,0 +1,26 @@
+classDiagram
+    class Product {
+        Integer product_id
+        Integer seller_id
+        Integer price_cents
+        String product_status
+        String audit_status
+        builder()
+    }
+    class TradeOrder {
+        Integer order_id
+        Integer product_id
+        Integer buyer_id
+        String snapshot_title
+        String order_status
+    }
+    class User
+    class ProductImage
+    class Refund
+    class Review
+    User "1" --> "0..*" Product : 发布
+    Product "1" --> "0..*" ProductImage : 图片
+    Product "1" --> "0..*" TradeOrder : 历史订单
+    User "1" --> "0..*" TradeOrder : 购买
+    TradeOrder "1" --> "0..1" Refund : 一次退款
+    TradeOrder "1" --> "0..2" Review : 双方各一次

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.example.demo.DemoApplicationTests" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:41.250Z" time="0.113">
+  <testcase name="contextLoads()" classname="com.example.demo.DemoApplicationTests" time="0.113" />
+</testsuite>

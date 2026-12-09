@@ -1,0 +1,104 @@
+[
+  {
+    "test_class": "com.example.demo.ApiContractTests",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "adminDashboardOnlyReturnsDataNeededForModeration()",
+      "unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser()",
+      "disabledAccountsCannotUseJoinQueriesOrOrders()",
+      "repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved()",
+      "bindingRoutingAndBodyFailuresUseErrorContract()",
+      "ordersAreAvailableOnlyToBuyerAndSeller()",
+      "protectedWritesDistinguishMissingSessionFromMissingCsrf()",
+      "createdLocationsIdentifyReadableResources()",
+      "itemShellAndNestedCategoryFiltersUseNormalRoutes()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.AuthAndPersistenceTests",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "pickupCancelAndReportLifecycle()",
+      "databaseConstraintsAndRollbackAreReal()",
+      "loginLimitsByAccountAndBySource()",
+      "registrationLoginLogoutAndIdentitySpoofing()",
+      "productCrudPersistsAndProtectsHistory()",
+      "builderAndRepositorySixMethods()",
+      "expandsAnExistingDemoCatalogOnceAndPreservesEditedListings()",
+      "conversationMessagesPersistAndStayPrivate()",
+      "queryScopesExcludeOtherDrafts()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.CourseMyBatisTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "mapperCrudAndGeneratedKeys()",
+      "batchDeletesChildrenAndDeduplicates()",
+      "batchRejectsUnauthorizedMissingHistoryAndEmpty()",
+      "batchSqlFailureRollsBackDeletedChildren()",
+      "joinsRespectIdentityVisibilityAndSnapshot()",
+      "batchHttpRequiresCsrfAndUsesSessionOwner()",
+      "combinedRangesAndInvalidInputs()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.DemoApplicationTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "contextLoads()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.MarketApiTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "scopesPrivateDataAndDeduplicatesConversationsAndFavorites()",
+      "failedShippingRollsBackAndRefundBlocksReceiving()",
+      "concurrentBuyersCannotReserveSameProduct()",
+      "rejectsSelfPurchaseInvalidRequestsAndUnauthorizedEdits()",
+      "completeTradingLifecycleAndSnapshots()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.MyBatisMappingTests",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "generatedKeyAndDatabaseImageFailureRollback()",
+      "actualInitiatorAndConcurrentReverseConversation()",
+      "pickupTradeCompletes()",
+      "selfPickupAndShippingDatabaseConstraints()",
+      "credentialsAreMappedButNeverSerialized()",
+      "dynamicSqlBindsValuesAndMapsFields()"
+    ]
+  },
+  {
+    "test_class": "com.example.demo.TestDatabaseSafetyTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "acceptsExplicitTestDatabaseNames()",
+      "rejectsBusinessOrMissingDatabaseBeforeConnecting()"
+    ]
+  }
+]

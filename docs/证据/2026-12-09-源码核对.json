@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-09",
+  "source_commit": "4b45940",
+  "application_version": "4.1.0",
+  "schemas_identical": true,
+  "schema_sha256": "96e3a565cc83d94cb5008b84f0a6d2b31543af3177c313df466b4f077bae377b",
+  "business_tables": [
+    "admins",
+    "users",
+    "addresses",
+    "products",
+    "product_images",
+    "orders",
+    "conversations",
+    "messages",
+    "refunds",
+    "reviews",
+    "reports",
+    "favorites"
+  ],
+  "technical_tables": [
+    "demo_seed_history"
+  ],
+  "mapper_interfaces": 15,
+  "api_method_path_pairs": 31,
+  "html_item_route": "GET /item/{id:[0-9]+}",
+  "catalog": {
+    "groups": 8,
+    "children": 38,
+    "seed_counts": {
+      "admins": 2,
+      "users": 5,
+      "addresses": 3,
+      "products": 13,
+      "product_images": 14,
+      "orders": 5,
+      "conversations": 2,
+      "messages": 4,
+      "refunds": 1,
+      "reviews": 2,
+      "reports": 1,
+      "favorites": 3
+    },
+    "additions": 20,
+    "enhancements": 13,
+    "photos": 68,
+    "catalog_photos": 54
+  },
+  "test_definitions": [
+    {
+      "file": "ApiContractTests.java",
+      "count": 9,
+      "tests": [
+        "bindingRoutingAndBodyFailuresUseErrorContract",
+        "itemShellAndNestedCategoryFiltersUseNormalRoutes",
+        "protectedWritesDistinguishMissingSessionFromMissingCsrf",
+        "adminDashboardOnlyReturnsDataNeededForModeration",
+        "createdLocationsIdentifyReadableResources",
+        "ordersAreAvailableOnlyToBuyerAndSeller",
+        "disabledAccountsCannotUseJoinQueriesOrOrders",
+        "repeatedFavoritePreservesTimestampAndHiddenFavoriteCanBeRemoved",
+        "unknownLoginRoleIsRejectedAndOmittedRoleDefaultsToUser"
+      ]
+    },
+    {
+      "file": "AuthAndPersistenceTests.java",
+      "count": 9,
+      "tests": [
+        "registrationLoginLogoutAndIdentitySpoofing",
+        "loginLimitsByAccountAndBySource",
+        "productCrudPersistsAndProtectsHistory",
+        "databaseConstraintsAndRollbackAreReal",
+        "expandsAnExistingDemoCatalogOnceAndPreservesEditedListings",
+        "builderAndRepositorySixMethods",
+        "queryScopesExcludeOtherDrafts",
+        "pickupCancelAndReportLifecycle",
+        "conversationMessagesPersistAndStayPrivate"
+      ]
+    },
+    {
+      "file": "CourseMyBatisTests.java",
+      "count": 7,
+      "tests": [
+        "mapperCrudAndGeneratedKeys",
+        "combinedRangesAndInvalidInputs",
+        "batchDeletesChildrenAndDeduplicates",
+        "batchRejectsUnauthorizedMissingHistoryAndEmpty",
+        "batchSqlFailureRollsBackDeletedChildren",
+        "joinsRespectIdentityVisibilityAndSnapshot",
+        "batchHttpRequiresCsrfAndUsesSessionOwner"
+      ]
+    },
+    {
+      "file": "DemoApplicationTests.java",
+      "count": 1,
+      "tests": [
+        "contextLoads"
+      ]
+    },
+    {
+      "file": "MarketApiTests.java",
+      "count": 5,
+      "tests": [
+        "completeTradingLifecycleAndSnapshots",
+        "rejectsSelfPurchaseInvalidRequestsAndUnauthorizedEdits",
+        "scopesPrivateDataAndDeduplicatesConversationsAndFavorites",
+        "failedShippingRollsBackAndRefundBlocksReceiving",
+        "concurrentBuyersCannotReserveSameProduct"
+      ]
+    },
+    {
+      "file": "MyBatisMappingTests.java",
+      "count": 6,
+      "tests": [
+        "dynamicSqlBindsValuesAndMapsFields",
+        "generatedKeyAndDatabaseImageFailureRollback",
+        "actualInitiatorAndConcurrentReverseConversation",
+        "credentialsAreMappedButNeverSerialized",
+        "selfPickupAndShippingDatabaseConstraints",
+        "pickupTradeCompletes"
+      ]
+    },
+    {
+      "file": "TestDatabaseSafetyTests.java",
+      "count": 2,
+      "tests": [
+        "acceptsExplicitTestDatabaseNames",
+        "rejectsBusinessOrMissingDatabaseBeforeConnecting"
+      ]
+    }
+  ],
+  "superseded_artifacts": [
+    {
+      "path": "release\\xunwu-demo-4.1.0.jar",
+      "sha256": "2c8cb76fd3d33e73aeed8fd3507c59f9d0ea796660adba0f0d8417fe6420ede8",
+      "bytes": 26770287,
+      "spring_security": false,
+      "security_config": false,
+      "catalog_json": false,
+      "source_matches": {
+        "static/js/app.js": false,
+        "static/js/catalog-ui.js": false,
+        "db/schema.sql": false,
+        "static/data/categories.json": false
+      }
+    },
+    {
+      "path": "build\\libs\\xunwu-demo-4.1.0.jar",
+      "sha256": "cdb16191066f5f2b9846772cbf983b8ddd0bfe88c5ec7ab949e74dd524ddafa7",
+      "bytes": 27613279,
+      "spring_security": false,
+      "security_config": false,
+      "catalog_json": false,
+      "source_matches": {
+        "static/js/app.js": false,
+        "static/js/catalog-ui.js": false,
+        "db/schema.sql": false,
+        "static/data/categories.json": false
+      }
+    }
+  ]
+}

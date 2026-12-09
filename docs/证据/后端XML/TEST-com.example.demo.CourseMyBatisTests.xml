@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.example.demo.CourseMyBatisTests" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-09T10:53:39.442Z" time="1.262">
+  <testcase name="mapperCrudAndGeneratedKeys()" classname="com.example.demo.CourseMyBatisTests" time="0.409" />
+  <testcase name="batchDeletesChildrenAndDeduplicates()" classname="com.example.demo.CourseMyBatisTests" time="0.172" />
+  <testcase name="batchRejectsUnauthorizedMissingHistoryAndEmpty()" classname="com.example.demo.CourseMyBatisTests" time="0.148" />
+  <testcase name="batchSqlFailureRollsBackDeletedChildren()" classname="com.example.demo.CourseMyBatisTests" time="0.139" />
+  <testcase name="joinsRespectIdentityVisibilityAndSnapshot()" classname="com.example.demo.CourseMyBatisTests" time="0.139" />
+  <testcase name="batchHttpRequiresCsrfAndUsesSessionOwner()" classname="com.example.demo.CourseMyBatisTests" time="0.125" />
+  <testcase name="combinedRangesAndInvalidInputs()" classname="com.example.demo.CourseMyBatisTests" time="0.125" />
+</testsuite>

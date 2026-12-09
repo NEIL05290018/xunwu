@@ -1,0 +1,14 @@
+{
+  "source_commit": "4b45940",
+  "source_date": "2026-12-02",
+  "built_and_verified": "2026-12-09",
+  "application_version": "4.1.0",
+  "java": "17.0.2",
+  "gradle": "8.14.3",
+  "jar": "xunwu-demo-4.1.0.jar",
+  "sha256": "db76347efaa1e9c1925c46d8e94a8ebaa4136b77f76a809fce13d126fee0eb5c",
+  "bytes": 37979711,
+  "backend_tests": 39,
+  "media_tests": 5,
+  "browser_checks": 22
+}

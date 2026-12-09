@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>循物项目资料库</title>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:#24372e;background:#f5f6f2;font-size:15px;line-height:1.85;--green:#174b3b;--line:#dce4dc}*{box-sizing:border-box}body{margin:0}a{color:var(--green);text-underline-offset:3px}header{background:var(--green);color:#fff;padding:36px 5vw 28px}header h1{margin:0 0 6px;font-size:32px}header p{margin:4px 0;color:#dce9df}.stats{display:flex;gap:25px;margin-top:20px;flex-wrap:wrap}.stats b{font-size:25px}.stats span{font-size:13px;color:#dce9df}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;max-width:1520px;margin:auto;padding:24px 4vw 80px}aside{position:sticky;top:20px;align-self:start;max-height:94vh;overflow:auto}aside details>summary{font-weight:700;cursor:pointer;margin-bottom:14px}nav a{display:block;text-decoration:none;padding:6px 8px;border-radius:5px;line-height:1.65}nav a:hover{background:#e5ece3}nav span{font-variant-numeric:tabular-nums;color:#6f8376;margin-right:10px;font-size:12px}.search{margin:0 0 14px}label{display:block;font-size:13px;font-weight:700}input{width:100%;padding:10px 12px;border:1px solid #91a795;border-radius:7px;background:white;color:#20372b;font:inherit}input:focus{outline:2px solid #174b3b;outline-offset:2px}#search-status{font-size:12px;min-height:22px;margin:5px 0 0;color:#5b6f61}main{min-width:0}article{background:white;border:1px solid var(--line);border-radius:9px;padding:28px clamp(18px,3vw,45px);margin-bottom:26px;scroll-margin-top:20px}article[hidden]{display:none}.article-tools{display:flex;justify-content:flex-end;font-size:12px;color:#627465}h2{font-size:27px;line-height:1.5;margin:8px 0 20px;color:#143d2d}h3{font-size:21px;line-height:1.5;margin:30px 0 12px;color:#174b3b}h4{font-size:18px}p{margin:12px 0}li{margin:7px 0}code{font-family:Consolas,"Cascadia Code",monospace;font-size:.92em;background:#f0f3ed;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}pre{background:#f3f5f0;padding:16px;border-radius:7px;line-height:1.65;overflow:auto;font-size:13px}pre code{background:transparent;padding:0;white-space:pre;overflow-wrap:normal}.table-scroll{overflow-x:auto;margin:16px 0}table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.75}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#edf2e9;color:#173c2d;font-weight:700}tr:nth-child(even){background:#fafbf8}img{max-width:100%;max-height:580px;object-fit:contain;display:block;margin:20px auto;border:1px solid #e1e6de;border-radius:6px}.model-source{background:#f5f7f2;padding:12px 14px;margin:16px 0;border-radius:6px}.model-source summary{cursor:pointer;font-weight:600;font-size:13px}footer{padding:25px;text-align:center;color:#607060;font-size:12px}#empty{padding:40px;background:white;border-radius:9px}@media(max-width:900px){.layout{display:block;padding:18px 15px}aside{position:static;max-height:none;margin-bottom:20px}nav{display:grid;grid-template-columns:1fr 1fr}header{padding:28px 20px}header h1{font-size:27px}article{padding:22px 18px}h2{font-size:24px}h3{font-size:19px}.stats{gap:20px}table{font-size:13px}th,td{min-width:95px;padding:8px}nav a{font-size:13px}}@media print{header{background:white;color:#174b3b;padding:0}header p,.stats span{color:#526451}.layout{display:block;max-width:none;padding:0}aside,.article-tools,footer{display:none}article{border:0;padding:0;break-before:page}article:first-child{break-before:auto}.table-scroll{overflow:visible}pre{white-space:pre-wrap}img{max-height:600px}article[hidden]{display:block}}
+</style></head><body>
+<header><h1>循物项目资料库</h1><p>源码基线 4b45940 · 应用 4.1.0 · 统一整理与验收 2026-12-09</p><div class="stats"><div><b>39</b> <span>后端测试通过</span></div><div><b>5</b> <span>图片测试通过</span></div><div><b>22</b> <span>浏览器检查通过</span></div><div><b>8</b> <span>当前界面截图</span></div></div></header>
+<div class="layout"><aside><div class="search"><label for="search">搜索资料全文</label><input id="search" type="search" placeholder="例如：退款、分类、CSRF" autocomplete="off"><p id="search-status" role="status">12 篇当前资料，可离线阅读</p></div><details open><summary>资料目录</summary><nav><a href="#p0"><span>01</span>项目资料库</a><a href="#p1"><span>02</span>项目总览</a><a href="#p2"><span>03</span>业务流程与模型</a><a href="#p3"><span>04</span>架构与代码导览</a><a href="#p4"><span>05</span>数据库设计</a><a href="#p5"><span>06</span>字段字典</a><a href="#p6"><span>07</span>平台接口设计</a><a href="#p7"><span>08</span>部署运行</a><a href="#p8"><span>09</span>完成情况与验证</a><a href="#p9"><span>10</span>界面与交互</a><a href="#p10"><span>11</span>课程对应与答辩</a><a href="#p11"><span>12</span>资料维护与版本裁决</a></nav></details></aside><main><article id="p0" data-title="循物项目资料库"><div class="article-tools"><a href="README.md">打开 Markdown 原文</a></div><h2>循物项目资料库</h2>
+<p>循物是面向个人闲置交易的 Java 与数据库课程项目。当前基线为源码提交 <code>4b45940</code>（2026-12-02），应用版本仍为 <code>4.1.0</code>；本资料库于 2026-12-09 统一整理并重新验收。</p>
+<p>最新验证：<strong>39 项后端测试、5 项图片处理测试、22 项桌面与手机检查全部通过</strong>。测试使用独立临时 MySQL 实例；当前界面截图与构建包均来自该源码基线。</p>
+<h3>按用途阅读</h3>
+<div class="table-scroll"><table><thead><tr><th>要做的事</th><th>资料</th></tr></thead><tbody><tr><td>了解项目目标、范围与当前版本</td><td><a href="#p1">项目总览</a></td></tr><tr><td>看发布、交易、退款和聊天如何运作</td><td><a href="#p2">业务流程与模型</a></td></tr><tr><td>从请求追踪到 Java、XML 和数据库</td><td><a href="#p3">架构与代码导览</a></td></tr><tr><td>看关系模型、约束和初始化方式</td><td><a href="#p4">数据库设计</a>、<a href="#p5">字段字典</a></td></tr><tr><td>查接口参数、响应、权限和状态机</td><td><a href="#p6">接口设计</a></td></tr><tr><td>在 Windows 上运行或复现测试</td><td><a href="#p7">部署运行</a></td></tr><tr><td>看当前功能完成程度与验收证据</td><td><a href="#p8">完成情况与验证</a></td></tr><tr><td>看最新界面与前后端交互</td><td><a href="#p9">界面与交互</a></td></tr><tr><td>准备课程报告、学习和答辩</td><td><a href="#p10">课程与答辩</a></td></tr><tr><td>查旧稿为什么删除、资料如何维护</td><td><a href="#p11">资料维护与版本裁决</a></td></tr></tbody></table></div>
+<h3>当前统一口径</h3>
+<ul><li>数据库为 MySQL，包含 <strong>12 张业务表和 1 张技术表 <code>demo_seed_history</code></strong>；它不同于旧 SQLite 的 13 张业务表方案。</li><li>后端采用 JDK 17、Spring Boot 3.5.16、MyBatis Starter 3.0.4、Spring Security，使用 Gradle Wrapper 8.14.3。</li><li>普通用户既能买也能卖；管理员通过独立接口审核商品、处理举报并查看退款摘要。</li><li>商品支持 8 个一级分类和 38 个细分类。全新演示库在基础 13 件商品上追加 20 件目录商品，共 33 件；这不等于全部 33 件都公开在售。</li><li>付款、物流、退款到账为课程模拟；聊天通过 HTTP 请求刷新。</li></ul>
+<h3>可执行资料与证据</h3>
+<p><a href="../database/create-database.sql">建库脚本</a>、<a href="../database/schema.sql">当前建表 SQL</a>、<a href="../database/insert-demo.sql">手工演示数据</a>、<a href="../database/migrate-v3-to-v4.sql">v3 升级脚本</a>、<a href="../database/verification.sql">一致性查询</a>与<a href="../requests/platform.http">HTTP 请求示例</a>仍在原代码目录，避免维护多份 SQL。</p>
+<p>最新证据在 <a href="证据/2026-12-09-验收摘要.json">验收摘要</a>、<a href="证据/2026-12-09-后端测试清单.json">后端测试清单</a>、<a href="证据/2026-12-09-浏览器结果.json">浏览器结果</a>和<a href="证据/2026-12-09-源码核对.json">源码核对</a>。<code>index.html</code> 提供无需联网的全文检索入口。</p></article><article id="p1" data-title="循物项目总览"><div class="article-tools"><a href="项目总览.md">打开 Markdown 原文</a></div><h2>循物项目总览</h2>
+<p>循物用于个人闲置物品的发布、发现、沟通和交易。它将数据库课程的实体关系、约束与多表查询，以及 Java 课程的分层、接口、依赖注入和事务，落在同一个可运行项目中。</p>
+<h3>版本与技术</h3>
+<div class="table-scroll"><table><thead><tr><th>项目</th><th>当前值</th><th>依据</th></tr></thead><tbody><tr><td>应用版本</td><td>4.1.0</td><td><a href="../build.gradle">build.gradle</a></td></tr><tr><td>源码基线</td><td>4b45940，2026-12-02</td><td>本地 Git 提交</td></tr><tr><td>资料与验收日期</td><td>2026-12-09</td><td><a href="证据/2026-12-09-验收摘要.json">验收摘要</a></td></tr><tr><td>Java 与构建</td><td>JDK 17，Gradle Wrapper 8.14.3</td><td><a href="../build.gradle">构建配置</a>、<a href="../gradle/wrapper/gradle-wrapper.properties">Wrapper 配置</a></td></tr><tr><td>Web 与安全</td><td>Spring Boot 3.5.16、Spring Security</td><td>构建配置、SecurityConfig</td></tr><tr><td>数据访问</td><td>MyBatis Starter 3.0.4，接口与 XML</td><td>Mapper 目录</td></tr><tr><td>数据库</td><td>MySQL 8.0.16 及以上，InnoDB、utf8mb4</td><td><a href="../database/schema.sql">schema.sql</a></td></tr><tr><td>前端</td><td>原生 HTML、CSS、JavaScript 模块</td><td><a href="../src/main/resources/static/index.html">页面入口</a></td></tr></tbody></table></div>
+<p>2026-12-02 的更新没有提高应用版本号，因此“v4.1”文件名不足以确定内容最新。定位版本时同时记录源码提交和验收日期。</p>
+<h3>用户与核心能力</h3>
+<div class="table-scroll"><table><thead><tr><th>角色</th><th>能力</th></tr></thead><tbody><tr><td>访客</td><td>查看登录与注册页面、获取会话及 CSRF 令牌；访问详情网址会先进入登录流程</td></tr><tr><td>普通用户</td><td>浏览与筛选、发布编辑、收藏、地址维护、买卖订单、模拟付款、交付、退款、评价、聊天、举报</td></tr><tr><td>商品卖家</td><td>维护自己的商品、发货或确认自提交付、处理订单退款</td></tr><tr><td>商品买家</td><td>下单、取消未付款订单、模拟付款、确认收货、申请全额退款</td></tr><tr><td>管理员</td><td>独立管理面板、商品审核、举报处理、退款摘要查看</td></tr></tbody></table></div>
+<p>买家与卖家是同一用户在不同交易中的角色，数据库不另建买家表、卖家表。管理员拥有独立账号和路由权限，不自动获得普通用户交易权限。</p>
+<h3>已实现的业务范围</h3>
+<ol><li>发布商品时保存标题、描述、整数分金额、分类、交付方式和最多四张图片；提交后等待管理员审核。</li><li>首页按关键词、分类和价格闭区间在 SQL 中查询；自提过滤及排序在前端处理。</li><li>一单对应一件商品，订单记录商品标题、成交金额和收货地址快照。同一商品不能同时形成多笔有效订单。</li><li>快递演示运费固定 600 分，自提为零；订单采用模拟付款、发货、收货与退款状态流转。</li><li>用户之间共享唯一会话，发送文字消息；可收藏商品、评价已完成的交易或举报其他用户的公开商品。</li><li>管理员通过专用 SQL 取得待审商品和图片、举报及退款摘要，避免读取普通用户地址和聊天数据。</li></ol>
+<h3>当前产品边界</h3>
+<p>付款和退款不接入真实资金系统；快递公司与单号由卖家填写，不接入物流追踪。聊天没有 WebSocket，图片保存在资源路径或 Data URL 中。没有分页、密码找回、短信、对象存储或管理员退款仲裁接口。</p>
+<p>可以通过聊天协商价格，但新订单直接采用下单时商品标价，未实现议价确认或任意成交价输入。数据库保留退款管理员字段，目前由卖家处理退款，不代表管理员仲裁功能已经完成。</p>
+<h3>后续工作顺序</h3>
+<p>当前课程交易闭环已实现并通过测试。后续优先按课程提交要求完成报告封面和个人信息、演示准备；只有需求扩大后，再处理分页、消息增量读取、图片上传服务、真实支付与物流等扩展。详细完成表见<a href="#p8">完成情况与验证</a>。</p></article><article id="p2" data-title="循物业务流程与模型"><div class="article-tools"><a href="业务流程与模型.md">打开 Markdown 原文</a></div><h2>循物业务流程与模型</h2>
+<p>核心流程是“发布与审核 → 找到商品 → 沟通 → 下单 → 付款与交付 → 评价或退款”。状态由 Service 事务和 SQL 约束共同维护。</p>
+<h3>主要用例</h3>
+<div class="table-scroll"><table><thead><tr><th>用例</th><th>参与者与前置条件</th><th>成功结果</th><th>主要异常</th></tr></thead><tbody><tr><td>发布与审核</td><td>正常用户提交合法商品，管理员审核</td><td>商品由草稿和待审核变为在售和通过</td><td>输入非法、交付方式全空、图片超限；驳回后下架</td></tr><tr><td>购买</td><td>正常用户购买他人在售且审核通过的商品</td><td>创建待付款订单，商品锁定</td><td>自购、不可售、交付不支持、地址不属于自己、并发重复下单</td></tr><tr><td>快递交付</td><td>买家付款，卖家提供物流信息</td><td>待收货，买家确认后已完成，商品已售</td><td>角色不符、物流缺失、存在待处理退款</td></tr><tr><td>自提交付</td><td>买家付款，卖家确认已交付</td><td>直接已完成，商品已售</td><td>状态不符、退款待处理</td></tr><tr><td>全额退款</td><td>买家在待交付、待收货或已完成时申请</td><td>卖家同意后订单已退款，商品下架</td><td>每订单最多一次申请；拒绝后不可重新申请</td></tr><tr><td>聊天</td><td>两个不同且正常的用户</td><td>创建或复用双方会话，消息持久化</td><td>自聊、对方不存在、非成员发消息</td></tr><tr><td>举报</td><td>非卖家举报他人公开商品</td><td>管理员记录成立或不成立</td><td>自己举报自己、未公开商品、重复处理</td></tr></tbody></table></div>
+<h3>交易状态机</h3>
+<p><a href="模型/订单状态.svg"><img loading="lazy" src="模型/订单状态.svg" alt="订单状态流转"></a></p>
+<div class="table-scroll"><table><thead><tr><th>当前状态</th><th>动作和操作者</th><th>下一状态</th><th>商品变化</th></tr></thead><tbody><tr><td>无订单</td><td>买家下单</td><td>待付款</td><td>在售变锁定</td></tr><tr><td>待付款</td><td>买家 pay</td><td>待交付</td><td>保持锁定</td></tr><tr><td>待付款</td><td>买家 cancel</td><td>已取消</td><td>审核通过且无成立举报时恢复在售，否则下架</td></tr><tr><td>待交付</td><td>卖家 ship，快递</td><td>待收货</td><td>保持锁定，保存物流</td></tr><tr><td>待交付</td><td>卖家 ship，自提</td><td>已完成</td><td>已售</td></tr><tr><td>待收货</td><td>买家 receive</td><td>已完成</td><td>已售</td></tr><tr><td>待交付、待收货、已完成</td><td>买家申请退款</td><td>原订单状态不变，另建待处理退款</td><td>待处理时阻止发货与收货</td></tr><tr><td>存在待处理退款</td><td>卖家同意</td><td>已退款，退款成功</td><td>下架</td></tr><tr><td>存在待处理退款</td><td>卖家拒绝</td><td>原订单状态保留，退款已拒绝</td><td>原商品状态保留</td></tr></tbody></table></div>
+<p>自提时间、地点及退货安排由双方聊天协商。举报成立会下架商品，但不自动取消已有订单。</p>
+<h3>下单时序</h3>
+<details class="model-source"><summary>查看可编辑 Mermaid 模型</summary><pre><code>sequenceDiagram
+    participant B as 买家页面
+    participant S as Spring Security
+    participant C as TradeController
+    participant T as TradeService
+    participant M as Mapper和MySQL
+    B-&gt;&gt;S: POST /api/orders 含Session和CSRF
+    S-&gt;&gt;C: 注入当前Principal
+    C-&gt;&gt;T: create 当前用户和请求
+    T-&gt;&gt;M: 锁定商品 FOR UPDATE
+    M--&gt;&gt;T: 最新商品状态
+    T-&gt;&gt;T: 校验归属 可售状态 交付和地址
+    T-&gt;&gt;M: 插入订单快照 更新商品锁定
+    Note over T,M: 同一个事务提交 失败全部回滚
+    T--&gt;&gt;C: TradeOrderResponse
+    C--&gt;&gt;B: 201 Created 和Location</code></pre></details>
+<p>金额、卖家、买家编号和订单状态由服务端确定。订单的商品标题、成交价及收件信息不会因之后修改商品或地址而改变。</p>
+<h3>关键对象关系</h3>
+<details class="model-source"><summary>查看可编辑 Mermaid 模型</summary><pre><code>classDiagram
+    class Product {
+        Integer product_id
+        Integer seller_id
+        Integer price_cents
+        String product_status
+        String audit_status
+        builder()
+    }
+    class TradeOrder {
+        Integer order_id
+        Integer product_id
+        Integer buyer_id
+        String snapshot_title
+        String order_status
+    }
+    class User
+    class ProductImage
+    class Refund
+    class Review
+    User &quot;1&quot; --&gt; &quot;0..*&quot; Product : 发布
+    Product &quot;1&quot; --&gt; &quot;0..*&quot; ProductImage : 图片
+    Product &quot;1&quot; --&gt; &quot;0..*&quot; TradeOrder : 历史订单
+    User &quot;1&quot; --&gt; &quot;0..*&quot; TradeOrder : 购买
+    TradeOrder &quot;1&quot; --&gt; &quot;0..1&quot; Refund : 一次退款
+    TradeOrder &quot;1&quot; --&gt; &quot;0..2&quot; Review : 双方各一次</code></pre></details>
+<p>数据库结构见<a href="#p4">数据库设计</a>。模型中的“双评价”由 Service 的交易参与者校验与数据库的订单及评价者唯一键共同保证；数据库外键本身不会判断买卖双方。</p>
+<h3>并发和失败处理</h3>
+<p>下单先锁商品；后续订单动作先锁订单，再锁商品。退款申请也锁订单，避免发货与退款并发跨过检查。会话创建按用户编号升序锁住双方，反向发起复用同一会话。批量删除去重后升序锁定全部商品，全部校验通过后才删除子记录和商品。</p>
+<p>依据：<a href="../src/main/java/com/example/demo/service/TradeService.java">TradeService</a>、<a href="../src/main/java/com/example/demo/service/CatalogService.java">CatalogService</a>、<a href="../src/main/java/com/example/demo/service/CommunityService.java">CommunityService</a>。</p></article><article id="p3" data-title="循物架构与代码导览"><div class="article-tools"><a href="架构与代码导览.md">打开 Markdown 原文</a></div><h2>循物架构与代码导览</h2>
+<p>后端通过 Controller 接收请求，Service 执行业务规则与事务，Mapper 接口和 XML 访问 MySQL。前端由 Spring Boot 同源托管，通过 Cookie Session 和 JSON API 交互。</p>
+<p><a href="模型/系统架构.svg"><img loading="lazy" src="模型/系统架构.svg" alt="主要调用层次"></a></p>
+<h3>目录与职责</h3>
+<div class="table-scroll"><table><thead><tr><th>位置</th><th>职责和阅读入口</th></tr></thead><tbody><tr><td><a href="../src/main/java/com/example/demo/DemoApplication.java">DemoApplication</a></td><td>启动 Spring Boot，扫描 Mapper</td></tr><tr><td>controller</td><td>参数绑定、HTTP 状态与 Location；<a href="../src/main/java/com/example/demo/controller/CatalogController.java">CatalogController</a>是商品入口</td></tr><tr><td>security</td><td><a href="../src/main/java/com/example/demo/security/SecurityConfig.java">SecurityConfig</a>配置角色、Session、CSRF与退出；Provider 对接账号认证；LoginRateLimiter 限流</td></tr><tr><td>service</td><td>Catalog、Trade、Community、Account、Auth、Seed、MarketQuery 分担商品、交易、社区、聚合、认证、种子和 JOIN 查询</td></tr><tr><td>repository</td><td><a href="../src/main/java/com/example/demo/repository/ProductRepository.java">ProductRepository</a>保留课程六方法；MarketRepository 汇集类型化 Mapper 和只读快照</td></tr><tr><td>mapper</td><td>15 个接口：12 个业务表 Mapper，加 SchemaMapper、MarketQueryMapper、AdminDashboardMapper</td></tr><tr><td>resources/mapper</td><td>15 份同名 XML，包含 CRUD、动态 SQL、JOIN 和行锁</td></tr><tr><td>model</td><td>可变实体与 Product.Builder；password_hash 带 JsonIgnore</td></tr><tr><td>dto</td><td>record 请求和响应；JOIN 查询使用 JoinedProduct、PurchaseSummary</td></tr><tr><td>resources/db</td><td>启动时执行的建表 SQL，与 database/schema.sql 一致</td></tr><tr><td>resources/static</td><td>页面、模块脚本、两份样式、分类 JSON 和本地图片</td></tr><tr><td>src/test</td><td>7 个测试类，共 39 个 @Test 方法；真实 MySQL 集成测试和测试库名称保护</td></tr></tbody></table></div>
+<h3>一条商品查询</h3>
+<p><code>GET /api/products?scope=market&amp;category=数码配件/键盘&amp;minPrice=10000&amp;maxPrice=20000</code></p>
+<ol><li>Spring Security 验证 Session，并将 Principal 注入 Controller。旧 <code>SessionFilter</code> 已删除，当前不使用 request attribute 传递身份。</li><li>Controller 绑定 Query 参数，交给 CatalogService.find。</li><li>Service 检查账号、范围和价格，通过 ProductMapper.searchRange 调用 XML。</li><li>XML 的 choose 决定 market、mine、all 可见范围，if/where 组合可选条件；分类父路径包含对应细分类。</li><li>MySQL 返回记录，resultMap 映射为 Product，再转为 ProductResponse 返回 JSON。</li><li>首页 discover 使用此接口；前端继续处理自提和排序。它不是仅从 /api/market 在浏览器执行全部搜索。</li></ol>
+<p>接口的 namespace 对应 Java 全限定接口名，XML id 对应方法名；<code>#{}</code> 绑定参数，useGeneratedKeys 回填自增编号。运行时主键回填和 Builder 创建对象属于两个不同过程。</p>
+<h3>写操作与只读聚合</h3>
+<p>CatalogService、TradeService 和 CommunityService 的主要写事务使用 READ_COMMITTED，并通过 FOR UPDATE 锁定关键行。商品与图片、订单与商品、举报与下架都在同一事务中处理。</p>
+<p><code>MarketRepository.snapshot()</code> 会读取 12 张业务表。AccountService 在 REPEATABLE_READ 只读事务中取得一致快照并过滤本人地址、参与订单、会话、消息和收藏；其他用户手机号清空，管理员数组为空。它适合课程小数据量。</p>
+<p>订单列表已改用 TradeOrderMapper.findForParticipant，只查询买卖相关订单；管理员面板使用 AdminDashboardMapper 的专用投影。业务写操作直接调用 Mapper，不做全库副本比较和差异写回。</p>
+<h3>认证与权限</h3>
+<ul><li>Spring Security 使用 HttpSessionSecurityContextRepository 存储认证，Principal 包含编号、昵称与 USER 或 ADMIN 角色。</li><li><code>/api/admin/**</code> 仅 ADMIN；其余受保护 <code>/api/**</code> 仅 USER。管理员不通过普通市场聚合接口读取完整数据。</li><li>登录与注册成功轮换 Session 编号及 CSRF；退出由 SecurityFilterChain 处理，不在 AuthController 声明 logout 方法。</li><li>Cookie 为 HttpOnly、SameSite=Strict，会话超时 30 分钟。HTTPS 部署启用 COOKIE_SECURE。</li><li>PBKDF2WithHmacSHA256 使用独立随机盐和 210000 次迭代。密码摘要不作为业务响应返回。</li><li>五分钟内，同一规范化账号 5 次、同一来源 IP 20 次失败后，后续尝试返回 429 和 Retry-After；计数位于进程内存。</li></ul>
+<h3>前端模块</h3>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>当前职责</th></tr></thead><tbody><tr><td><a href="../src/main/resources/static/js/app.js">app.js</a></td><td>路由、页面状态、请求后的异步竞态防护、表单和操作</td></tr><tr><td><a href="../src/main/resources/static/js/catalog-ui.js">catalog-ui.js</a></td><td>市场分类、商品卡片和独立详情布局</td></tr><tr><td><a href="../src/main/resources/static/js/store.js">store.js</a></td><td>API 请求、CSRF、401 状态、普通用户与管理员数据读取</td></tr><tr><td><a href="../src/main/resources/static/js/product-media.js">product-media.js</a></td><td>旧资源路径的展示映射，区分编辑原值与展示照片</td></tr><tr><td><a href="../src/main/resources/static/js/ui.js">ui.js</a></td><td>转义、金额格式、图标、弹窗、提示与状态显示</td></tr><tr><td>app.css 与 market.css</td><td>基础样式和后加载的当前市场样式；后者覆盖深绿主题和详情布局</td></tr></tbody></table></div>
+<h3>常见修改位置</h3>
+<p>商品字段需同时检查请求 DTO、响应 DTO、模型、Mapper XML、schema、种子、页面及测试；分类从同一份 categories.json 读取。接口规则修改同步接口设计、HTTP 请求和对应测试；数据库变更还需同步两份 schema、字段字典及必要迁移脚本。打包后检查 release 与 build/libs 的 JAR 是否一致。</p></article><article id="p4" data-title="循物数据库设计"><div class="article-tools"><a href="数据库设计.md">打开 Markdown 原文</a></div><h2>循物数据库设计</h2>
+<p>当前使用 MySQL InnoDB 和 utf8mb4，包含 12 张业务表，以及用于演示目录幂等导入的技术表 demo_seed_history。两份 <a href="../database/schema.sql">database/schema.sql</a> 与<a href="../src/main/resources/db/schema.sql">启动资源 schema.sql</a>的 SHA-256 完全一致。</p>
+<h3>关系模型</h3>
+<div class="table-scroll"><table><thead><tr><th>表</th><th>业务意义</th><th>主键与主要关系</th></tr></thead><tbody><tr><td>users</td><td>同时承担买家和卖家的用户</td><td>user_id；手机号唯一</td></tr><tr><td>admins</td><td>独立管理员账号</td><td>admin_id；登录名唯一</td></tr><tr><td>addresses</td><td>用户的收货地址</td><td>address_id；user_id 引用 users</td></tr><tr><td>products</td><td>卖家发布的商品及审核记录</td><td>product_id；seller_id 引用 users，audit_admin_id 可空</td></tr><tr><td>product_images</td><td>商品图片</td><td>image_id；product_id 引用 products</td></tr><tr><td>orders</td><td>一单一件商品的交易与快照</td><td>order_id；product_id、buyer_id 为外键</td></tr><tr><td>conversations</td><td>两个用户共享的会话</td><td>conversation_id；实际发起者和另一方；无序组合唯一</td></tr><tr><td>messages</td><td>会话中的文字消息</td><td>message_id；会话和发送者为外键</td></tr><tr><td>refunds</td><td>每订单最多一次退款记录</td><td>refund_id；order_id 唯一；管理员字段预留</td></tr><tr><td>reviews</td><td>交易参与者的文字评价</td><td>review_id；order_id 与 reviewer_id 联合唯一</td></tr><tr><td>reports</td><td>商品举报及管理员处理</td><td>report_id；举报人、商品和处理管理员为外键</td></tr><tr><td>favorites</td><td>用户收藏商品的联系</td><td>user_id 与 product_id 联合主键</td></tr><tr><td>demo_seed_history</td><td>技术导入记录</td><td>seed_key；目前目录标识 catalog-2026-12</td></tr></tbody></table></div>
+<h3>当前 ER 模型</h3>
+<p>可编辑源文件见<a href="模型/数据库关系.mmd">ER 模型</a>。图包含全部业务外键；demo_seed_history 不参与业务关系。</p>
+<details class="model-source"><summary>查看可编辑 Mermaid 模型</summary><pre><code>erDiagram
+    users ||--o{ addresses : 拥有
+    users ||--o{ products : 发布
+    admins o|--o{ products : 审核
+    products ||--o{ product_images : 图片
+    products ||--o{ orders : 历史订单
+    users ||--o{ orders : 买家
+    users ||--o{ conversations : 发起
+    users ||--o{ conversations : 另一方
+    conversations ||--o{ messages : 包含
+    users ||--o{ messages : 发送
+    orders ||--o| refunds : 一次退款
+    admins o|--o{ refunds : 预留处理字段
+    orders ||--o{ reviews : 文字评价
+    users ||--o{ reviews : 评价者
+    products ||--o{ reports : 被举报
+    users ||--o{ reports : 举报者
+    admins o|--o{ reports : 处理
+    users ||--o{ favorites : 收藏
+    products ||--o{ favorites : 被收藏</code></pre></details>
+<h3>字段与约束</h3>
+<p>金额使用整数分，时间使用 Asia/Shanghai 的 <code>yyyy-MM-dd HH:mm:ss</code> 文本；交付标志为 0 或 1。完整字段类型、可空性、外键、唯一和 CHECK 约束见<a href="#p5">字段字典</a>。</p>
+<p><code>orders.active_product_id</code> 对待付款、待交付、待收货和已完成订单生成商品编号，其他状态生成 NULL，再用唯一键防止同一商品多笔有效订单。已完成订单仍占用唯一编号；退款后商品下架。</p>
+<p><code>conversations.pair_low/pair_high</code> 为双方编号的 LEAST/GREATEST 生成列，保证正反方向共享会话；initiator_id 保留真实发起者。退款 order_id 唯一；评价的订单与作者联合唯一；收藏由用户与商品联合主键实现幂等基础。</p>
+<p>外键保证引用存在，但不会自动校验消息发送者属于会话、评价者参与交易、地址属于买家等跨行规则；这些由 Service 检查，并可用 verification.sql 复核。</p>
+<h3>初始化与升级</h3>
+<div class="table-scroll"><table><thead><tr><th>场景</th><th>操作</th></tr></thead><tbody><tr><td>全新库，使用自动种子</td><td>先建库与账号，应用执行 schema；有管理员初始密码，开启演示时还需用户初始密码</td></tr><tr><td>空库，老师要求手工 SQL</td><td>schema.sql → insert-demo.sql → verification.sql；固定演示密码见部署文档</td></tr><tr><td>已有 v4 库</td><td>启动时 CREATE TABLE IF NOT EXISTS 补建 demo_seed_history，不重复初始化账号；演示开关可能追加目录商品</td></tr><tr><td>已有 v3 MySQL 库</td><td>先备份，执行 migrate-v3-to-v4.sql，再启动；DDL 失败后按已执行步骤处理</td></tr><tr><td>旧 SQLite 13 表文件</td><td>属于旧设计，不能在 MySQL 中直接执行，也不适用 v3 MySQL 迁移脚本</td></tr></tbody></table></div>
+<p>自动种子基础数据含 13 件商品、5 个用户、2 个管理员和 5 笔历史订单。启用演示目录且五个基础用户编号和手机号匹配时，事务性注册 catalog-2026-12，并追加 20 件商品。全新演示库共 33 件商品。</p>
+<p>13 份既有商品增强只在卖家、标题、分类和描述仍匹配初始内容时执行；图片原值也匹配时追加目录照片，保护已编辑内容。导入记录与商品写入共用事务，避免启动中断留下“已导入但无商品”。已有账号不会因初始密码配置改变而重置。</p>
+<h3>与旧材料的裁决</h3>
+<p>旧 SQLite 13 表中的 conversation_products、condition_label、rating 和 admins.real_name 已被淘汰。成色写入描述，评价只有文字；会话不再关联商品表。旧 Chen 图中的管理员账号状态、最后活动时间、独立支付状态和退款金额也不作为当前字段。</p>
+<p>旧“13 表”指额外业务关系，当前“13 表”是 12 张业务表加导入技术表，两者不是同一方案。当前 SQL 和实际源码优先于旧图及早期实验报告的 SQLite 实现章节。</p></article><article id="p5" data-title="循物字段字典"><div class="article-tools"><a href="字段字典.md">打开 Markdown 原文</a></div><h2>循物字段字典</h2>
+<p>依据当前 MySQL schema 自动整理，核对日期 2026-12-09。共 12 张业务表与 1 张技术表。应用输入长度可能比 VARCHAR(255) 更严格，接口限制见<a href="#p6">接口设计</a>。</p>
+<h3>admins 管理员</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>admin_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>login_name</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>password_hash</td><td>VARCHAR(255)</td><td>否</td><td>PBKDF2 摘要；不输出到业务 JSON</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`admin_id`)
+UNIQUE KEY uq_admin_login (`login_name`)</code></pre>
+<h3>users 用户</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>user_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>nickname</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>phone</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>account_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>password_hash</td><td>VARCHAR(255)</td><td>否</td><td>PBKDF2 摘要；不输出到业务 JSON</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`user_id`)
+UNIQUE KEY uq_user_phone (`phone`)
+CONSTRAINT ck_users_status CHECK (account_status IN (&#x27;正常&#x27;,&#x27;停用&#x27;))</code></pre>
+<h3>addresses 地址</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>address_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>user_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>recipient_name</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>recipient_phone</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>detail_address</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`address_id`)
+FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)</code></pre>
+<h3>products 商品</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>product_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>seller_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>title</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>description</td><td>TEXT</td><td>否</td><td>按业务保存</td></tr><tr><td>price_cents</td><td>INT</td><td>否</td><td>整数分</td></tr><tr><td>category</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>support_express</td><td>INT</td><td>否</td><td>按业务保存</td></tr><tr><td>support_pickup</td><td>INT</td><td>否</td><td>按业务保存</td></tr><tr><td>product_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>audit_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>audit_admin_id</td><td>INT</td><td>是</td><td>外键 admins.admin_id</td></tr><tr><td>audit_note</td><td>TEXT</td><td>是</td><td>按业务保存</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`product_id`)
+FOREIGN KEY (`seller_id`) REFERENCES `users` (`user_id`)
+FOREIGN KEY (`audit_admin_id`) REFERENCES `admins` (`admin_id`)
+CONSTRAINT ck_products_0 CHECK (price_cents &gt; 0)
+CONSTRAINT ck_products_1 CHECK (support_express IN (0,1))
+CONSTRAINT ck_products_2 CHECK (support_pickup IN (0,1))
+CONSTRAINT ck_products_3 CHECK (support_express + support_pickup &gt; 0)
+CONSTRAINT ck_products_4 CHECK (product_status IN (&#x27;草稿&#x27;,&#x27;在售&#x27;,&#x27;锁定&#x27;,&#x27;已售&#x27;,&#x27;下架&#x27;))
+CONSTRAINT ck_products_5 CHECK (audit_status IN (&#x27;未提交&#x27;,&#x27;待审核&#x27;,&#x27;通过&#x27;,&#x27;驳回&#x27;))</code></pre>
+<h3>product_images 商品图片</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>image_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>product_id</td><td>INT</td><td>否</td><td>外键 products.product_id</td></tr><tr><td>image_url</td><td>MEDIUMTEXT</td><td>否</td><td>按业务保存</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`image_id`)
+FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)</code></pre>
+<h3>orders 订单</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>order_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>product_id</td><td>INT</td><td>否</td><td>外键 products.product_id</td></tr><tr><td>buyer_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>snapshot_title</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>deal_price_cents</td><td>INT</td><td>否</td><td>整数分</td></tr><tr><td>shipping_fee_cents</td><td>INT</td><td>否</td><td>整数分</td></tr><tr><td>delivery_method</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>recipient_name</td><td>VARCHAR(255)</td><td>是</td><td>按业务保存</td></tr><tr><td>recipient_phone</td><td>VARCHAR(255)</td><td>是</td><td>按业务保存</td></tr><tr><td>recipient_address</td><td>VARCHAR(255)</td><td>是</td><td>按业务保存</td></tr><tr><td>order_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>carrier</td><td>VARCHAR(255)</td><td>是</td><td>按业务保存</td></tr><tr><td>tracking_no</td><td>VARCHAR(255)</td><td>是</td><td>按业务保存</td></tr><tr><td>created_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr><tr><td>active_product_id</td><td>INT</td><td>生成</td><td>技术生成列；表达式见下方</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`order_id`)
+`active_product_id` INT GENERATED ALWAYS AS (CASE WHEN order_status IN (&#x27;待付款&#x27;,&#x27;待交付&#x27;,&#x27;待收货&#x27;,&#x27;已完成&#x27;) THEN product_id ELSE NULL END) STORED
+UNIQUE KEY uq_active_product (`active_product_id`)
+FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
+FOREIGN KEY (`buyer_id`) REFERENCES `users` (`user_id`)
+CONSTRAINT ck_orders_0 CHECK (deal_price_cents &gt; 0)
+CONSTRAINT ck_orders_1 CHECK (shipping_fee_cents &gt;= 0)
+CONSTRAINT ck_orders_2 CHECK (delivery_method IN (&#x27;快递&#x27;,&#x27;自提&#x27;))
+CONSTRAINT ck_orders_3 CHECK (order_status IN (&#x27;待付款&#x27;,&#x27;待交付&#x27;,&#x27;待收货&#x27;,&#x27;已完成&#x27;,&#x27;已取消&#x27;,&#x27;已退款&#x27;))
+CONSTRAINT ck_orders_pickup CHECK (delivery_method &lt;&gt; &#x27;自提&#x27; OR shipping_fee_cents=0)
+CONSTRAINT ck_orders_address CHECK (delivery_method &lt;&gt; &#x27;快递&#x27; OR (recipient_name IS NOT NULL AND recipient_phone IS NOT NULL AND recipient_address IS NOT NULL))</code></pre>
+<h3>conversations 会话</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>conversation_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>initiator_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>peer_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>created_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr><tr><td>pair_low</td><td>INT</td><td>生成</td><td>技术生成列；表达式见下方</td></tr><tr><td>pair_high</td><td>INT</td><td>生成</td><td>技术生成列；表达式见下方</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`conversation_id`)
+KEY ix_conversation_initiator (`initiator_id`)
+`pair_low` INT GENERATED ALWAYS AS (LEAST(initiator_id,peer_id)) STORED
+`pair_high` INT GENERATED ALWAYS AS (GREATEST(initiator_id,peer_id)) STORED
+UNIQUE KEY uq_conversation_pair (`pair_low`,`pair_high`)
+FOREIGN KEY (`initiator_id`) REFERENCES `users` (`user_id`)
+FOREIGN KEY (`peer_id`) REFERENCES `users` (`user_id`)
+CONSTRAINT ck_conversations_0 CHECK (initiator_id &lt;&gt; peer_id)</code></pre>
+<h3>messages 消息</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>message_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>conversation_id</td><td>INT</td><td>否</td><td>外键 conversations.conversation_id</td></tr><tr><td>sender_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>content</td><td>TEXT</td><td>否</td><td>按业务保存</td></tr><tr><td>sent_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`message_id`)
+FOREIGN KEY (`conversation_id`) REFERENCES `conversations` (`conversation_id`)
+FOREIGN KEY (`sender_id`) REFERENCES `users` (`user_id`)</code></pre>
+<h3>refunds 退款</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>refund_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>order_id</td><td>INT</td><td>否</td><td>外键 orders.order_id</td></tr><tr><td>reason</td><td>TEXT</td><td>否</td><td>按业务保存</td></tr><tr><td>refund_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>admin_id</td><td>INT</td><td>是</td><td>外键 admins.admin_id</td></tr><tr><td>admin_opinion</td><td>TEXT</td><td>是</td><td>按业务保存</td></tr><tr><td>created_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`refund_id`)
+UNIQUE KEY uq_refund_order (`order_id`)
+FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`)
+FOREIGN KEY (`admin_id`) REFERENCES `admins` (`admin_id`)
+CONSTRAINT ck_refunds_status CHECK (refund_status IN (&#x27;待处理&#x27;,&#x27;已同意&#x27;,&#x27;已拒绝&#x27;,&#x27;退款成功&#x27;))</code></pre>
+<h3>reviews 文字评价</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>review_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>order_id</td><td>INT</td><td>否</td><td>外键 orders.order_id</td></tr><tr><td>reviewer_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>content</td><td>TEXT</td><td>否</td><td>按业务保存</td></tr><tr><td>created_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`review_id`)
+UNIQUE KEY uq_review_author (`order_id`,`reviewer_id`)
+FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`)
+FOREIGN KEY (`reviewer_id`) REFERENCES `users` (`user_id`)</code></pre>
+<h3>reports 举报</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>report_id</td><td>INT</td><td>否</td><td>自增；主键</td></tr><tr><td>reporter_id</td><td>INT</td><td>否</td><td>外键 users.user_id</td></tr><tr><td>product_id</td><td>INT</td><td>否</td><td>外键 products.product_id</td></tr><tr><td>reason</td><td>TEXT</td><td>否</td><td>按业务保存</td></tr><tr><td>report_status</td><td>VARCHAR(255)</td><td>否</td><td>按业务保存</td></tr><tr><td>admin_id</td><td>INT</td><td>是</td><td>外键 admins.admin_id</td></tr><tr><td>handle_note</td><td>TEXT</td><td>是</td><td>按业务保存</td></tr><tr><td>created_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`report_id`)
+FOREIGN KEY (`reporter_id`) REFERENCES `users` (`user_id`)
+FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)
+FOREIGN KEY (`admin_id`) REFERENCES `admins` (`admin_id`)
+CONSTRAINT ck_reports_status CHECK (report_status IN (&#x27;待处理&#x27;,&#x27;成立&#x27;,&#x27;不成立&#x27;))</code></pre>
+<h3>demo_seed_history 演示导入技术记录</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>seed_key</td><td>VARCHAR(80)</td><td>否</td><td>主键</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code></code></pre>
+<h3>favorites 收藏</h3>
+<div class="table-scroll"><table><thead><tr><th>字段</th><th>MySQL 类型</th><th>可空</th><th>定义与关联</th></tr></thead><tbody><tr><td>user_id</td><td>INT</td><td>否</td><td>联合主键；外键 users.user_id</td></tr><tr><td>product_id</td><td>INT</td><td>否</td><td>联合主键；外键 products.product_id</td></tr><tr><td>favorited_at</td><td>VARCHAR(255)</td><td>否</td><td>北京时间文本</td></tr></tbody></table></div>
+<p>表级约束及生成列：</p>
+<pre><code>PRIMARY KEY (`user_id`,`product_id`)
+FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`)</code></pre>
+<h3>约束的边界</h3>
+<p>数据库约束与 Service 规则共同保证正确性。字段在数据库中允许 255 字符，不代表接口接受 255 字符标题；订单参与者、收货地址归属、会话成员和退款处理权限由 Service 校验。商品图片当前最多四张由应用规则限制，schema 未设置每商品图片数量 CHECK。</p>
+<p><a href="../database/schema.sql">当前 SQL</a>是精确定义；两份 schema 的一致性见<a href="证据/2026-12-09-源码核对.json">源码核对</a>。</p></article><article id="p6" data-title="循物平台接口设计"><div class="article-tools"><a href="接口设计.md">打开 Markdown 原文</a></div><h2>循物平台接口设计</h2>
+<p>应用版本：4.1.0。源码基线：4b45940（2026-12-02）。资料核对与重新验收：2026-12-09。</p>
+<p>本接口契约按课程模板组织，覆盖认证、商品、地址、交易、聊天和管理，共 31 个业务 API 方法与路径组合，其中退出由 Spring Security 提供。普通用户既能买也能卖；管理员执行商品审核和举报处理。前端通过同源 JSON API 访问后端。支付、物流和退款到账均为状态演示，没有外部系统依赖。</p>
+<h3>统一约定</h3>
+<div class="table-scroll"><table><thead><tr><th>项目</th><th>约定</th></tr></thead><tbody><tr><td>基础路径</td><td><code>/api</code>，目前不另加版本路径</td></tr><tr><td>格式</td><td>JSON、UTF-8；带请求体时使用 <code>application/json</code></td></tr><tr><td>认证</td><td>Spring Security 管理服务器 Session，Cookie 为 HttpOnly、SameSite=Strict，HTTPS 部署设置 <code>COOKIE_SECURE=true</code></td></tr><tr><td>CSRF</td><td>先 GET <code>/api/auth/session</code>，写请求将响应中的 <code>csrf</code> 放入 <code>X-CSRF-Token</code> 请求头，登录、注册和退出也需携带。登录和注册成功后会话编号与 CSRF 令牌轮换</td></tr><tr><td>身份</td><td>服务端会话决定身份，客户端传入userId、seller_id或X-Demo-*不能切换身份</td></tr><tr><td>正常响应</td><td>直接返回对象或数组；空列表为200及 <code>[]</code>；204无响应体</td></tr><tr><td>错误响应</td><td><code>{&quot;code&quot;:&quot;错误分类&quot;,&quot;message&quot;:&quot;说明&quot;}</code>；无法满足Accept时以HTTP状态为准</td></tr><tr><td>金额</td><td>整数分；商品价1—100000000；筛选范围0—100000000且包含边界；拒绝小数绑定</td></tr><tr><td>时间</td><td><code>yyyy-MM-dd HH:mm:ss</code>，Asia/Shanghai，不带时区偏移</td></tr><tr><td>编号</td><td>服务器生成整数编号，用Path标识资源；资源不存在404</td></tr><tr><td>分页</td><td>课程小数据集返回完整数组，目前没有page/size参数；不应假设传入后会分页</td></tr><tr><td>排序</td><td>商品、订单编号升序；收藏JOIN按时间和商品编号降序；购买JOIN按订单编号降序</td></tr></tbody></table></div>
+<p>未登录访问受保护的业务接口返回 401。角色不匹配或 CSRF 校验失败返回 403，由 <code>code</code> 区分原因。普通用户业务接口位于 <code>/api</code>，管理业务接口位于 <code>/api/admin</code>。</p>
+<p>登录限流按账号和来源 IP 分别计数，五分钟内达到同一账号 5 次或同一来源 IP 20 次失败后返回 429，并在 <code>Retry-After</code> 提供重试等待秒数。计数保存在应用进程内，适用于当前单实例部署。</p>
+<h3>完整接口清单</h3>
+<p>参数类型详见下一节，响应类型详见响应字段节。</p>
+<div class="table-scroll"><table><thead><tr><th>方法和路径</th><th>权限与输入</th><th>成功响应</th></tr></thead><tbody><tr><td>GET /api/auth/session</td><td>任何人，无参数</td><td>200 SessionInfo，未登录role=null</td></tr><tr><td>POST /api/auth/register</td><td>任何人，Registration</td><td>201 SessionInfo，自动登录</td></tr><tr><td>POST /api/auth/login</td><td>任何人，Login</td><td>200 SessionInfo，轮换会话</td></tr><tr><td>POST /api/auth/logout</td><td>有效会话与CSRF，无请求体</td><td>204</td></tr><tr><td>GET /api/market</td><td>普通用户，无参数</td><td>200 Bootstrap，按当前用户过滤</td></tr><tr><td>GET /api/products</td><td>用户，Query条件</td><td>200 ProductResponse[]</td></tr><tr><td>GET /api/products/{id}</td><td>用户，商品编号</td><td>200 ProductResponse</td></tr><tr><td>POST /api/products</td><td>用户，ProductInput</td><td>201 ProductResponse及Location</td></tr><tr><td>PUT /api/products/{id}</td><td>商品所有者，ProductInput</td><td>200 ProductResponse</td></tr><tr><td>DELETE /api/products/{id}</td><td>商品所有者，无请求体</td><td>204</td></tr><tr><td>POST /api/products/batch-delete</td><td>用户，<code>{&quot;ids&quot;:[整数编号]}</code></td><td>200 <code>{&quot;deleted&quot;:去重后删除数量}</code></td></tr><tr><td>PUT /api/products/{id}/favorite</td><td>用户，无请求体</td><td>204</td></tr><tr><td>DELETE /api/products/{id}/favorite</td><td>用户，无请求体</td><td>204</td></tr><tr><td>POST /api/addresses</td><td>用户，AddressInput</td><td>201 AddressResponse</td></tr><tr><td>PUT /api/addresses/{id}</td><td>地址所有者，AddressInput</td><td>200 AddressResponse</td></tr><tr><td>GET /api/orders</td><td>用户，无参数</td><td>200 TradeOrderResponse[]，本人买入或卖出</td></tr><tr><td>GET /api/orders/{id}</td><td>对应买家或卖家，订单编号</td><td>200 TradeOrderResponse</td></tr><tr><td>POST /api/orders</td><td>用户，OrderInput</td><td>201 TradeOrderResponse及Location</td></tr><tr><td>POST /api/orders/{id}/actions/{action}</td><td>买卖双方按动作区分，快递ship用ShippingInput</td><td>200 TradeOrderResponse</td></tr><tr><td>POST /api/orders/{id}/refunds</td><td>对应买家，TextInput</td><td>201 RefundResponse</td></tr><tr><td>PUT /api/refunds/{id}</td><td>对应卖家，<code>{&quot;agree&quot;:布尔值}</code></td><td>200 RefundResponse</td></tr><tr><td>POST /api/orders/{id}/reviews</td><td>对应买家或卖家，TextInput</td><td>201 ReviewResponse</td></tr><tr><td>POST /api/conversations</td><td>用户，ConversationInput</td><td>200 ConversationResponse，创建或复用</td></tr><tr><td>POST /api/conversations/{id}/messages</td><td>会话成员，TextInput</td><td>201 MessageResponse</td></tr><tr><td>POST /api/products/{id}/reports</td><td>非商品卖家的用户，TextInput</td><td>201 ReportResponse</td></tr><tr><td>GET /api/admin/dashboard</td><td>管理员，无参数</td><td>200 AdminDashboard</td></tr><tr><td>PUT /api/admin/products/{id}/audit</td><td>管理员，DecisionInput</td><td>200 ProductResponse</td></tr><tr><td>PUT /api/admin/reports/{id}</td><td>管理员，DecisionInput</td><td>200 ReportResponse</td></tr><tr><td>GET /api/queries/products/{id}</td><td>用户，商品编号</td><td>200 JoinedProduct</td></tr><tr><td>GET /api/queries/favorites</td><td>用户，无参数</td><td>200 JoinedProduct[]，本人收藏</td></tr><tr><td>GET /api/queries/purchases</td><td>用户，无参数</td><td>200 PurchaseSummary[]，本人购买</td></tr></tbody></table></div>
+<h3>请求规格</h3>
+<p>下表字段位于JSON Body。Path的id为对应资源的整数编号，action为pay/cancel/ship/receive。服务端生成所有者、状态、成交金额及编号，不接受客户端覆盖。</p>
+<div class="table-scroll"><table><thead><tr><th>DTO</th><th>字段类型</th><th>必填性及校验</th></tr></thead><tbody><tr><td>Registration</td><td>nickname:String；phone:String；password:String</td><td>全必填；昵称trim后1—40字；phone匹配<code>1[0-9]{10}</code>；密码8—72字符，按原值处理</td></tr><tr><td>Login</td><td>account:String；password:String；role:String</td><td>account非空、最多80字符，查询前trim；password非空、最多72字符；role可省略默认USER，明确提供时只能USER/ADMIN</td></tr><tr><td>ProductInput</td><td>title:String；description:String；price_cents:Integer；category:String</td><td>全必填；title trim后1—80字，description 1—1000字；价格见统一约定；分类来自统一分类 JSON，见下文</td></tr><tr><td>ProductInput</td><td>support_express:Boolean；support_pickup:Boolean</td><td>至少一项true，缺省或null按false处理</td></tr><tr><td>ProductInput</td><td>images:String[]</td><td>可选，缺省/空数组用<code>/assets/bag.svg</code>；最多4张，每项最多1400000字符；接受<code>/assets/[a-z-]+.svg</code>、项目中实际存在的<code>/assets/photos/catalog/pexels-数字.jpg</code>或png/jpeg/webp的base64 Data URL</td></tr><tr><td>BatchDeleteInput</td><td>ids:Integer[]</td><td>必填，1—100项；元素非null且大于0；先限制输入项数，再去重</td></tr><tr><td>AddressInput</td><td>recipient_name:String；recipient_phone:String；detail_address:String</td><td>全必填；trim后分别1—80、1—80、1—200字符；收件电话当前仅校验非空及长度</td></tr><tr><td>OrderInput</td><td>product_id:Integer；delivery_method:String；address_id:Integer</td><td>前两项必填；交付只能“快递”或“自提”；快递必须选自己的有效地址，自提不使用地址</td></tr><tr><td>ShippingInput</td><td>carrier:String；tracking_no:String</td><td>快递ship时全必填，trim后均1—80字符；其他动作可以无Body或传<code>{}</code></td></tr><tr><td>TextInput</td><td>content:String</td><td>必填、trim后1—500字，用于消息、评价、举报、退款原因</td></tr><tr><td>ConversationInput</td><td>peer_id:Integer</td><td>必填，为正常且存在的其他用户，不可为本人</td></tr><tr><td>DecisionInput</td><td>agree:Boolean；note:String</td><td>商品审核和举报处理全必填，note trim后1—500字；退款只使用必填agree，不保存note</td></tr></tbody></table></div>
+<p>商品分类来自<a href="../src/main/resources/static/data/categories.json">统一分类表</a>：8 个一级分类和 38 个细分类。发布接受一级名称或“一级/细分类”完整路径。一级分类为数码设备、数码配件、家居家电、生活用品、图书教材、服饰箱包、运动户外、兴趣玩具。商品PUT为完整提交可编辑字段，更新后重新进入草稿/待审核，不是部分更新。</p>
+<p><code>GET /api/products</code> 的Query参数：</p>
+<div class="table-scroll"><table><thead><tr><th>参数</th><th>类型</th><th>必填性与作用</th></tr></thead><tbody><tr><td>scope</td><td>String</td><td>可选默认market；market只查审核通过且在售；mine查本人全部状态；all查自己的商品及他人审核通过商品；其他值400</td></tr><tr><td>category</td><td>String</td><td>可选，trim后匹配该分类本身及以“分类/”开头的子分类；细分类按完整路径查询；缺省/空值不筛选，无匹配为空数组</td></tr><tr><td>q</td><td>String</td><td>可选，trim后对标题与描述做不区分大小写的字面包含匹配，百分号和下划线不作通配符</td></tr><tr><td>minPrice</td><td>Integer</td><td>可选，最低价，单位分，0—100000000</td></tr><tr><td>maxPrice</td><td>Integer</td><td>可选，最高价，同范围，不得小于已提供的最低价</td></tr></tbody></table></div>
+<h3>响应字段</h3>
+<p>编号和金额字段为整数；文字、状态、时间为String；集合为数组。完整声明见<code>dto/MarketResponses.java</code>、<code>JoinedProduct.java</code>、<code>PurchaseSummary.java</code>，数据库关系见<a href="#p5">字段字典</a>。</p>
+<div class="table-scroll"><table><thead><tr><th>类型</th><th>字段及含义</th></tr></thead><tbody><tr><td>SessionInfo</td><td>user_id/admin_id：当前身份编号或null；nickname：显示名或null；role：USER/ADMIN/null；csrf：会话令牌</td></tr><tr><td>ProductResponse</td><td>product_id、seller_id；title、description、category；price_cents；support_express/support_pickup响应使用0/1整数；product_status、audit_status；审核前audit_admin_id/audit_note可空</td></tr><tr><td>AddressResponse</td><td>address_id、user_id；recipient_name、recipient_phone、detail_address</td></tr><tr><td>TradeOrderResponse</td><td>order_id、product_id、buyer_id；snapshot_title为成交时标题；deal_price_cents、shipping_fee_cents；delivery_method；recipient_name/recipient_phone/recipient_address为收件快照，自提可空；order_status；carrier/tracking_no未发快递可空；created_at</td></tr><tr><td>RefundResponse</td><td>refund_id、order_id、reason、refund_status、created_at；admin_id/admin_opinion为表中保留字段，卖家处理不会冒充管理员填写</td></tr><tr><td>ReviewResponse</td><td>review_id、order_id、reviewer_id、content、created_at</td></tr><tr><td>ConversationResponse</td><td>conversation_id、initiator_id、peer_id、created_at；initiator_id是真正发起人，不要求是较小用户编号</td></tr><tr><td>MessageResponse</td><td>message_id、conversation_id、sender_id、content、sent_at</td></tr><tr><td>ReportResponse</td><td>report_id、reporter_id、product_id、reason、report_status、created_at；处理前admin_id/handle_note可空</td></tr><tr><td>JoinedProduct</td><td>Product各字段加seller_nickname；收藏查询额外填favorited_at，详情该时间可空</td></tr><tr><td>PurchaseSummary</td><td>order_id、product_id、buyer_id、snapshot_title、deal_price_cents、shipping_fee_cents、order_status、created_at、seller_id、seller_nickname</td></tr><tr><td>ErrorResponse</td><td>code为稳定分类；message供页面显示，不返回SQL、堆栈或密码</td></tr></tbody></table></div>
+<p>Bootstrap 含十二个数组：admins、users、addresses、products、product_images、orders、conversations、messages、refunds、reviews、reports、favorites。普通用户只获得本人地址、相关订单/退款/评价、参与会话/消息、本人举报/收藏。商品包括公开商品、自己的商品及订单引用商品。admins 为空，其他用户的 phone 为 null。</p>
+<p>AdminDashboard 含四个数组：products 为待审核商品及卖家昵称，product_images 为待审核商品的图片，reports 为举报及关联商品标题，refunds 为退款摘要（订单号、原因、状态和退款金额）。</p>
+<p>Bootstrap的其他基础记录：AdminResponse为admin_id/login_name；UserResponse为user_id/nickname/phone/account_status；ProductImageResponse为image_id/product_id/image_url；FavoriteResponse为user_id/product_id/favorited_at。</p>
+<h3>失败响应与业务约束</h3>
+<div class="table-scroll"><table><thead><tr><th>状态</th><th>code</th><th>场景</th></tr></thead><tbody><tr><td>400</td><td>INVALID</td><td>参数绑定失败、业务字段非法、价格区间倒置、非法scope/action/登录role</td></tr><tr><td>400</td><td>INVALID_JSON</td><td>JSON损坏、请求体缺失或null、字段无法反序列化</td></tr><tr><td>401</td><td>UNAUTHORIZED</td><td>未登录访问受保护接口或登录凭据错误</td></tr><tr><td>403</td><td>CSRF / FORBIDDEN</td><td>CSRF不符，或角色/资源归属不符、账号停用</td></tr><tr><td>404</td><td>NOT_FOUND</td><td>对应资源不存在；非所有者查看未公开商品也返回404</td></tr><tr><td>405</td><td>METHOD_NOT_ALLOWED</td><td>已有资源不支持此HTTP方法，保留Allow头</td></tr><tr><td>406</td><td>NOT_ACCEPTABLE</td><td>无法满足请求指定的响应格式</td></tr><tr><td>409</td><td>CONFLICT</td><td>状态冲突、重复操作或数据库唯一/外键/CHECK约束冲突</td></tr><tr><td>429</td><td>TOO_MANY_REQUESTS</td><td>登录尝试超过限额，响应头 <code>Retry-After</code> 指定等待秒数</td></tr><tr><td>415</td><td>UNSUPPORTED_MEDIA_TYPE</td><td>请求体格式不支持</td></tr><tr><td>500</td><td>INTERNAL_ERROR</td><td>未预期异常，服务端记录日志，客户端收到通用说明</td></tr></tbody></table></div>
+<p>通用鉴权及协议错误适用于上表所有相应接口，下面列明各组业务失败和事务规则，可据此编写测试。</p>
+<div class="table-scroll"><table><thead><tr><th>接口组</th><th>业务规则、失败及一致性</th></tr></thead><tbody><tr><td>注册/登录</td><td>重复手机号409，错误凭据401，停用账号403，非法role400；并发注册由唯一键兜底409</td></tr><tr><td>商品查询</td><td>不存在或他人未公开商品详情404；空列表200 []；scope/价格非法400；普通详情与JOIN详情可见性相同</td></tr><tr><td>商品保存</td><td>字段非法400；非本人编辑403；不存在404；锁定/已售不能编辑409；商品及全部图片同一事务，任一写入失败全回滚</td></tr><tr><td>单个/批量删除</td><td>非本人403，不存在404，有交易/举报历史或锁定/已售409；批量升序锁定全部商品，通过全部检查后删图片/收藏/商品，失败整批回滚</td></tr><tr><td>收藏</td><td>PUT不存在商品404，不可见403；重复PUT保留原时间；DELETE只撤销本人记录，商品重新待审、收藏不存在或商品已删除时也204</td></tr><tr><td>地址</td><td>字段非法400；修改不存在404、他人地址403；订单收件快照不随地址修改；读取通过Bootstrap，暂不提供删除</td></tr><tr><td>订单读取</td><td>列表SQL只查本人作为买家或卖家的记录；详情不存在404、无关用户403；停用账号403</td></tr><tr><td>下单</td><td>缺商品编号、交付非法/不支持、快递地址不属于本人400；商品不存在404，自购403；未审核/非在售/已有有效订单409；商品行锁与有效订单唯一键防并发重售；同事务写订单及锁商品</td></tr><tr><td>订单动作</td><td>不存在404；非参与者或动作角色不符403；action非法400；状态不符409；快递物流不全400且不残留半份物流字段</td></tr><tr><td>申请退款</td><td>仅买家，否则403；订单不存在404；状态不符或已有任意退款记录409；原因非法400；使用订单行锁与交付互斥</td></tr><tr><td>处理退款</td><td>仅卖家，否则403；退款不存在404，已处理409，agree缺失400；同意则同事务将退款成功、订单已退款、商品下架；拒绝只改退款状态</td></tr><tr><td>评价</td><td>非双方403；订单不存在404；未完成或同一作者已评价409；content非法400；双方各一次，由复合唯一键兜底</td></tr><tr><td>建会话</td><td>缺peer_id/自聊400，用户不存在404，停用403；按固定顺序锁用户，正反方向复用，数据库无序用户对唯一键兜底</td></tr><tr><td>发送消息</td><td>会话不存在404，非成员403，内容非法400；发送者取自Session；持久化后通过Bootstrap刷新读取</td></tr><tr><td>举报</td><td>自己举报自己400，商品不存在404，未公开403，原因非法400；允许多条举报，逐条处理</td></tr><tr><td>审核/处理举报</td><td>需管理员，否则403；管理员不存在403；资源不存在404，已处理409，缺agree/note非法400；举报成立下架商品，不自动取消已有订单</td></tr><tr><td>JOIN查询</td><td>三项均先检查用户存在且正常，不存在404、停用403；详情不可见404；收藏/购买无匹配200 []；购买名称取成交快照</td></tr></tbody></table></div>
+<p>订单动作状态机：</p>
+<div class="table-scroll"><table><thead><tr><th>action</th><th>角色</th><th>前置状态</th><th>结果</th></tr></thead><tbody><tr><td>pay</td><td>买家</td><td>待付款</td><td>待交付，模拟付款</td></tr><tr><td>cancel</td><td>买家</td><td>待付款</td><td>已取消；商品审核通过且无成立举报时恢复在售，否则下架</td></tr><tr><td>ship</td><td>卖家</td><td>待交付且无待处理退款</td><td>快递填写物流后待收货；自提按课程简化规则直接完成、商品已售</td></tr><tr><td>receive</td><td>买家</td><td>待收货且无待处理退款</td><td>已完成、商品已售</td></tr></tbody></table></div>
+<p>退款可从待交付、待收货、已完成发起，同一订单只保留一次申请，拒绝后不再重复申请。订单动作重复请求通常409。没有真实扣款或通用幂等键；会话创建与收藏已有复用/幂等规则。</p>
+<h3>请求与响应示例</h3>
+<p>创建商品：</p>
+<pre><code>POST /api/products
+Content-Type: application/json
+X-CSRF-Token: 当前会话令牌
+
+{&quot;title&quot;:&quot;台灯&quot;,&quot;description&quot;:&quot;功能正常&quot;,&quot;price_cents&quot;:4500,&quot;category&quot;:&quot;生活用品&quot;,&quot;support_express&quot;:true,&quot;support_pickup&quot;:true,&quot;images&quot;:[&quot;/assets/lamp.svg&quot;]}</code></pre>
+<pre><code>HTTP/1.1 201 Created
+Location: /api/products/118
+Content-Type: application/json
+
+{&quot;product_id&quot;:118,&quot;seller_id&quot;:1,&quot;title&quot;:&quot;台灯&quot;,&quot;description&quot;:&quot;功能正常&quot;,&quot;price_cents&quot;:4500,&quot;category&quot;:&quot;生活用品&quot;,&quot;support_express&quot;:1,&quot;support_pickup&quot;:1,&quot;product_status&quot;:&quot;草稿&quot;,&quot;audit_status&quot;:&quot;待审核&quot;,&quot;audit_admin_id&quot;:null,&quot;audit_note&quot;:null}</code></pre>
+<p>编号118仅作展示，实际采用服务端生成值。创建订单Body示例为 <code>{&quot;product_id&quot;:112,&quot;delivery_method&quot;:&quot;自提&quot;}</code>；成功201、Location为<code>/api/orders/新编号</code>，返回完整TradeOrderResponse。之后买家调用pay、卖家调用ship。</p>
+<p><code>GET /api/products?q=不存在的关键字</code> 返回200及<code>[]</code>；<code>minPrice=1.5</code>返回400及<code>{&quot;code&quot;:&quot;INVALID&quot;,&quot;message&quot;:&quot;请求参数缺失、类型或格式有误&quot;}</code>；商品不可购买时返回409及<code>{&quot;code&quot;:&quot;CONFLICT&quot;,&quot;message&quot;:&quot;商品当前不可购买&quot;}</code>。删除成功204时响应体为空。</p>
+<p>可执行示例：<a href="../requests/product-crud.http">商品CRUD</a>、<a href="../requests/platform.http">平台操作</a>、<a href="../requests/mybatis-course.http">课程查询</a>、<a href="../requests/api-contract.http">接口边界</a>。</p>
+<h3>评审与变更记录</h3>
+<p>2026-11-25：新增订单详情与商品/订单创建Location；统一空404、框架错误；补停用账号校验；修复重复收藏时间与隐藏商品取消收藏；订单列表改专用SQL；测试库名称在连接前校验。</p>
+<p>兼容变化：商品GET/PUT/DELETE原空404改为错误JSON；他人未公开商品详情由403改404；非法role由默认用户登录改400。成功响应结构、现有路径和Cookie/CSRF流程兼容，前端封装已能读取错误message和处理204。</p>
+<p>本项目按课程小数据规模保留Bootstrap和完整数组。分页、消息增量查询、独立上传、真实支付、API版本和管理员退款仲裁按实际需求再设计。每张表单独CRUD、PATCH及全套教学注解也不是当前必需。课件对应见<a href="#p10">课程与答辩</a>，当前测试证据见<a href="#p8">完成情况与验证</a>。</p>
+<h3>当前页面路由与安全边界</h3>
+<p><code>GET /item/{数字id}</code> 是 HTML 页面入口，转发到 index.html，不是商品 JSON API。页面外壳和 categories.json 允许匿名获取，商品数据接口仍需要 USER 登录。管理员在详情页使用管理面板中待审商品数据，不通过普通用户 JOIN 接口读取。</p>
+<p>POST /api/auth/logout 由 Spring Security 的退出处理器提供，成功为 204。匿名且缺 CSRF 访问受保护的普通业务写接口为 401；登录、注册和退出本身缺 CSRF 为 403。只有角色不符或有效会话缺 CSRF 时才应按对应 403 处理。</p>
+<p>2026-12-02 实现：Spring Security 接管 Session 与 CSRF；增加独立管理员 dashboard、登录限流、嵌套分类和目录 JPG 图片输入。2026-12-09 对该源码完成 39 项后端测试与 22 项浏览器检查，结果见验收摘要。</p></article><article id="p7" data-title="循物部署运行"><div class="article-tools"><a href="部署运行.md">打开 Markdown 原文</a></div><h2>循物部署运行</h2>
+<p>当前项目目录为 <code>C:\Users\NEIL\Desktop\code\java\xunwu</code>。源码版本以 4b45940 为基线，资料整理后的 release 与 build/libs 运行包均由该源码重新构建。运行包的 SHA-256 见<a href="../release/构建清单.json">构建清单</a>。</p>
+<h3>准备 JDK 和 MySQL</h3>
+<p>IDEA 的 Project SDK 与 Gradle JVM 选择 JDK 17，Gradle 分发使用 Wrapper。当前电脑同时存在 17 和 26，终端默认 java 指向 26；这与 IDEA 配置是两处设置。PowerShell 可在当前进程指定：</p>
+<pre><code>Set-Location -LiteralPath &#x27;C:\Users\NEIL\Desktop\code\java\xunwu&#x27;
+$env:JAVA_HOME = &#x27;C:\Users\NEIL\.jdks\openjdk-17.0.2&#x27;
+&amp; &quot;$env:JAVA_HOME/bin/java.exe&quot; -version</code></pre>
+<p>本路径来自当前机器；换机后检查本机实际 JDK。此次构建与测试使用该 JDK 17.0.2。MySQL 需要 8.0.16 及以上，以 <code>SELECT VERSION();</code> 查询真实服务端版本。</p>
+<p>MySQL 是数据库服务，Navicat 是连接和管理数据库的客户端，Java 程序通过 .env 使用自己的数据库账号连接。Navicat 能连接并不等于网站已经运行。</p>
+<h3>选择初始化方式</h3>
+<p>首次部署先启动 MySQL，用管理账号执行<a href="../database/create-database.sql">建库与授权脚本</a>，在 SQL 查询窗口设置自己的数据库账号密码。自动种子与手工插入两种方式按需选择，不重复导入同一批数据。</p>
+<p>自动方式由应用执行当前 schema，空库创建管理员，演示开关为 true 时创建虚构用户和商品。已有 v4 数据保留，启用演示开关时可能追加一次扩充目录。已有 v3 库先导出备份并执行<a href="../database/migrate-v3-to-v4.sql">升级脚本</a>；该脚本不适用于 SQLite。</p>
+<p>手工方式在空库依次执行 schema.sql、insert-demo.sql、verification.sql。固定示例管理员密码为 <code>DemoAdmin_2026</code>，用户密码为 <code>DemoUser_2026</code>。以后修改种子环境变量不会覆盖已有账号密码。</p>
+<h3>本机配置</h3>
+<p>复制 <a href="../.env.example">.env.example</a> 为项目根目录的 .env，填写本机值：</p>
+<pre><code>DB_URL=jdbc:mysql://localhost:3306/xunwu?allowPublicKeyRetrieval=true&amp;useSSL=false&amp;serverTimezone=Asia/Shanghai&amp;characterEncoding=UTF-8
+DB_USER=xunwu
+DB_PASSWORD=自己的数据库密码
+PORT=8080
+XUNWU_ADMIN_PASSWORD=自己设置的网站管理员初始密码
+XUNWU_SEED_DEMO=true
+XUNWU_DEMO_PASSWORD=自己设置的示例用户初始密码
+COOKIE_SECURE=false</code></pre>
+<p>网站密码 8—72 个字符，与数据库密码用途不同。应用自动读取工作目录的 .env；系统或运行配置中已有同名变量优先。IDEA 的 Working directory 设为项目根目录。HTTPS 部署时 COOKIE_SECURE=true；上面的 MySQL TLS 关闭参数用于本机课程开发。</p>
+<p>自动初始化的示例普通用户手机号为 19900000001 至 19900000005，密码取首次 XUNWU_DEMO_PASSWORD；管理员选“管理员”，账号 admin01，密码取首次 XUNWU_ADMIN_PASSWORD。设置 XUNWU_SEED_DEMO=false 的全新库只有初始管理员，用户自行注册。</p>
+<h3>启动与打包</h3>
+<p>学习和修改时在 IDEA 运行 DemoApplication，看到 Started DemoApplication 后访问 <code>http://localhost:8080</code>。终端运行附带包：</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File .\start.ps1</code></pre>
+<p>脚本运行 release/xunwu-demo-4.1.0.jar。修改源码后重新构建并同步包：</p>
+<pre><code>.\gradlew.bat bootJar
+Copy-Item -LiteralPath &#x27;.\build\libs\xunwu-demo-4.1.0.jar&#x27; -Destination &#x27;.\release\xunwu-demo-4.1.0.jar&#x27;</code></pre>
+<p>先停止占用旧包的应用。重新打开页面时按 Ctrl+F5。Git 同步代码与资料，不同步 .env 和 MySQL 数据；本次资料整理已在本机完成，尚未创建 Git 提交或推送。</p>
+<h3>复现后端与前端验证</h3>
+<p>准备独立的 MySQL 测试库与账号，库名必须以 <code>_test</code> 结尾。测试会重置业务夹具；不要配置业务库。</p>
+<pre><code>$env:TEST_DB_URL = &#x27;jdbc:mysql://localhost:3306/xunwu_v4_test?allowPublicKeyRetrieval=true&amp;useSSL=false&amp;serverTimezone=Asia/Shanghai&#x27;
+$env:TEST_DB_USER = &#x27;自己的测试账号&#x27;
+$env:TEST_DB_PASSWORD = &#x27;自己的测试库密码&#x27;
+.\gradlew.bat test bootJar
+node --test scripts/product-media.test.mjs</code></pre>
+<p>后端 XML 和 HTML 报告位于 build/test-results/test 与 build/reports/tests/test。浏览器验收使用 scripts/frontend-acceptance.mjs，需要 Playwright、Chrome、专用验收服务及独立测试库。设置 ACCEPTANCE_URL、ACCEPTANCE_DISPOSABLE=1、ACCEPTANCE_USER_PASSWORD、ACCEPTANCE_ADMIN_PASSWORD、CHROME_PATH；可用 PLAYWRIGHT_MODULE 指定已有 Playwright 模块路径。</p>
+<p>浏览器脚本会编辑、发布并清理示例商品，不能指向日常业务服务。当前 22 项检查与最新截图见<a href="#p8">完成情况与验证</a>。</p>
+<h3>故障定位</h3>
+<div class="table-scroll"><table><thead><tr><th>现象</th><th>先检查</th></tr></thead><tbody><tr><td>Gradle 不兼容 JDK 26</td><td>IDEA 与终端分别确认 JDK 17</td></tr><tr><td>Access denied</td><td>数据库账号、密码、授权；不是网站密码</td></tr><tr><td>Unknown database</td><td>DB_URL 中库名是否存在</td></tr><tr><td>Communications link failure</td><td>MySQL 服务、端口、主机与 DB_URL</td></tr><tr><td>检测到旧结构</td><td>判断是否 v3，先备份再迁移或改用新库</td></tr><tr><td>旧密码仍有效，新种子密码无效</td><td>已有账号不会自动重置密码</td></tr><tr><td>429 登录过多</td><td>按 Retry-After 等待；不要连续重试</td></tr><tr><td>页面与源码不一致</td><td>检查所运行的 JAR、构建清单与浏览器缓存</td></tr><tr><td>Navicat 能连，Java 不能</td><td>检查 .env、IDEA 工作目录及旧环境变量</td></tr></tbody></table></div>
+<p>Docker 为可选方案，compose.yaml 只提供 MySQL；已有本机 MySQL 时无需再启动同端口容器。</p></article><article id="p8" data-title="循物完成情况与验证"><div class="article-tools"><a href="完成情况与验证.md">打开 Markdown 原文</a></div><h2>循物完成情况与验证</h2>
+<p>源码基线 4b45940 于 2026-12-09 重新构建并验收：<strong>39 项后端测试、5 项图片处理测试、22 项浏览器检查全部通过</strong>，后端失败、错误、跳过均为零，页面 JavaScript 错误与失败请求均为零。</p>
+<h3>功能完成表</h3>
+<div class="table-scroll"><table><thead><tr><th>模块</th><th>当前完成情况</th><th>验证依据</th></tr></thead><tbody><tr><td>注册登录与权限</td><td>Spring Security、CSRF、会话轮换、角色隔离、停用账号和登录限流</td><td>AuthAndPersistenceTests、ApiContractTests</td></tr><tr><td>商品</td><td>CRUD、审核、图片、收藏、关键词/分类/价格、批量删除</td><td>CourseMyBatisTests、MappingTests、浏览器</td></tr><tr><td>分类与目录</td><td>8 一级、38 细分类；20 件扩展商品幂等导入，保护已修改商品</td><td>目录扩展测试、分类契约、浏览器</td></tr><tr><td>交易</td><td>一单一件、快递/自提、取消、模拟付款、交付、评价与退款</td><td>MarketApiTests、MappingTests</td></tr><tr><td>并发与一致性</td><td>并发抢单、反向会话去重、SQL 故障回滚、唯一与外键约束</td><td>MarketApiTests、CourseMyBatisTests、MappingTests</td></tr><tr><td>社区</td><td>会话、消息、举报和处理</td><td>AuthAndPersistenceTests、MarketApiTests</td></tr><tr><td>管理</td><td>独立 dashboard 投影、商品审核与举报；退款摘要</td><td>ApiContractTests、桌面验收</td></tr><tr><td>当前界面</td><td>深绿主题、细分类、独立详情、多图、个人中心及手机双列</td><td>22 项浏览器结果、8 张截图</td></tr><tr><td>部署产物</td><td>JDK 17 离线编译主代码与测试代码、bootJar 成功；同步运行包</td><td>构建清单与包哈希</td></tr></tbody></table></div>
+<h3>后端测试</h3>
+<div class="table-scroll"><table><thead><tr><th>测试类</th><th>数量</th><th>主要范围</th></tr></thead><tbody><tr><td>ApiContractTests</td><td>9</td><td>错误契约、详情路由、分类、CSRF、管理员投影、Location、订单归属</td></tr><tr><td>AuthAndPersistenceTests</td><td>9</td><td>注册登录退出、限流、持久化、目录幂等与编辑保护、私有数据</td></tr><tr><td>CourseMyBatisTests</td><td>7</td><td>Mapper CRUD、动态价格、批量删除及回滚、JOIN 和会话身份</td></tr><tr><td>DemoApplicationTests</td><td>1</td><td>Spring 上下文启动</td></tr><tr><td>MarketApiTests</td><td>5</td><td>交易闭环、越权、隐私、退款与并发抢单</td></tr><tr><td>MyBatisMappingTests</td><td>6</td><td>映射、主键、回滚、反向会话、密码不序列化、交付约束</td></tr><tr><td>TestDatabaseSafetyTests</td><td>2</td><td>连接前拒绝业务库及非法测试 URL</td></tr><tr><td>合计</td><td>39</td><td>失败 0、错误 0、跳过 0</td></tr></tbody></table></div>
+<p><a href="证据/2026-12-09-后端测试清单.json">逐项测试清单</a>与<a href="证据/后端XML/TEST-com.example.demo.ApiContractTests.xml">脱敏 JUnit XML 示例</a>保留测试名、时长、时间戳和结果。XML 去除了系统属性与控制台输出，避免将本地环境和临时凭据放入资料库。</p>
+<h3>图片与浏览器</h3>
+<p>5 项 Node 测试验证旧图映射、背包与手提包区别、无图占位、上传原值保留、编辑原值与展示照片分离。原始结果见<a href="证据/2026-12-09-图片测试.txt">图片测试</a>。</p>
+<p>22 项桌面与手机检查验证当前分类、搜索和价格闭区间、/item/101 独立网址及刷新、多图切换、旧图编辑、新图上传、个人中心、订单详情、消息、管理员隔离和页面宽度。桌面视口 1440×1000，手机 390×844。完整标签与结果见<a href="证据/2026-12-09-浏览器结果.json">浏览器 JSON</a>。</p>
+<h3>环境与范围</h3>
+<p>测试使用 Windows、JDK 17.0.2、Gradle 8.14.3、MySQL 8.0.45。源码复制到工作目录中的独立副本，以本机只读依赖缓存离线构建；新建临时 MySQL 数据目录，绑定 127.0.0.1:18369，后端夹具与浏览器分别使用 xunwu_docs_test 和 xunwu_ui_test。应用端口 18370。</p>
+<p>运行包、API 集成和浏览器使用当前源码，未读取或更改原项目 .env 或日常业务数据库。本次证明的是当前版本在隔离环境可构建、测试与运行；用户既有业务库是否已完成某笔交易仍以实际日常使用为准。</p>
+<h3>尚未实现与未覆盖</h3>
+<p>真实支付、物流跟踪、退款资金到账、短信、密码找回、WebSocket、分页和对象存储尚未实现。管理员退款仲裁未实现，只有摘要显示。本轮未进行公网生产部署、真实资金验证、生产规模压测或旧业务库迁移；v3 迁移脚本仍保留其适用说明。</p>
+<p>历史 19、26、34 项结果已移入备份，不与本轮 39 项相加。当前完成情况以本页及<a href="证据/2026-12-09-验收摘要.json">验收摘要</a>为准。</p></article><article id="p9" data-title="循物界面与交互"><div class="article-tools"><a href="界面与交互.md">打开 Markdown 原文</a></div><h2>循物界面与交互</h2>
+<p>当前界面由 app.css 加后加载的 market.css 组成，主操作色为深绿 #174b3b，浅灰绿背景、白色内容区，黄色标志保留。它已替代 2026-11-25 旧稿中的黄色主操作色、紧凑旧导航和弹窗商品详情。</p>
+<h3>页面与接口</h3>
+<div class="table-scroll"><table><thead><tr><th>页面</th><th>用户操作和数据来源</th></tr></thead><tbody><tr><td>登录与注册</td><td>三个入口：普通用户、注册、管理员；先读取 auth/session 获得 CSRF，再提交凭据</td></tr><tr><td>逛一逛</td><td>横幅、8 个一级分类、细分类、搜索、价格、自提和排序；调用 GET products，图片和用户基础数据来自普通市场聚合</td></tr><tr><td>/item/编号</td><td>独立商品详情网址，多图切换，刷新可保留详情地址；普通用户使用 JOIN 详情，管理员使用待审投影</td></tr><tr><td>个人中心</td><td>概览、我的收藏和我的订单；发布商品多选删除与购买记录在个人中心相关内容中</td></tr><tr><td>我的收藏</td><td>JOIN 收藏、商品与卖家，显示收藏时间</td></tr><tr><td>我的订单</td><td>区分买入和卖出，按当前状态展示 pay、cancel、ship、receive、退款与评价</td></tr><tr><td>消息</td><td>会话列表与文字聊天，发送后请求刷新；服务端过滤非本人会话</td></tr><tr><td>管理后台</td><td>隐藏普通市场导航和搜索，展示待审商品、举报、退款摘要</td></tr></tbody></table></div>
+<p>分类前后端共用 categories.json，发布接受一级分类或完整细分类路径。排序和“只看自提”在服务端筛选结果上完成；关键词、分类和价格在 SQL 中查询。返回市场时保存部分筛选状态，异步回包会检查序号和当前地址，避免覆盖已切换页面。</p>
+<h3>当前界面截图</h3>
+<p>以下 8 张截图于 2026-12-09 在独立演示库完成验收清理后采集，桌面宽 1440，手机 390×844。展示虚构课程数据，不代表用户日常数据库内容。</p>
+<div class="table-scroll"><table><thead><tr><th>界面</th><th>截图</th></tr></thead><tbody><tr><td>桌面市场</td><td><a href="截图/desktop-market.png">查看</a></td></tr><tr><td>商品独立详情</td><td><a href="截图/desktop-detail.png">查看</a></td></tr><tr><td>个人中心</td><td><a href="截图/desktop-profile.png">查看</a></td></tr><tr><td>管理后台</td><td><a href="截图/desktop-admin.png">查看</a></td></tr><tr><td>桌面登录</td><td><a href="截图/desktop-login.png">查看</a></td></tr><tr><td>手机市场</td><td><a href="截图/mobile-market.png">查看</a></td></tr><tr><td>手机详情</td><td><a href="截图/mobile-detail.png">查看</a></td></tr><tr><td>手机登录</td><td><a href="截图/mobile-login.png">查看</a></td></tr></tbody></table></div>
+<p><a href="截图/desktop-detail.png"><img loading="lazy" src="截图/desktop-detail.png" alt="当前桌面商品详情"></a></p>
+<h3>图片资源</h3>
+<p>本地 photos 目录有 68 张 JPG，其中原照片 14 张、目录照片 54 张。来源与素材用途保留在<a href="../src/main/resources/static/photo-credits.html">图片来源页面</a>。它们是课程商品摄影参考，不是实物成色或型号证明。</p>
+<p>旧 /assets/*.svg 记录在展示时映射到照片；编辑继续提交原始值，防止无意修改旧数据。目录 JPG 保持原路径，Data URL 用户图片按原值展示。新商品没有图时使用中性占位图；发布最多 4 张，页面限制每张不超过 1MB，服务端同时检查格式和字符长度。</p>
+<h3>交互边界</h3>
+<p>商品路径 /item/编号 允许载入页面外壳，匿名用户仍先登录后获取商品数据。服务器商品数据使用 Session 权限；前端按钮隐藏只是交互提示，不代替权限校验。订单详情仍是弹窗，不能将商品独立路径误认为全部页面都已改为独立 URL。</p>
+<p>当前 22 项浏览器检查包含分类、独立详情与刷新、多图、编辑与上传、个人中心、订单、消息、手机布局和管理员隔离。测试结果见<a href="证据/2026-12-09-浏览器结果.json">浏览器结果</a>。</p></article><article id="p10" data-title="循物课程对应与答辩"><div class="article-tools"><a href="课程与答辩.md">打开 Markdown 原文</a></div><h2>循物课程对应与答辩</h2>
+<p>课程原件位于“数据库设计与java/项目”：4 份 PPT 和 2 份 Word 模板。它们作为教学依据保留；其中学生、课程、选课示例不改变循物的交易业务范围。</p>
+<h3>课程文档模板对应</h3>
+<div class="table-scroll"><table><thead><tr><th>模板要求</th><th>当前资料</th></tr></thead><tbody><tr><td>系统简介</td><td><a href="#p1">项目总览</a>的目标、场景、角色和范围</td></tr><tr><td>需求分析与功能建模</td><td><a href="#p2">业务流程与模型</a>的主要用例与<a href="模型/主要用例.mmd">用例模型</a></td></tr><tr><td>业务分析与行为建模</td><td>订单状态图、下单时序、核心类图及事务规则</td></tr><tr><td>数据建模</td><td><a href="#p4">数据库设计</a>、ER 模型、<a href="#p5">字段字典</a>与可执行 SQL</td></tr><tr><td>界面设计</td><td><a href="#p9">界面与交互</a>的 8 张当前截图与接口对应</td></tr><tr><td>接口详细设计模板</td><td><a href="#p6">接口设计</a>的请求、响应、权限、异常、一致性和状态机</td></tr></tbody></table></div>
+<p>模板要求围绕核心业务；正式交作业时再按老师要求填写封面、姓名、学号和签字项。旧 SQLite 报告属于已归档的历史课程成果，当前技术章节应采用 MySQL 设计。</p>
+<h3>四份 PPT 的项目对应</h3>
+<div class="table-scroll"><table><thead><tr><th>教学内容</th><th>当前实现</th></tr></thead><tbody><tr><td>Spring MVC 与请求处理</td><td>Controller、Get/Post/Put/DeleteMapping、PathVariable、RequestParam、RequestBody；/item 页面转发</td></tr><tr><td>REST 接口入门</td><td>商品与订单创建 201 和 Location；更新 200；删除 204；统一 JSON 错误和 404</td></tr><tr><td>依赖注入</td><td>构造器注入 Service、Mapper、Repository；MapperScan 创建代理，不手写 MapperImpl</td></tr><tr><td>MyBatis CRUD</td><td>ProductMapper 接口/XML；六方法；resultMap、自增键回填、参数绑定</td></tr><tr><td>动态 SQL</td><td>searchRange 的 if、where、choose；分类、关键词和价格组合</td></tr><tr><td>foreach 批量操作</td><td>deleteBatch 的 IN 列表、空列表 WHERE 1=0 防护与整批回滚</td></tr><tr><td>多表查询</td><td>商品与卖家、收藏商品、购买记录、订单参与者和管理员面板 JOIN</td></tr><tr><td>Service 事务</td><td>商品图片原子保存、订单行锁、退款与交付互斥、会话去重</td></tr></tbody></table></div>
+<p>MyBatis PPT 的课后练习明确出现 student、sc、course 的指定练习。循物实现了对应技术能力，但不能据此声称已经提交指定学生数据库作业；若老师单独要求该作业，应独立完成。</p>
+<p>本项目继续用 Gradle 和 application.properties；课件中的 Maven、entity 包名或配置格式是示例。没有新增学生系统、多实现支付服务、Redis 或消息队列的需求。</p>
+<h3>从 C++ 基础开始学习</h3>
+<div class="table-scroll"><table><thead><tr><th>已有概念</th><th>Java 与当前项目</th></tr></thead><tbody><tr><td>类与构造函数</td><td>class、new、构造器；Spring 统一装配对象</td></tr><tr><td>vector 与模板</td><td>List、ArrayList、泛型</td></tr><tr><td>引用与指针</td><td>Java 变量保存对象引用，通常不手动管理释放</td></tr><tr><td>接口与抽象类</td><td>Mapper 是 interface，MarketSupport 是 abstract class</td></tr><tr><td>只读成员</td><td>final 限制引用重新赋值，不保证对象内部不可变</td></tr><tr><td>数据传输结构</td><td>请求和响应 record；访问器如 input.title()</td></tr><tr><td>异常与回滚</td><td>BusinessException 映射 HTTP；运行时异常触发事务回滚</td></tr></tbody></table></div>
+<p>当前代码包含 Stream、Lambda、方法引用与 switch 箭头，旧“无 Stream/Lambda”说明已过时。阅读时以实际语法为准；switch 箭头本身不等于 Lambda。</p>
+<h3>阅读顺序</h3>
+<ol><li>从 CatalogController.find 追踪 CatalogService.find、ProductMapper.searchRange 和 XML，观察参数如何变成 SQL。</li><li>阅读 Product.Builder 和 ProductRepository 六方法，区分对象创建与数据库自增主键。</li><li>阅读 CatalogService.save 的商品图片事务，再看图片插入失败回滚测试。</li><li>阅读 TradeService.create 与 transition，理解行锁、状态机与订单快照。</li><li>阅读 SecurityConfig、AuthController、AuthService，理解 Session、CSRF、角色和登录限流。</li><li>阅读 CourseMyBatisTests、ApiContractTests 和 AuthAndPersistenceTests，将断言对应到业务规则。</li></ol>
+<h3>答辩演示</h3>
+<p>使用不同浏览器上下文区分买家、卖家和管理员；同一浏览器多个标签通常共享 Cookie。按以下顺序展示：</p>
+<ol><li>MySQL 12 张业务表、1 张技术表及核心外键；说明两类“13 表”的差别。</li><li>搜索一级和细分类、价格闭区间；指出 Mapper 接口与动态 SQL。</li><li>卖家发布，管理员审核，买家打开独立详情、聊天、下单和模拟付款。</li><li>快递发货与收货或自提交付，完成文字评价；再演示退款或举报。</li><li>删除无历史商品成功；有历史商品、越权或非法状态由服务端拒绝。</li><li>展示 39 项后端测试、5 项图片测试及 22 项浏览器结果，说明并发下单、回滚与数据隔离。</li></ol>
+<p>答辩应明确真实数据持久化与模拟支付的区别；管理员退款页面只是摘要，未实现资金仲裁。密码不展示，SQL 查询不要输出密码摘要。</p></article><article id="p11" data-title="循物资料维护与版本裁决"><div class="article-tools"><a href="资料维护与版本裁决.md">打开 Markdown 原文</a></div><h2>循物资料维护与版本裁决</h2>
+<p>当前资料以源码 4b45940 为准，核对日期 2026-12-09。版本号仍是 4.1.0，因此不以文件名中的 v4.1 或单一修改时间判定最新。</p>
+<h3>证据优先顺序</h3>
+<p>当前可执行源码、两份 schema 及本轮隔离测试优先；其次是与该源码一致的设计说明。旧验收记录只说明当时版本，不能直接替代新版本的验证。历史附件中的“给下一位助手”等话语作为记录处理，不自动成为本次操作指令。</p>
+<h3>主要版本轨迹</h3>
+<div class="table-scroll"><table><thead><tr><th>阶段</th><th>原材料与意义</th><th>当前处理</th></tr></thead><tbody><tr><td>2026-10 数据库实验</td><td>SQLite 13 表审阅包；Chen 图中存在旧属性</td><td>备份后从日常资料目录删除</td></tr><tr><td>2026-10 后续实验报告</td><td>正文关系模型缩减为 12 表，但附带 SQL 与图仍不一致</td><td>需求与关系取舍整合入当前设计，原件备份</td></tr><tr><td>v3</td><td>JdbcTemplate 的 MySQL 实现</td><td>历史架构不作当前说明；仍保留有效 v3→v4 迁移 SQL</td></tr><tr><td>v4.0</td><td>MyBatis、事务与报告对齐；19 项历史测试</td><td>设计整合，交接稿、截图和原验收归档</td></tr><tr><td>v4.1 初期</td><td>价格、批量删除、JOIN；26 项历史测试</td><td>能力保留，旧交接稿及验收归档</td></tr><tr><td>2026-11-25</td><td>完整接口复核、34 项历史测试、旧视觉版</td><td>有效契约整合，过时说明、Word 报告及截图归档</td></tr><tr><td>2026-12-02</td><td>Spring Security、管理员投影、目录与分类、详情路由及前端调整</td><td>当前源码基线 4b45940</td></tr><tr><td>2026-12-09</td><td>重新构建与验收、统一资料</td><td>39 后端、5 图片、22 浏览器检查，8 张新截图</td></tr></tbody></table></div>
+<h3>已裁决的冲突</h3>
+<div class="table-scroll"><table><thead><tr><th>冲突</th><th>统一后的当前表述</th></tr></thead><tbody><tr><td>SQLite 与 MySQL</td><td>当前运行采用 MySQL；SQLite 包是历史设计</td></tr><tr><td>12 表与 13 表</td><td>12 业务表加 demo_seed_history；旧 conversation_products 不恢复</td></tr><tr><td>SessionFilter 与 Spring Security</td><td>SessionFilter 已删除，使用 SecurityFilterChain 与 AuthenticationPrincipal</td></tr><tr><td>6 分类与嵌套分类</td><td>当前是 8 一级、38 细分类，共享 categories.json</td></tr><tr><td>仅 SVG 或 Data URL</td><td>当前还接受实际存在的 catalog/pexels-数字.jpg</td></tr><tr><td>全部前端筛选</td><td>关键词、分类和价格由 SQL 筛选；自提及排序由页面处理</td></tr><tr><td>商品详情弹窗</td><td>当前 /item/编号 为独立商品详情；订单详情仍为弹窗</td></tr><tr><td>黄色主操作色</td><td>当前市场样式使用深绿，黄色标志保留</td></tr><tr><td>13 件演示商品</td><td>全新自动演示库是 13 基础加 20 目录商品，共 33；用户现有数据按实际库为准</td></tr><tr><td>管理员市场快照</td><td>管理员使用独立 dashboard 投影，不读取普通市场聚合</td></tr><tr><td>19、26、34 项测试</td><td>都是历史阶段；本轮当前源码 39 项后端测试全部通过</td></tr><tr><td>旧运行包可代表最新源码</td><td>两个旧包均不含最新安全和目录实现；已备份并替换为本轮构建包</td></tr><tr><td>模板的学生示例</td><td>作为教学参考，不转换项目业务，不等同已完成指定学生作业</td></tr></tbody></table></div>
+<h3>保留与清理原则</h3>
+<p>当前知识以 docs 作为唯一维护入口；源码、SQL、HTTP 请求继续保存在各自功能目录，不复制成另一套可执行源文件。课程原始 PPT 和两个模板保留在课程目录的“项目”文件夹。</p>
+<p>根目录五份旧交接或练习说明、docs 中被替代的设计与验收材料、旧 Word 接口报告、旧截图及旧测试结果，已统一备份后清理。旧实验提交目录与 SQLite 审阅包也进入同一备份。README 和本页提供当前入口与裁决，不再叠加“本节优先于旧章节”。</p>
+<p>本地备份、逐文件清理清单和恢复脚本位于此次交付 outputs 目录；备份包含原始课程个人信息，不加入代码仓库。备份按原路径分组，并逐文件核对 SHA-256。恢复脚本默认仅预览，显式 Apply 才恢复；会先保存整理后版本。</p>
+<h3>后续维护</h3>
+<p>业务规则只在对应主题文档维护，入口页保持简短。修改 Markdown 后在项目根目录运行 <code>python scripts/build-docs.py</code>，更新离线检索入口；该脚本只使用 Python 标准库。每次实质修改同步源码基线、接口、schema/字典及相关测试证据。截图与验收记录标明日期和测试环境；新结果替换当前证据，旧版本先进入外部备份。</p>
+<p>数据库迁移脚本按适用版本保留，不能仅因日期旧就删除。release 构建清单记录源码基线和包哈希；源码改变后必须重新构建并同步包，防止同名 4.1.0 JAR 指向不同内容。</p>
+<p>本次修改只保存在本机工作树，未提交、推送或发布。</p></article><p id="empty" hidden>没有匹配资料。可尝试业务名称、字段名或接口路径。</p></main></div><footer>当前知识维护在 Markdown 原文中。修改原文后需同步生成此离线入口。</footer>
+<script>
+const input=document.querySelector('#search');const articles=[...document.querySelectorAll('article')];const text=articles.map(a=>a.textContent.toLocaleLowerCase());function filter(){const query=input.value.trim().toLocaleLowerCase();let count=0;articles.forEach((a,i)=>{a.hidden=query&&!text[i].includes(query);if(!a.hidden)count++});document.querySelector('#search-status').textContent=query?`找到 ${count} 篇包含“${input.value.trim()}”的资料`:'12 篇当前资料，可离线阅读';document.querySelector('#empty').hidden=count>0;}input.addEventListener('input',filter);input.addEventListener('keydown',e=>{if(e.key==='Escape'){input.value='';filter()}});document.querySelectorAll('a[href^="#p"]').forEach(a=>a.addEventListener('click',()=>{input.value='';filter()}));
+</script></body></html>
