@@ -154,9 +154,26 @@ class CoreWorkflowTests extends DatabaseTestSupport {
     trades.returnGoods(1,r.refund_id(),new ReturnInput("自提",null,null,"已当面交回"));
     trades.refundAction(2,r.refund_id(),"escalate",new TextInput("需平台核对物品状况"));
     trades.arbitrate(1,r.refund_id(),new DecisionInput(false,"补充核对记录后再处理"));
+    assertEquals("待收退货",repository.refund().findById(r.refund_id()).refund_status);
+    assertThrows(BusinessException.class,()->trades.transition(1,o.order_id(),"receive",null));
     assertThrows(BusinessException.class,()->request(o,"仅退款"));
     trades.refundAction(1,r.refund_id(),"escalate",new TextInput("补充交接证明"));
     trades.arbitrate(1,r.refund_id(),new DecisionInput(true,"核实已当面退回，确认全额退款"));statusOf(o.order_id(),"已退款");
+  }
+  @Test void activeRefundBlocksReviewUntilWithdrawal() {
+    var o=order(true);
+    trades.transition(2,o.order_id(),"ship",null);
+    trades.transition(1,o.order_id(),"receive",null);
+    var r=request(o,"仅退款");
+    var comment=new TextInput("交易评价");
+    for(int uid: List.of(1,2)) {
+      assertThrows(BusinessException.class,()->trades.review(uid,o.order_id(),comment));
+      assertEquals(0,repository.review().countByAuthor(o.order_id(),uid));
+    }
+    assertFalse(trades.events(1,o.order_id()).stream().anyMatch(e->"REVIEW".equals(e.action())));
+    trades.refundAction(1,r.refund_id(),"withdraw",null);
+    trades.review(1,o.order_id(),comment);
+    assertEquals(1,repository.review().countByAuthor(o.order_id(),1));
   }
   @Test void activeTradeBlocksEditAuditAndVoluntaryWithdraw() {
     var o=order(false);
@@ -196,4 +213,78 @@ class CoreWorkflowTests extends DatabaseTestSupport {
     var unrelated=community.send(3,other,new TextInput("不相关消息"));
     assertThrows(BusinessException.class,()->community.markRead(1,c,unrelated.message_id()));
   }
+  @Autowired TradeRules rules;
+  private int offer(int pid){
+    rules.bid(1,new TradeRules.Bid(pid,9500));
+    return jdbc.queryForObject("SELECT offer_id FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid);
+  }
+  @Test void offerIsPrivateSingleUseAndAtomic(){
+    int pid=product(),id=offer(pid);
+    var input=new OrderInput(pid,"自提",null,id);
+    assertThrows(BusinessException.class,()->trades.create(1,input));
+    assertThrows(BusinessException.class,()->rules.decide(3,id,"accept"));
+    assertThrows(BusinessException.class,()->offer(pid));
+    rules.decide(2,id,"accept");
+    assertThrows(BusinessException.class,()->trades.create(3,input));
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(pid,"快递",null,id)));
+    var o=trades.create(1,input);
+    assertEquals(9500,o.deal_price_cents());
+    assertEquals(12345,repository.product().findById(pid).price_cents);
+    trades.transition(1,o.order_id(),"cancel",null);
+    assertThrows(BusinessException.class,()->trades.create(1,input));
+  }
+  @Test void staleSellerDecisionDoesNotApproveChangedRequest(){
+    var o=order(true);var r=request(o,"仅退款");
+    trades.refundAction(1,r.refund_id(),"withdraw",null);
+    trades.refund(1,o.order_id(),new RefundInput("新的理由","仅退款"));
+    assertThrows(BusinessException.class,()->trades.decideRefund(2,r.refund_id(),new DecisionInput(true,"同意","实物功能存在问题","仅退款")));
+    statusOf(o.order_id(),"待交付");
+  }
+  @Test void invalidOffersCannotBeReused(){
+    int pid=product();
+    assertThrows(BusinessException.class,()->rules.bid(1,new TradeRules.Bid(pid,12345)));
+    int id=offer(pid);rules.decide(1,id,"withdraw");
+    assertThrows(BusinessException.class,()->rules.decide(2,id,"accept"));
+    int second=offer(pid);rules.decide(2,second,"reject");
+    int third=offer(pid);
+    jdbc.update("UPDATE offers SET created_at=DATE_SUB(NOW(),INTERVAL 3 DAY),expires_at=DATE_SUB(NOW(),INTERVAL 2 DAY) WHERE offer_id=?",third);
+    assertThrows(BusinessException.class,()->rules.decide(2,third,"accept"));
+    int fourth=offer(pid);rules.decide(2,fourth,"accept");
+    catalog.listing(2,pid,"withdraw");catalog.listing(2,pid,"relist");
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(pid,"自提",null,fourth)));
+  }
+  private void due(int id){
+    assertEquals(1,jdbc.update("UPDATE trade_deadlines SET due_at='2020-01-01' WHERE order_id=?",id));
+  }
+  @Test void overdueShipRefundsOnce(){
+    var o=order(true);int id=o.order_id();due(id);
+    assertThrows(BusinessException.class,()->trades.transition(2,id,"ship",null));
+    trades.settleDue(id);trades.settleDue(id);
+    statusOf(id,"已退款");
+    assertEquals("退款成功",repository.refund().findByOrder(id).refund_status);
+    assertEquals("下架",repository.product().findById(o.product_id()).product_status);
+    assertEquals(1,workflow.events(id).stream().filter(e->"SHIP_TIMEOUT".equals(e.action)).count());
+  }
+  @Test void pendingRefundSuspendsAndWithdrawalRestarts(){
+    var o=order(true);int id=o.order_id();var r=request(o,"仅退款");
+    trades.settleDue(id);statusOf(id,"待交付");
+    trades.refundAction(1,r.refund_id(),"withdraw",null);
+    due(id);trades.settleDue(id);statusOf(id,"已退款");
+  }
+  @Test void pickupNeverAutoCompletesAndLateRequestFails(){
+    var o=order(true);int id=o.order_id();
+    trades.transition(2,id,"ship",null);trades.settleDue(id);statusOf(id,"待收货");
+    assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM trade_deadlines WHERE order_id=?",Integer.class,id));
+    trades.transition(1,id,"receive",null);due(id);
+    assertThrows(BusinessException.class,()->request(o,"仅退款"));
+  }
+  @Test void expressAutoReceiptAndDisputeProtection(){
+    var o=order(true);int id=o.order_id();
+    jdbc.update("UPDATE orders SET delivery_method='快递',recipient_name='张三',recipient_phone='13800000000',recipient_address='测试地址' WHERE order_id=?",id);
+    trades.transition(2,id,"ship",new ShippingInput("顺丰","SF123456789"));
+    due(id);trades.settleDue(id);statusOf(id,"已完成");
+    assertEquals("已售",repository.product().findById(o.product_id()).product_status);
+    request(o,"退货退款");
+  }
+
 }

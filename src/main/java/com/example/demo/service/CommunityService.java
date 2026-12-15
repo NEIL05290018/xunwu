@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class CommunityService extends MarketSupport {
+  @org.springframework.beans.factory.annotation.Autowired private TradeRules rules;
+
   private final OrderWorkflow workflow;
   public CommunityService(MarketRepository repository, ObjectMapper mapper, OrderWorkflow workflow) {
     super(repository, mapper);
@@ -96,6 +98,7 @@ public class CommunityService extends MarketSupport {
     r.handle_note = text(input.note(), 500);
     repository.report().update(r);
     if (input.agree()) {
+      rules.invalidate(p.product_id);
       p.moderation_hold = 1;
       p.product_status = "下架";
       repository.product().update(p);
@@ -107,6 +110,7 @@ public class CommunityService extends MarketSupport {
           repository.tradeOrder().update(order);
           workflow.record(order, "ADMIN", aid, "MODERATION_CANCEL", from, "商品举报成立，取消尚未付款订单：" + r.handle_note);
         } else if (java.util.List.of("待交付", "待收货").contains(order.order_status)) {
+          rules.clear(order.order_id);
           order.fulfillment_hold = 1;
           order.hold_reason = "商品举报成立，履约暂停：" + r.handle_note;
           repository.tradeOrder().update(order);

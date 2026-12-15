@@ -16,7 +16,9 @@ public final class MarketRequests {
   public record AddressInput(
       String recipient_name, String recipient_phone, String detail_address) {}
 
-  public record OrderInput(Integer product_id, String delivery_method, Integer address_id) {}
+  public record OrderInput(Integer product_id, String delivery_method, Integer address_id,Integer offer_id) {
+    public OrderInput(Integer product,String method,Integer address){this(product,method,address,null);}
+  }
 
   public record ShippingInput(String carrier, String tracking_no) {}
 
@@ -36,5 +38,7 @@ public final class MarketRequests {
 
   public record HoldResolutionInput(String action, String note) {}
 
-  public record DecisionInput(Boolean agree, String note) {}
+  public record DecisionInput(Boolean agree, String note,String expected_reason,String expected_type) {
+    public DecisionInput(Boolean agree,String note){this(agree,note,null,null);}
+  }
 }

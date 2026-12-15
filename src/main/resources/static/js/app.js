@@ -85,22 +85,39 @@ function selectPhoto(id,index){
   button.setAttribute('aria-pressed',String(Number(button.dataset.index)===index)));
 }
 
-function buy(id){
+function buy(id,offer=null){
  const p=S.product(Number(id));
- modal('确认订单',`<p class="small">${e(p.title)} · ¥${money(p.price_cents)}。当前为本地演示，不发生真实付款。</p><form id="buy-form" data-id="${id}"><div class="form-grid"><div class="field full"><label for="delivery">交付方式</label><select id="delivery" name="delivery_method">${p.support_pickup?'<option value="自提">自提 · 免运费，时间地点通过聊天协商</option>':''}${p.support_express?'<option value="快递">快递 · 演示运费 ¥6</option>':''}</select></div><div class="field full" id="address-field"><label for="address">快递收货地址</label><select id="address" name="address_id"><option value="">请选择收货地址</option>${addressOptions()}</select><span class="small">没有地址？请先到“我的”添加。自提不需要地址。</span></div></div><p id="buy-total" class="hint"></p><div class="form-actions"><button type="button" class="secondary" data-action="close">再想想</button><button class="primary">提交演示订单</button></div></form>`);
+ modal('确认订单',`<p class="small">${e(p.title)} · ¥${money(offer?.bid_cents??p.price_cents)}${offer?"（议价成交）":""}。当前为本地演示，不发生真实付款。</p><form id="buy-form" data-offer="${offer?.offer_id||0}" data-price="${offer?.bid_cents??p.price_cents}" data-id="${id}"><div class="form-grid"><div class="field full"><label for="delivery">交付方式</label><select id="delivery" name="delivery_method">${p.support_pickup?'<option value="自提">自提 · 免运费，时间地点通过聊天协商</option>':''}${p.support_express?'<option value="快递">快递 · 演示运费 ¥6</option>':''}</select></div><div class="field full" id="address-field"><label for="address">快递收货地址</label><select id="address" name="address_id"><option value="">请选择收货地址</option>${addressOptions()}</select><span class="small">没有地址？请先到“我的”添加。自提不需要地址。</span></div></div><p id="buy-total" class="hint"></p><div class="form-actions"><button type="button" class="secondary" data-action="close">再想想</button><button class="primary">提交演示订单</button></div></form>`);
  updateDelivery();
 }
-function updateDelivery(){const select=document.querySelector('#delivery');if(!select)return;const express=select.value==='快递',id=Number(document.querySelector('#buy-form').dataset.id);document.querySelector('#address-field').hidden=!express;document.querySelector('#address').required=express;document.querySelector('#buy-total').textContent=`合计 ¥${money(S.product(id).price_cents+(express?600:0))}（含运费 ¥${express?6:0}）`;} 
+function updateDelivery(){const select=document.querySelector('#delivery');if(!select)return;const express=select.value==='快递',id=Number(document.querySelector('#buy-form').dataset.id);document.querySelector('#address-field').hidden=!express;document.querySelector('#address').required=express;document.querySelector('#buy-total').textContent=`合计 ¥${money(Number(document.querySelector("#buy-form").dataset.price)+(express?600:0))}（含运费 ¥${express?6:0}）`;}
 function publish(id){
  const p=id?S.product(Number(id)):null;
  if(p&&(p.seller_id!==S.currentUser||['锁定','已售'].includes(p.product_status)))return toast('该商品当前无法编辑');
  uploadImages=p?S.editableImages(p.product_id):[];
  modal(p?'编辑闲置':'发布一件闲置',`<p class="small">把成色、使用情况和瑕疵写进描述，方便买家了解。提交后进入待审核状态。</p><form id="publish-form" data-id="${p?.product_id||''}"><div class="form-grid">${field('title','商品标题',p?.title||'','text','full')}<div class="field full"><label for="description">商品描述</label><textarea id="description" name="description" required maxlength="1000" placeholder="说明成色、使用情况、配件和瑕疵">${e(p?.description||'')}</textarea></div><div class="field"><label for="price">价格（元）</label><input id="price" name="price" type="number" min="0.01" max="1000000" step="0.01" required value="${p?p.price_cents/100:''}"></div><div class="field"><label for="category">商品分类</label><select id="category" name="category">${categoryOptions(categoryGroups,p?.category)}</select></div><div class="field full"><span>交付方式（至少一种）</span><div class="row"><label class="check"><input type="checkbox" name="support_pickup" ${!p||p.support_pickup?'checked':''}>支持自提</label><label class="check"><input type="checkbox" name="support_express" ${!p||p.support_express?'checked':''}>支持快递</label></div></div><div class="field full"><label for="photo-files">商品图片（最多 4 张，每张不超过 1MB）</label><div class="upload-box"><input id="photo-files" type="file" accept="image/png,image/jpeg,image/webp" multiple><p class="small">选择新图片会替换当前图片；不选则保留原图。</p><div id="upload-preview" class="upload-preview">${uploadImages.map(src=>`<img src="${e(S.previewImage(src,p?.product_id))}" alt="商品预览">`).join('')}</div></div></div></div><div class="form-actions"><button type="button" class="secondary" data-action="close">取消</button><button class="primary" id="publish-submit">提交审核</button></div></form>`);
 }
+function offerPanel(){
+ const mine=orderRole==='buy',rows=(S.db.offers||[]).filter(x=>(x.buyer_id===S.currentUser)===mine);
+ const button=(a,id,label)=>`<button class="secondary" data-action="bid-${a}" data-id="${id}">${label}</button>`;
+ return `<details class="panel" ${rows.some(x=>['待答复','已接受'].includes(x.state))?'open':''}>
+ <summary>议价记录 · ${rows.length}　<button class="secondary" data-action="bid-refresh">刷新报价与订单</button></summary>
+ <p class="small">出价后 24 小时内有效，不预留库存。按议价下单后报价即用完，取消不恢复。</p>
+ ${rows.map(x=>{
+  const b=(a,label)=>button(a,x.offer_id,label);
+  let actions='';
+  if(mine&&x.state==='已接受')actions+=b('buy','按议价下单');
+  if(mine&&['待答复','已接受'].includes(x.state))actions+=b('withdraw','撤回报价');
+  if(!mine&&x.state==='待答复')actions+=b('accept','接受报价')+b('reject','拒绝报价');
+  return `<div class="review"><b>#${x.offer_id} · ${e(x.title)} · ¥${money(x.bid_cents)}</b>　${e(x.state)} ${x.order_id?'订单 #'+x.order_id:''}
+  <p class="small">买家 #${x.buyer_id} · 原价 ¥${money(x.list_cents)} · 有效至 ${e(x.expires_at)}</p>${actions}</div>`;
+ }).join('')}</details>`;
+}
+
 function orders(){
  const all=S.db.orders.filter(o=>orderRole==='buy'?o.buyer_id===S.currentUser:S.product(o.product_id)?.seller_id===S.currentUser);
  const list=all.filter(o=>orderTab==='全部'||o.order_status===orderTab).sort((a,b)=>b.order_id-a.order_id);
- app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>t==='全部'||o.order_status===t).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p><div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
+ app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>t==='全部'||o.order_status===t).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p>${offerPanel()}<div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
 }
 function orderRow(o){return B.orderRow(o);}
 function orderDetail(id){return B.orderDetail(id);}
@@ -178,6 +195,20 @@ document.addEventListener('click',async event=>{
   if(action==='reset-filters'){category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return discover();}
   if(action==='thumbnail')return selectPhoto(id,Number(btn.dataset.index));
   if(action==='favorite'||action==='detail-favorite'){await S.favorite(Number(id));render();return;}
+  if(action==='bid'){
+   const p=S.product(Number(id));
+   return modal('向卖家出价',`<form id="bid-form" data-id="${p.product_id}"><p>${e(p.title)} · 标价 ¥${money(p.price_cents)}</p>
+    <div class="field"><label for="bid-amount">出价（元）</label><input id="bid-amount" name="amount" type="number" min="0.01" step="0.01" max="${(p.price_cents-1)/100}" required></div>
+    <p class="hint">报价有效期 24 小时，不锁库存。请到我的订单查看结果并按议价下单。</p><button class="primary">发送报价</button></form>`);
+  }
+  if(action==='bid-buy'){
+   const x=S.db.offers.find(x=>x.offer_id===Number(id));return buy(x.product_id,x);
+  }
+  if(action==='bid-refresh'){await S.refresh();return render();}
+  if(['bid-accept','bid-reject','bid-withdraw'].includes(action)){
+   await S.decideBid(Number(id),action.slice(4));render();return toast('报价状态已更新');
+  }
+
   if(action==='buy')return buy(id);
   if(action==='publish'||action==='edit-product')return publish(id);
   if(action==='contact'){selectedChat=await S.conversation(Number(id),Number(btn.dataset.product)||null);close();navigate('messages');return;}
@@ -222,7 +253,10 @@ document.addEventListener('submit',async event=>{
   }
   if(form.id==='header-search-form'){query=(values.query||'').trim();category=ALL;minPrice='';maxPrice='';pickup=false;sort='default';navigate('discover');return;}
   if(form.id==='search-form'){if(values.minPrice!==''&&values.maxPrice!==''&&Number(values.minPrice)>Number(values.maxPrice))return toast('最低价格不能大于最高价格');query=(values.query||'').trim();minPrice=values.minPrice;maxPrice=values.maxPrice;return discover();}
-  if(form.id==='buy-form'){await S.createOrder(id,values.delivery_method,Number(values.address_id));close();orderRole='buy';orderTab='全部';navigate('orders');return toast('演示订单已创建，等待模拟付款');}
+  if(form.id==='bid-form'){
+   await S.bid(id,Math.round(Number(values.amount)*100));close();orderRole='buy';navigate('orders');return toast('出价已发送，可在订单页查看答复');
+  }
+  if(form.id==='buy-form'){await S.createOrder(id,values.delivery_method,Number(values.address_id),Number(form.dataset.offer)||null);close();orderRole='buy';orderTab='全部';navigate('orders');return toast('演示订单已创建，等待模拟付款');}
   if(form.id==='publish-form'){
    if(!values.title.trim()||!values.description.trim())throw new Error('请填写标题和描述。');
    if(!f.has('support_pickup')&&!f.has('support_express'))throw new Error('请至少选择一种交付方式。');

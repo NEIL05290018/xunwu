@@ -16,19 +16,21 @@ function afterSale(r){
   ${r.seller_reply?`<p>卖家答复：${e(r.seller_reply)}</p>`:''}
   ${r.returned_at?`<p>退回信息：${e(r.return_method)} ${e(r.return_carrier||'')} ${e(r.return_tracking_no||'')} · 提交于 ${e(r.returned_at)}</p>`:''}
   ${r.dispute_reason?`<p>平台核对申请：${e(r.dispute_reason)}</p>`:''}
+  ${r.returned_at&&r.refund_status==="待收退货"&&r.admin_opinion?"<p>平台未直接退款，退货记录保留。卖家可确认收回，双方可补充证据再次请求核对。</p>":""}
   ${r.admin_opinion?`<p>平台处理意见：${e(r.admin_opinion)}</p>`:''}
  </div>`;
 }
 export function orderRow(o){
  const p=S.product(o.product_id),buyer=o.buyer_id===S.currentUser,r=S.db.refunds.find(r=>r.order_id===o.order_id);
+ const clock=S.db.deadlines?.find(d=>d.order_id===o.order_id);
  const pending=openRefunds.includes(r?.refund_status),held=o.fulfillment_hold===1;
  let actions=`<button class="secondary" data-action="order-detail" data-id="${o.order_id}">订单详情与记录</button>`;
  if(buyer&&o.order_status==='待付款')actions+=`<button class="secondary" data-action="cancel" data-id="${o.order_id}">取消</button><button class="primary" data-action="pay" data-id="${o.order_id}">模拟付款</button>`;
  if(!held&&!pending){
-  if(!buyer&&o.order_status==='待交付')actions+=`<button class="primary" data-action="ship" data-id="${o.order_id}">${o.delivery_method==='自提'?'已交给买家':'填写发货信息'}</button>`;
+  if(!buyer&&o.order_status==='待交付'&&!Number(clock?.overdue))actions+=`<button class="primary" data-action="ship" data-id="${o.order_id}">${o.delivery_method==='自提'?'已交给买家':'填写发货信息'}</button>`;
   if(buyer&&o.order_status==='待收货')actions+=`<button class="primary" data-action="receive" data-id="${o.order_id}">${o.delivery_method==='自提'?'确认已收到自提物品':'确认收货'}</button>`;
  }
- if(buyer&&['待交付','待收货','已完成'].includes(o.order_status)&&(!r||['已拒绝','已撤回'].includes(r.refund_status))&&!r?.returned_at)
+ if(buyer&&!(clock?.stage==='售后申请'&&Number(clock.overdue))&&['待交付','待收货','已完成'].includes(o.order_status)&&(!r||['已拒绝','已撤回'].includes(r.refund_status))&&!r?.returned_at)
   actions+=button('refund',o.order_id,r?'补充后重新申请售后':'申请售后');
  if(r){
   if(!buyer&&['待处理','已同意'].includes(r.refund_status))actions+=button('reject',r.refund_id,'拒绝并说明原因')+button('agree',r.refund_id,r.refund_type==='退货退款'?'同意退货':'同意仅退款',true);
@@ -41,7 +43,7 @@ export function orderRow(o){
  const label=o.order_status==='待收货'&&o.delivery_method==='自提'?'待确认自提':o.order_status;
  return `<article class="order-row" data-order="${o.order_id}"><img src="${e(S.orderImage(o))}" alt="${e(o.snapshot_title)}下单图片"><div><div class="small">订单 #${o.order_id} · ${e(o.created_at)}</div><h3>${e(o.snapshot_title)}</h3><div class="small">${buyer?'卖家':'买家'}：${e(S.user(buyer?p?.seller_id:o.buyer_id)?.nickname||'交易用户')} · ${e(o.delivery_method)}</div>${status(label)}
   ${held?`<p class="hold-notice">暂停履约：${e(o.hold_reason)}。可申请售后或请求平台核对。</p>`:''}
-  ${o.order_status==='待付款'?deadline(o):''}${afterSale(r)}</div><div class="order-price"><span class="price"><small>¥</small>${money(o.deal_price_cents+o.shipping_fee_cents)}</span><div class="order-actions">${actions}</div></div></article>`;
+  ${o.order_status==='待付款'?deadline(o):''}${clock?`<p class="hint">${e(clock.stage)}截止 · ${e(clock.due_at)}（北京时间）${clock.stage==="交付"?"，逾期自动退款":clock.stage==="快递签收"?"，无争议时逾期自动完成":""}</p>`:""}${afterSale(r)}</div><div class="order-price"><span class="price"><small>¥</small>${money(o.deal_price_cents+o.shipping_fee_cents)}</span><div class="order-actions">${actions}</div></div></article>`;
 }
 function timeline(rows){
  return rows.length?`<ol class="order-timeline">${rows.map(x=>`<li><time>${e(x.created_at)}</time><b>${e(x.actor_name)} · ${e(x.actor_role==='ADMIN'?'平台':x.actor_role==='SYSTEM'?'系统':'交易方')}</b><p>${e(x.detail)}</p><small>${e(x.from_status||'创建')} → ${e(x.to_status)}</small></li>`).join('')}</ol>`:'<p class="small">这是升级前的历史订单；此前未记录的操作无法还原。</p>';
@@ -62,7 +64,7 @@ export function admin(){
  <section class="panel workflow-panel"><h3>售后与平台核对</h3>${S.db.refunds.map(r=>`<article class="admin-item"><div><b>订单 #${r.order_id} · ¥${money(r.total_cents)}</b>${afterSale(r)}</div><div class="order-actions">${button('admin-events',r.order_id,'核对操作记录')}${r.refund_status==='待仲裁'?button('arbitrate-reject',r.refund_id,'拒绝并说明原因')+button('arbitrate-agree',r.refund_id,r.refund_type==='退货退款'&&!r.returned_at?'同意退货，等待退回':'核实物品处置后退款',true):''}</div></article>`).join('')||empty('暂无售后记录。')}<p class="hint">课程演示使用模拟付款与退款；处理结果、原因和操作人会写入数据库。</p></section>`;
 }
 function form(kind,id,title,body,submit='提交'){
- modal(title,`<form id="business-form" data-kind="${kind}" data-id="${id}">${body}<div class="form-actions"><button class="secondary" type="button" data-action="close">取消</button><button class="primary">${submit}</button></div></form>`);
+ modal(title,`<form id="business-form" data-kind="${kind}" data-reason="${e(refund(id)?.reason||'')}" data-type="${e(refund(id)?.refund_type||'')}" data-id="${id}">${body}<div class="form-actions"><button class="secondary" type="button" data-action="close">取消</button><button class="primary">${submit}</button></div></form>`);
 }
 document.addEventListener('click',async event=>{
  const el=event.target.closest('[data-business]');if(!el||el.disabled)return;
@@ -104,7 +106,7 @@ document.addEventListener('submit',async event=>{
  try{
   const note=(values.note||'').trim();
   if(kind==='refund')await S.requestRefund(id,note,values.refund_type);
-  else if(kind==='agree'||kind==='reject')await S.decideRefund(id,kind==='agree',note);
+  else if(kind==='agree'||kind==='reject')await S.decideRefund(id,kind==='agree',note,f.dataset.reason,f.dataset.type);
   else if(kind==='return'){if(values.return_method==='快递')validateTracking(values);await S.returnGoods(id,{...values,note});}
   else if(['withdraw','escalate','confirm-return'].includes(kind))await S.refundAction(id,kind,note);
   else if(kind.startsWith('arbitrate-'))await S.arbitrate(id,kind==='arbitrate-agree',note);
@@ -133,7 +135,7 @@ setInterval(()=>{
 },1000);
 setInterval(async()=>{
  if(polling||document.hidden||!['#profile/orders','#orders','#admin'].includes(location.hash)||document.querySelector('#modal')?.open||!S.account?.role)return;
- polling=true;const uid=S.currentUser,role=S.account.role,url=location.href,previous=JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports]);
- try{await S.refresh();if(uid===S.currentUser&&role===S.account?.role&&url===location.href&&!document.querySelector('#modal')?.open&&previous!==JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports]))refreshView();}
+ polling=true;const uid=S.currentUser,role=S.account.role,url=location.href,previous=JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports,S.db.offers,S.db.deadlines]);
+ try{await S.refresh();if(uid===S.currentUser&&role===S.account?.role&&url===location.href&&!document.querySelector('#modal')?.open&&previous!==JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports,S.db.offers,S.db.deadlines]))refreshView();}
  catch{}finally{polling=false;}
 },4000);

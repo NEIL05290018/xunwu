@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class TradeService extends MarketSupport {
+  @org.springframework.beans.factory.annotation.Autowired private TradeRules rules;
   private final OrderWorkflow workflow;
   public TradeService(MarketRepository repository, ObjectMapper mapper, OrderWorkflow workflow) {
     super(repository, mapper); this.workflow = workflow;
@@ -67,7 +68,7 @@ public class TradeService extends MarketSupport {
     order.snapshot_title = product.title; order.snapshot_description = product.description;
     List<String> photos = repository.productImage().findUrlsByProduct(product.product_id);
     order.snapshot_image = photos.isEmpty() ? "/assets/placeholder.svg" : photos.get(0);
-    order.deal_price_cents = product.price_cents; order.shipping_fee_cents = express ? 600 : 0;
+    order.deal_price_cents = rules.price(product,uid,input.offer_id()); order.shipping_fee_cents = express ? 600 : 0;
     order.delivery_method = input.delivery_method(); order.order_status = "待付款";
     order.created_at = now(); order.payment_deadline = workflow.deadline();
     if (express) {
@@ -76,9 +77,10 @@ public class TradeService extends MarketSupport {
       order.recipient_address = text(address.detail_address, 200);
     }
     repository.tradeOrder().insert(order);
+    rules.consume(order,input.offer_id());
     product.product_status = "锁定"; repository.product().update(product);
     workflow.record(order, "USER", uid, "CREATE", null,
-        "创建" + order.delivery_method + "订单，合计" + (order.deal_price_cents + order.shipping_fee_cents) + "分，保存商品与收件快照");
+        (input.offer_id()==null?"":"议价 #"+input.offer_id()+" 成交，")+"创建" + order.delivery_method + "订单，合计" + (order.deal_price_cents + order.shipping_fee_cents) + "分，保存商品与收件快照");
     return dto(order, TradeOrderResponse.class);
   }
 
@@ -108,6 +110,7 @@ public class TradeService extends MarketSupport {
       case "ship" -> {
         require(!buyer, FORBIDDEN, "仅卖家可交付");
         require("待交付".equals(order.order_status) && !pendingRefund(id), CONFLICT, "当前不能交付，请先处理售后");
+        require(!rules.due(id,"交付"), CONFLICT,"交付已超时，等待系统退款");
         if ("快递".equals(order.delivery_method)) {
           require(shipping != null, INVALID, "请填写物流信息");
           String carrier = text(shipping.carrier(), 40), number = tracking(shipping.tracking_no());
@@ -126,6 +129,7 @@ public class TradeService extends MarketSupport {
       default -> throw new BusinessException(INVALID, "不支持的订单操作");
     }
     repository.tradeOrder().update(order);
+    rules.restart(order);
     if ("cancel".equals(action)) workflow.restore(product); else repository.product().update(product);
     workflow.record(order, "USER", uid, action.toUpperCase(java.util.Locale.ROOT), from, detail);
     return dto(order, TradeOrderResponse.class);
@@ -139,6 +143,7 @@ public class TradeService extends MarketSupport {
     user(uid); OrderWorkflow.Locked locked = workflow.lock(id); TradeOrder order = locked.order();
     require(order.buyer_id == uid, FORBIDDEN, "仅买家可申请售后");
     require(List.of("待交付", "待收货", "已完成").contains(order.order_status), CONFLICT, "当前订单不能申请售后");
+    require(!rules.due(id,"售后申请"),CONFLICT,"已过售后申请期限");
     String type = input.refund_type() == null ? "仅退款" : input.refund_type();
     require(List.of("仅退款", "退货退款").contains(type), INVALID, "售后类型无效");
     require(!"待交付".equals(order.order_status) || "仅退款".equals(type), INVALID, "尚未交付的订单请选择仅退款");
@@ -154,6 +159,7 @@ public class TradeService extends MarketSupport {
     refund.seller_reply = null; refund.processed_at = null; refund.admin_id = null;
     refund.admin_opinion = null; refund.dispute_reason = null;
     refund.return_method = null; refund.return_carrier = null; refund.return_tracking_no = null;
+    if (!"已完成".equals(order.order_status)) rules.clear(id);
     if (first) repository.refund().insert(refund); else repository.refund().update(refund);
     workflow.record(order, "USER", uid, "REFUND_REQUEST", order.order_status,
         (first ? "申请" : "补充后重新申请") + type + "：" + reason);
@@ -166,9 +172,12 @@ public class TradeService extends MarketSupport {
     require(locked.product().seller_id == uid, FORBIDDEN, "仅订单卖家可处理售后");
     require(List.of("待处理", "已同意").contains(refund.refund_status), CONFLICT, "当前售后不能由卖家重复处理");
     require(input.agree() != null, INVALID, "请选择处理结果");
+    if(input.expected_reason()!=null||input.expected_type()!=null)
+      require(java.util.Objects.equals(input.expected_reason(),refund.reason)
+          && java.util.Objects.equals(input.expected_type(),refund.refund_type),CONFLICT,"申请内容已变化，请刷新后重新核对");
     refund.seller_reply = input.agree() ? optionalNote(input.note(), "同意售后申请") : text(input.note(), 500);
     refund.processed_at = now(); String from = locked.order().order_status, detail;
-    if (!input.agree()) { refund.refund_status = "已拒绝"; detail = "卖家拒绝售后：" + refund.seller_reply; }
+    if (!input.agree()) { resumeClock(locked.order()); refund.refund_status = "已拒绝"; detail = "卖家拒绝售后：" + refund.seller_reply; }
     else if ("退货退款".equals(refund.refund_type)) {
       refund.refund_status = "待退回"; detail = "卖家同意退货，等待买家提交退回信息：" + refund.seller_reply;
     } else { finishRefund(locked, refund); detail = "卖家同意仅退款并关闭订单：" + refund.seller_reply; }
@@ -205,10 +214,12 @@ public class TradeService extends MarketSupport {
         require(locked.order().buyer_id == uid, FORBIDDEN, "仅买家可撤回申请");
         require(List.of("待处理", "已拒绝", "待退回").contains(refund.refund_status)
             && refund.returned_at == null, CONFLICT, "物品已提交退回或售后已结束，不能直接撤回");
+        resumeClock(locked.order());
         refund.refund_status = "已撤回"; detail = "买家撤回售后，原订单流程恢复；违规暂停另行核对";
       }
       case "escalate" -> {
         require(!List.of("待仲裁", "已撤回", "退款成功").contains(refund.refund_status), CONFLICT, "当前售后不能重复申请平台核对");
+        if (!"已完成".equals(locked.order().order_status)) rules.clear(locked.order().order_id);
         refund.dispute_reason = text(input == null ? null : input.content(), 500);
         refund.refund_status = "待仲裁"; detail = (locked.order().buyer_id == uid ? "买家" : "卖家") + "请求平台核对：" + refund.dispute_reason;
       }
@@ -232,7 +243,11 @@ public class TradeService extends MarketSupport {
     require("待仲裁".equals(refund.refund_status), CONFLICT, "该售后不在待平台核对状态");
     String from = locked.order().order_status;
     refund.admin_id = aid; refund.admin_opinion = note; refund.processed_at = now();
-    if (!input.agree()) refund.refund_status = "已拒绝";
+    if (!input.agree()) {
+      // 退回凭证已存在，不能恢复普通收货或抹掉退货记录。
+      if(refund.returned_at!=null) refund.refund_status="待收退货";
+      else { refund.refund_status="已拒绝"; resumeClock(locked.order()); }
+    }
     else if ("退货退款".equals(refund.refund_type) && refund.returned_at == null) refund.refund_status = "待退回";
     else finishRefund(locked, refund);
     repository.refund().update(refund);
@@ -251,6 +266,7 @@ public class TradeService extends MarketSupport {
       require(!pendingRefund(id), CONFLICT, "请先处理进行中的售后，再恢复履约");
       order.fulfillment_hold = 0; order.hold_reason = "平台核实后恢复本单履约：" + reason;
       repository.tradeOrder().update(order);
+      rules.restart(order);
       locked.product().product_status = "锁定"; repository.product().update(locked.product());
     } else {
       Refund refund = repository.refund().findByOrder(id);
@@ -270,6 +286,7 @@ public class TradeService extends MarketSupport {
   public ReviewResponse review(int uid, int id, TextInput input) {
     user(uid); OrderWorkflow.Locked locked = workflow.lock(id); participant(uid, locked.order(), locked.product());
     require("已完成".equals(locked.order().order_status), CONFLICT, "完成交易后才可评价");
+    require(!pendingRefund(id), CONFLICT, "售后处理中，请在售后结束后评价");
     require(repository.review().countByAuthor(id, uid) == 0, CONFLICT, "请勿重复评价");
     Review review = new Review(); review.order_id = id; review.reviewer_id = uid;
     review.content = text(input.content(), 500); review.created_at = now(); repository.review().insert(review);
@@ -277,7 +294,34 @@ public class TradeService extends MarketSupport {
     return dto(review, ReviewResponse.class);
   }
 
+  private void resumeClock(TradeOrder o){
+    if(!"已完成".equals(o.order_status)) rules.restart(o);
+  }
+
+  public void settleDue(int id){
+    var locked=workflow.lock(id);
+    var o=locked.order();
+    if(o.fulfillment_hold==1||pendingRefund(id))return;
+    String from=o.order_status;
+    if("待交付".equals(from)&&rules.due(id,"交付")){
+      Refund r=repository.refund().findByOrder(id);
+      if(r==null){
+        r=new Refund();r.order_id=id;r.created_at=now();r.reason="卖家未按期交付";
+        r.refund_status="待处理";repository.refund().insert(r);
+      } else r=repository.refund().lockById(r.refund_id);
+      r.processed_at=now();
+      finishRefund(locked,r);repository.refund().update(r);
+      workflow.record(o,"SYSTEM",null,"SHIP_TIMEOUT",from,"未按期交付，模拟全额退款，商品下架");
+    }else if("待收货".equals(from)&&"快递".equals(o.delivery_method)&&rules.due(id,"快递签收")){
+      o.order_status="已完成";locked.product().product_status="已售";
+      repository.tradeOrder().update(o);repository.product().update(locked.product());
+      rules.restart(o);
+      workflow.record(o,"SYSTEM",null,"AUTO_RECEIVE",from,"快递确认期限届满且无进行中售后，自动完成");
+    }
+  }
+
   private void finishRefund(OrderWorkflow.Locked locked, Refund refund) {
+    rules.clear(locked.order().order_id);
     refund.refund_status = "退款成功"; locked.order().order_status = "已退款"; locked.order().fulfillment_hold = 0;
     locked.product().seller_paused = 1; locked.product().product_status = "下架";
     repository.tradeOrder().update(locked.order()); repository.product().update(locked.product());

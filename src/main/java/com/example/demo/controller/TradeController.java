@@ -14,6 +14,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class TradeController {
+  @org.springframework.beans.factory.annotation.Autowired private com.example.demo.service.TradeRules rules;
+  @GetMapping("/offers")
+  public Object offers(@AuthenticationPrincipal Principal p){return rules.board(p.id());}
+  @PostMapping("/offers")
+  public void bid(@AuthenticationPrincipal Principal p,@RequestBody com.example.demo.service.TradeRules.Bid bid){rules.bid(p.id(),bid);}
+  @PostMapping("/offers/{id}/{action}")
+  public void decide(@AuthenticationPrincipal Principal p,@PathVariable int id,@PathVariable String action){rules.decide(p.id(),id,action);}
+
   private final TradeService service;
   public TradeController(TradeService service) {
     this.service = service;

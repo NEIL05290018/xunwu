@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 public class CatalogService extends MarketSupport {
+  @org.springframework.beans.factory.annotation.Autowired private TradeRules rules;
   private final ProductRepository products;
   private final CatalogCategories categories;
   private final ProductImages imageValidator;
@@ -89,6 +90,7 @@ public class CatalogService extends MarketSupport {
     if (id == null) p = Product.builder().seller_id(uid).build();
     else {
       p = lockProduct(id);
+      rules.invalidate(id);
       require(p.seller_id == uid, FORBIDDEN, "只能编辑自己的商品");
       require(!List.of("锁定", "已售").contains(p.product_status), CONFLICT, "交易中的商品不能编辑");
       require(repository.tradeOrder().activeCount(id) == 0, CONFLICT, "商品仍有关联有效订单，不能编辑或重新上架");
@@ -187,6 +189,7 @@ public class CatalogService extends MarketSupport {
   public ProductResponse listing(int uid, int id, String action) {
     user(uid);
     Product product = lockProduct(id);
+    rules.invalidate(id);
     require(product.seller_id == uid, FORBIDDEN, "只能管理自己的商品");
     workflow.expireProductLocked(product);
     require(repository.tradeOrder().activeCount(id) == 0 && !"已售".equals(product.product_status),

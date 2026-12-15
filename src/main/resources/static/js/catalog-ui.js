@@ -139,7 +139,7 @@ export function itemView(p, admin, photoIndex) {
       <button class="secondary" data-action="delete-product" data-id="${id}" ${S.db.orders.some(o=>o.product_id===id)?'disabled':''}>删除商品</button>
       ${editable&&p.audit_status==='通过'&&p.moderation_hold!==1?`<button class="secondary" data-business="${p.seller_paused===1||p.product_status==='下架'?'relist':'withdrawListing'}" data-id="${id}">${p.seller_paused===1||p.product_status==='下架'?'核对后重新上架':'下架商品'}</button>`:''}`;
   } else {
-    actions = `<button class="primary" data-action="buy" data-id="${id}" ${available ? '' : 'disabled'}>我想要</button>
+    actions = `<button class="primary" data-action="buy" data-id="${id}" ${available ? '' : 'disabled'}>我想要</button><button class="secondary" data-action="bid" data-id="${id}" ${available ? "" : "disabled"}>出价议价</button>
       <button class="secondary" data-action="contact" data-id="${p.seller_id}" data-product="${id}">联系卖家</button>`;
   }
   return `<div class="item-breadcrumb">${itemBackLink(admin)}<span>${e(p.category.split('/').join(' / '))}</span></div>

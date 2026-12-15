@@ -2,7 +2,7 @@
 
 循物是个人闲置交易课程项目，包含商品发布审核、分类搜索、收藏聊天、订单交付、退款评价与举报。后端为 JDK 17、Spring Boot 3.5.16、MyBatis 3.0.4、Spring Security 与 MySQL；前端为原生 HTML/CSS/JavaScript。
 
-**[进入项目资料库](docs/README.md)**，或双击 `docs/index.html` 使用离线全文检索。应用版本4.2.0，当前源码基线 4b45940（2026-12-02），资料与最新验收日期 2026-12-09。
+**[进入项目资料库](docs/README.md)**，或双击 `docs/index.html` 使用离线全文检索。历史资料库对应 4.2。当前 4.3 的操作、表结构和测试以[现场手册](docs/4.3现场演示.md)为准。Windows 课堂演示双击 demo.cmd，Navicat 查询在 database/navicat.sql。4.2 升级请先备份，新增两表见 database/migrate-v4.2-to-v4.3.sql。
 
 ## 运行
 
@@ -22,7 +22,7 @@
 
 ## 验证与修改
 
-2026-12-09 在隔离临时 MySQL 中重新执行：57项后端测试、5 项图片处理测试、45项浏览器检查全部通过。最新结果与16张截图在 docs 中。测试复现需独立 `_test` 数据库，设置 TEST_DB_URL、TEST_DB_USER、TEST_DB_PASSWORD，再运行 `gradlew.bat test bootJar`。
+2026-12-15 版本 4.3 在独立 MySQL 实测通过 65 项后端、5 项图片、23 项核心浏览器检查和 6 项议价及争议专项检查。docs 中 12 月 9 日截图为历史资料。新增 scripts/offer-browser-acceptance.mjs 和 dispute-browser-acceptance.mjs 分别需要在独立测试实例将交付或快递签收配置为 6 秒，扫描间隔 1000 毫秒。测试复现需独立 `_test` 数据库，设置 TEST_DB_URL、TEST_DB_USER、TEST_DB_PASSWORD，再运行 `gradlew.bat test bootJar`。
 
 修改源码后重新构建 bootJar，并将 build/libs 中的新包同步至 release；两处包不会因源码修改自动更新。`.env`、业务数据库、日志和旧资料备份不进入仓库。资料清理已保存在本机，未自动提交或推送。
 
