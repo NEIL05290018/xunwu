@@ -91,8 +91,8 @@ function showcase(groups,products) {
 
 function feedTabs(products){
  const tabs=[['数码设备/相机摄影','摄影摄像'],['数码设备/手机','闲置手机'],['数码配件/耳机','耳机'],['运动户外','运动户外'],['兴趣玩具/乐器','吉他乐器'],['图书教材','图书教材'],['生活用品/咖啡器具','咖啡器具'],['服饰箱包','衣鞋箱包'],['家居家电','居家好物'],['数码配件/键盘','键盘'],['兴趣玩具','游戏潮玩']];
- return `<div class="feed-bar"><div class="feed-tabs"><button class="feed-first" data-action="reset-filters"><span>♥</span>猜你喜欢</button>
- ${tabs.filter(([path])=>products.some(p=>p.category===path||p.category.startsWith(path+'/'))).map(([path,label])=>`<button data-action="category" data-value="${path}">${label}</button>`).join('')}</div>
+ return `<div class="feed-bar"><div class="feed-tabs"><button class="feed-first" data-action="feed-tab" data-value="" aria-pressed="true"><span>♥</span>猜你喜欢</button>
+ ${tabs.filter(([path])=>products.some(p=>p.category===path||p.category.startsWith(path+'/'))).map(([path,label])=>`<button data-action="feed-tab" aria-pressed="false" data-value="${path}">${label}</button>`).join('')}</div>
  <button class="filter-switch" data-action="toggle-filters" aria-expanded="false" aria-controls="market-tools">筛选 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg></button></div>`;
 }
 
@@ -132,7 +132,7 @@ export function marketView(groups, {products, category, query, minPrice, maxPric
           <input class="price-filter" aria-label="最高价格（元）" name="maxPrice" type="number" min="0" max="1000000"
             step="0.01" value="${e(maxPrice)}" placeholder="最高价"><button type="submit">确定</button>
         </form>
-        <div class="filters">
+        <div class="filters">${filtered?'':'<span class="feed-count" aria-live="polite"></span><button data-action="feed-clear" type="button">清除筛选</button>'}
           <label class="check"><input id="pickup-filter" type="checkbox" ${pickup ? 'checked' : ''}>只看可自提</label>
           <select id="sort-filter" aria-label="商品排序">
             <option value="default">默认排序</option><option value="new">最新发布</option>

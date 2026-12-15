@@ -100,7 +100,8 @@ body:has(.feed){background:#f4f6f8}
 .feed-bar{gap:.65cqw;justify-content:space-between;margin-bottom:1.18cqw}
 .feed-tabs{gap:.7cqw;overflow:auto;scrollbar-width:none;padding:2px 0}
 .feed-bar button{background:#f6f6f6;color:#222;border-radius:40px;padding:.53em 1.06em;font-size:clamp(13px,1cqw,17px);line-height:1.36;white-space:nowrap;flex-shrink:0}
-.feed-bar button:hover,.feed-bar .feed-first,.tools-open .filter-switch{background:#ffe60d;font-weight:700}
+.feed-bar button:hover,.feed-tabs [aria-pressed="true"],.tools-open .filter-switch,.filter-switch.applied{background:#ffe60d;font-weight:700}
+.feed-count{font-size:13px;color:#777}.filters [data-action="feed-clear"]{font-size:13px;text-decoration:underline;white-space:nowrap}
 .feed-first,.filter-switch{gap:5px}.feed-first span{display:grid;place-items:center;background:#222;color:white;border-radius:50%;width:1.25em;height:1.25em}
 .filter-switch .icon{width:16px;height:16px}
 .feed .market-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}

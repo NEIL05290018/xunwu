@@ -16,6 +16,41 @@ const field=(name,label,value='',type='text',extra='')=>`<div class="field ${ext
 const addressOptions=()=>S.db.addresses.filter(a=>a.user_id===S.currentUser).map(a=>`<option value="${a.address_id}">${e(a.recipient_name+' · '+a.detail_address)}</option>`).join('');
 const findOrder=id=>S.db.orders.find(o=>o.order_id===Number(id));
 
+const initialFeed=()=>({path:'',low:'',high:'',onlyPickup:false,order:'default',open:false});
+let feed=history.state?.homeFeed??initialFeed(),feedProducts=[];
+
+function updateFeed(){
+ const host=app.querySelector('#finds.feed');
+ if(!host)return;
+ // 结果只有一行时也给当前视口留足高度，防止浏览器自动向上滚动。
+ host.style.minHeight=Math.max(0,innerHeight-host.getBoundingClientRect().top)+'px';
+ const tabs=[...host.querySelectorAll('[data-action="feed-tab"]')];
+ if(!tabs.some(b=>b.dataset.value===feed.path))feed.path='';
+ for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.value===feed.path));
+ const form=host.querySelector('#search-form');
+ form.elements.minPrice.value=feed.low;
+ form.elements.maxPrice.value=feed.high;
+ host.querySelector('#pickup-filter').checked=feed.onlyPickup;
+ host.querySelector('#sort-filter').value=feed.order;
+ host.classList.toggle('tools-open',feed.open);
+ const toggle=host.querySelector('.filter-switch');
+ toggle.setAttribute('aria-expanded',String(feed.open));
+ toggle.classList.toggle('applied',!!(feed.low||feed.high||feed.onlyPickup||feed.order!=='default'));
+ const rows=feedProducts.filter(p=>
+  (!feed.path||p.category===feed.path||p.category.startsWith(feed.path+'/'))&&
+  (!feed.onlyPickup||p.support_pickup)&&
+  (feed.low===''||p.price_cents>=Math.round(Number(feed.low)*100))&&
+  (feed.high===''||p.price_cents<=Math.round(Number(feed.high)*100)));
+ if(feed.order==='low')rows.sort((a,b)=>a.price_cents-b.price_cents);
+ if(feed.order==='high')rows.sort((a,b)=>b.price_cents-a.price_cents);
+ if(feed.order==='new')rows.sort((a,b)=>b.product_id-a.product_id);
+ host.querySelector('.product-grid').innerHTML=rows.map(productCard).join('')||
+  empty('当前条件下没有商品。','<button class="secondary" data-action="feed-clear">清除筛选</button>');
+ host.querySelector('.feed-count').textContent=rows.length+' 件';
+ history.replaceState({...history.state,homeFeed:feed},'');
+}
+
+
 async function discover() {
  const seq=++searchSequence,url=location.href;
  let products;
@@ -39,6 +74,7 @@ async function discover() {
  history.replaceState({...history.state,marketFilters:{category,query,sort,pickup,minPrice,maxPrice}},'');
  app.innerHTML=marketView(categoryGroups,{products,category,query,minPrice,maxPrice,pickup});
  document.querySelector('#sort-filter').value=sort;
+ if(app.querySelector('#finds.feed')){feedProducts=products;updateFeed();}
  document.querySelector('#header-query').value=query;
  if(location.hash==='#finds')document.querySelector('#finds')?.scrollIntoView();
 }
@@ -228,13 +264,19 @@ document.addEventListener('click',async event=>{
    if(!pendingDelete.length)return toast('请先选择商品');
    return confirmAction('批量删除商品',`确认删除所选 ${pendingDelete.length} 件商品？任意一件有交易或举报历史时，整批不会删除。`,'batch-delete');
   }
+  if(action==='feed-tab'){
+   feed.path=value;updateFeed();return;
+  }
+  if(action==='feed-clear'){
+   feed={...initialFeed(),path:feed.path,open:feed.open};updateFeed();return;
+  }
   if(action==='toggle-filters'){
    const open=document.querySelector('#finds').classList.toggle('tools-open');
-   btn.setAttribute('aria-expanded',String(open));return;
+   feed.open=open;history.replaceState({...history.state,homeFeed:feed},'');btn.setAttribute('aria-expanded',String(open));return;
   }
   if(action==='deals'){category=ALL;query='';sort=value?'low':'new';minPrice='';maxPrice=value;pickup=false;return discover();}
   if(action==='category'){category=value;return discover();}
-  if(action==='reset-filters'){category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return discover();}
+  if(action==='reset-filters'){feed=initialFeed();category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return discover();}
   if(action==='thumbnail')return selectPhoto(id,Number(btn.dataset.index));
   if(action==='favorite'||action==='detail-favorite'){await S.favorite(Number(id));render();return;}
   if(['chat-accept','chat-reject','chat-withdraw'].includes(action)){
@@ -326,8 +368,8 @@ document.addEventListener('submit',async event=>{
    await S.login(register?{nickname:values.nickname,phone:values.account,password:values.password}:{account:values.account,password:values.password,role:form.dataset.mode==='admin'?'ADMIN':'USER'},register);
    if(itemId())render();else navigate(S.account.role==='ADMIN'?'admin':'discover');return;
   }
-  if(form.id==='header-search-form'){query=(values.query||'').trim();category=ALL;minPrice='';maxPrice='';pickup=false;sort='default';navigate('discover');return;}
-  if(form.id==='search-form'){if(values.minPrice!==''&&values.maxPrice!==''&&Number(values.minPrice)>Number(values.maxPrice))return toast('最低价格不能大于最高价格');query=(values.query||'').trim();minPrice=values.minPrice;maxPrice=values.maxPrice;return discover();}
+  if(form.id==='header-search-form'){feed=initialFeed();query=(values.query||'').trim();category=ALL;minPrice='';maxPrice='';pickup=false;sort='default';navigate('discover');return;}
+  if(form.id==='search-form'){if(values.minPrice!==''&&values.maxPrice!==''&&Number(values.minPrice)>Number(values.maxPrice))return toast('最低价格不能大于最高价格');if(form.closest('.feed')){feed.low=values.minPrice;feed.high=values.maxPrice;updateFeed();return;}query=(values.query||'').trim();minPrice=values.minPrice;maxPrice=values.maxPrice;return discover();}
   if(form.id==='private-form'){
    await S.setPrivate(Number(form.dataset.chat),id,Math.round(Number(values.amount)*100),Number(form.dataset.offer));close();Chats.pinned();document.querySelector('#chat-refresh')?.click();return toast('专拍价已更新');
   }
@@ -360,6 +402,9 @@ document.addEventListener('submit',async event=>{
  }catch(err){const box=document.querySelector('#auth-error');if(form.id==='auth-form'&&box){box.hidden=false;box.textContent=err.message;}else if(document.querySelector('#modal').open)error(err.message);else toast(err.message);}finally{if(btn)btn.disabled=false;}
 });
 document.addEventListener('change',async event=>{
+ if(event.target.closest('.feed')&&['sort-filter','pickup-filter'].includes(event.target.id)){
+  feed.order=app.querySelector('#sort-filter').value;feed.onlyPickup=app.querySelector('#pickup-filter').checked;updateFeed();return;
+ }
  if(event.target.id==='sort-filter'){sort=event.target.value;discover();}
  if(event.target.id==='pickup-filter'){pickup=event.target.checked;discover();}
  if(['delivery','address'].includes(event.target.id))updateDelivery();
