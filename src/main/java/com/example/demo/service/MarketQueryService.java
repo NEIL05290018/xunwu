@@ -35,6 +35,11 @@ public class MarketQueryService {
     return mapper.purchases(uid);
   }
 
+  public List<java.util.Map<String,Object>> updates(int uid){
+    activeUser(uid);
+    return mapper.updates(uid);
+  }
+
   private void activeUser(int uid) {
     var user = users.findById(uid);
     MarketSupport.require(user != null, BusinessException.Kind.NOT_FOUND, "用户不存在");

@@ -214,6 +214,62 @@ class CoreWorkflowTests extends DatabaseTestSupport {
     assertThrows(BusinessException.class,()->community.markRead(1,c,unrelated.message_id()));
   }
   @Autowired TradeRules rules;
+
+  @Test void pausedTimeCannotBeExtendedByRepeatedWithdrawal(){
+    int id=order(true).order_id();
+    jdbc.update("UPDATE trade_deadlines SET due_at=DATE_ADD(?,INTERVAL 90 SECOND) WHERE order_id=?",
+        java.time.LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai")).withNano(0).toString().replace('T',' '),id);
+    for(int i=0;i<2;i++){
+      var r=request(trades.detail(1,id),"仅退款");
+      int left=jdbc.queryForObject("SELECT remaining_seconds FROM paused_trade_clocks WHERE order_id=?",Integer.class,id);
+      assertTrue(left>0&&left<=90);
+      trades.refundAction(1,r.refund_id(),"withdraw",null);
+    }
+  }
+  @Test void finalReturnDecisionKeepsProofAndPreventsReopening(){
+    var o=order(true);
+    trades.transition(2,o.order_id(),"ship",null);
+    int id=request(o,"退货退款").refund_id();
+    trades.decideRefund(2,id,new DecisionInput(true,"同意退回核对"));
+    trades.returnGoods(1,id,new ReturnInput("快递","顺丰","SF123456789","请查收"));
+    var reason=new TextInput("承运方已核实此单未揽收");
+    assertThrows(BusinessException.class,()->trades.denyReturn(1,id,reason));
+    trades.refundAction(2,id,"escalate",reason);
+    trades.denyReturn(1,id,reason);
+    assertEquals("SF123456789",repository.refund().findById(id).return_tracking_no);
+    assertThrows(BusinessException.class,()->trades.refundAction(1,id,"escalate",reason));
+    assertThrows(BusinessException.class,()->trades.denyReturn(1,id,reason));
+    statusOf(o.order_id(),"待收货");
+  }
+
+  @Test void overdueRefundEscalatesOnceWithoutMovingFunds(){
+    var o=order(true);var r=request(o,"仅退款");
+    trades.escalateOverdue(o.order_id());
+    assertEquals("待处理",repository.refund().findByOrder(o.order_id()).refund_status);
+    jdbc.update("UPDATE refunds SET created_at='2020-01-01 00:00:00' WHERE refund_id=?",r.refund_id());
+    trades.escalateOverdue(o.order_id());trades.escalateOverdue(o.order_id());
+    assertEquals("待仲裁",repository.refund().findByOrder(o.order_id()).refund_status);
+    statusOf(o.order_id(),"待交付");
+    assertEquals(1,trades.events(1,o.order_id()).stream().filter(e->"REFUND_TIMEOUT".equals(e.action())).count());
+  }
+  @Test void chatContextAndLiveOrderAreRestrictedToParticipants(){
+    int pid=product();
+    int chat=community.conversation(1,new ConversationInput(2,pid)).conversation_id();
+    assertThrows(BusinessException.class,()->community.send(2,chat,new TextInput("无关商品"),product()));
+    assertEquals(pid,community.send(2,chat,new TextInput("可以面交"),pid).product_id());
+    int id=trades.create(1,new OrderInput(pid,"自提",null)).order_id();
+    assertEquals(id,rules.board(2,pid).current_item().get(0).get("order_id"));
+    assertNull(rules.board(3,pid).current_item().get(0).get("order_id"));
+  }
+
+  @Test void stalePreviewCannotConsumeNewDiscountOrChangedAddress(){
+    int pid=product();
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(pid,"快递",1,null,12345,List.of("旧名","旧电话","旧址"))));
+    int chat=community.conversation(1,new ConversationInput(2,pid)).conversation_id();
+    rules.privatePrice(2,chat,new TradeRules.PrivatePrice(pid,8900));
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(pid,"自提",null,null,12345)));
+    assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM offers WHERE product_id=? AND state='已接受'",Integer.class,pid));
+  }
   private int offer(int pid){
     rules.bid(1,new TradeRules.Bid(pid,9500));
     return jdbc.queryForObject("SELECT offer_id FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid);

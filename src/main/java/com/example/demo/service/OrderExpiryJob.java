@@ -23,6 +23,10 @@ public class OrderExpiryJob {
   @Scheduled(fixedDelayString = "${xunwu.expiry-scan-ms:5000}",
       initialDelayString = "${xunwu.expiry-startup-delay-ms:5000}")
   public void closeExpiredOrders() {
+    for(int id:rules.overdueCases(null)){
+      try{trades.escalateOverdue(id);}
+      catch(RuntimeException failure){log.warn("售后超时处理失败 {}",id,failure);}
+    }
     for(int id:rules.candidates()){
       try{trades.settleDue(id);}
       catch(RuntimeException failure){log.warn("履约超时处理失败 {}",id,failure);}

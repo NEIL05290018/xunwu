@@ -21,6 +21,11 @@ public class MarketQueryController {
     return service.detail(principal.id(), id);
   }
 
+  @GetMapping("/updates")
+  public List<java.util.Map<String,Object>> updates(@AuthenticationPrincipal Principal principal){
+    return service.updates(principal.id());
+  }
+
   @GetMapping("/favorites")
   public List<JoinedProduct> favorites(@AuthenticationPrincipal Principal principal) {
     return service.favorites(principal.id());

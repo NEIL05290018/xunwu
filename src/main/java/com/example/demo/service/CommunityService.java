@@ -57,6 +57,9 @@ public class CommunityService extends MarketSupport {
   }
 
   public MessageResponse send(int uid, int id, TextInput input) {
+    return send(uid,id,input,null);
+  }
+  public MessageResponse send(int uid, int id, TextInput input,Integer productId) {
     user(uid);
     Conversation c = repository.conversation().findById(id);
     require(c != null, NOT_FOUND, "会话不存在");
@@ -64,6 +67,12 @@ public class CommunityService extends MarketSupport {
     Message m = new Message();
     m.conversation_id = id;
     m.sender_id = uid;
+    if(productId!=null){
+      Message card=repository.message().context(id,productId);
+      require(card!=null,INVALID,"请先从对应商品发起咨询");
+      m.product_id=card.product_id;
+      m.snapshot_title=card.snapshot_title;
+    }
     m.content = text(input.content(), 500);
     m.sent_at = now();
     repository.message().insert(m);
@@ -110,7 +119,7 @@ public class CommunityService extends MarketSupport {
           repository.tradeOrder().update(order);
           workflow.record(order, "ADMIN", aid, "MODERATION_CANCEL", from, "商品举报成立，取消尚未付款订单：" + r.handle_note);
         } else if (java.util.List.of("待交付", "待收货").contains(order.order_status)) {
-          rules.clear(order.order_id);
+          rules.pause(order.order_id);
           order.fulfillment_hold = 1;
           order.hold_reason = "商品举报成立，履约暂停：" + r.handle_note;
           repository.tradeOrder().update(order);

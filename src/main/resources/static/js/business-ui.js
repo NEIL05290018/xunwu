@@ -13,6 +13,7 @@ const deadline=o=>o.payment_deadline?`<p class="payment-timer small" data-deadli
 function afterSale(r){
  if(!r)return '';
  return `<div class="after-sale"><p><b>${e(r.refund_type||'仅退款')}</b> ${status(r.refund_status)}</p><p>申请原因：${e(r.reason)}</p>
+  ${['待处理','待退回','待收退货'].includes(r.refund_status)?`<p class="small">${e({'待处理':'等待卖家答复','待退回':'等待买家提交退回信息','待收退货':'等待卖家核实退货'}[r.refund_status])}，逾期将转平台核对。</p>`:''}
   ${r.seller_reply?`<p>卖家答复：${e(r.seller_reply)}</p>`:''}
   ${r.returned_at?`<p>退回信息：${e(r.return_method)} ${e(r.return_carrier||'')} ${e(r.return_tracking_no||'')} · 提交于 ${e(r.returned_at)}</p>`:''}
   ${r.dispute_reason?`<p>平台核对申请：${e(r.dispute_reason)}</p>`:''}
@@ -25,6 +26,7 @@ export function orderRow(o){
  const clock=S.db.deadlines?.find(d=>d.order_id===o.order_id);
  const pending=openRefunds.includes(r?.refund_status),held=o.fulfillment_hold===1;
  let actions=`<button class="secondary" data-action="order-detail" data-id="${o.order_id}">订单详情与记录</button>`;
+ if(p)actions+=`<button class="secondary" data-action="contact" data-product="${o.product_id}" data-id="${buyer?p.seller_id:o.buyer_id}">联系${buyer?'卖家':'买家'}</button>`;
  if(buyer&&o.order_status==='待付款')actions+=`<button class="secondary" data-action="cancel" data-id="${o.order_id}">取消</button><button class="primary" data-action="pay" data-id="${o.order_id}">模拟付款</button>`;
  if(!held&&!pending){
   if(!buyer&&o.order_status==='待交付'&&!Number(clock?.overdue))actions+=`<button class="primary" data-action="ship" data-id="${o.order_id}">${o.delivery_method==='自提'?'已交给买家':'填写发货信息'}</button>`;
@@ -37,7 +39,7 @@ export function orderRow(o){
   if(buyer&&['待处理','已拒绝','待退回'].includes(r.refund_status)&&!r.returned_at)actions+=button('withdraw',r.refund_id,'撤回申请');
   if(buyer&&r.refund_status==='待退回')actions+=button('return',r.refund_id,'提交退回信息',true);
   if(!buyer&&r.refund_status==='待收退货')actions+=button('confirm-return',r.refund_id,'已收回退货，确认退款',true);
-  if(!['待仲裁','已撤回','退款成功'].includes(r.refund_status))actions+=button('escalate',r.refund_id,'请求平台核对');
+  if(!(r.returned_at&&r.refund_status==='已拒绝')&&!['待仲裁','已撤回','退款成功'].includes(r.refund_status))actions+=button('escalate',r.refund_id,'请求平台核对');
  }
  if(o.order_status==='已完成'&&!pending&&!S.db.reviews.some(r=>r.order_id===o.order_id&&r.reviewer_id===S.currentUser))actions+=`<button class="secondary" data-action="review" data-id="${o.order_id}">写评价</button>`;
  const label=o.order_status==='待收货'&&o.delivery_method==='自提'?'待确认自提':o.order_status;
@@ -59,9 +61,9 @@ export function orderDetail(id){
  loadTimeline(id,false,seq);
 }
 export function admin(){
- document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>管理后台</h1><p>核对商品、举报及交易异常。</p></div><button class="secondary" data-business="refresh">刷新待办</button></div><div class="two-column"><section class="panel"><h3>待审核商品</h3>${S.db.products.map(p=>`<article class="admin-item"><div><span class="small">商品 #${p.product_id} · ${e(p.seller_nickname)}</span><h3>${e(p.title)}</h3><p class="small">${e(p.description)}</p><a class="inline-link" target="_blank" rel="noopener" href="/item/${p.product_id}">查看详情与图片</a></div><div class="order-actions"><button class="secondary" data-action="audit-reject" data-id="${p.product_id}">驳回</button><button class="primary" data-action="audit-pass" data-id="${p.product_id}">通过</button></div></article>`).join('')||empty('待审核商品已全部处理。')}</section><section class="panel"><h3>商品举报</h3>${S.db.reports.map(r=>`<article class="admin-item"><div><span class="small">举报 #${r.report_id} · 商品 #${r.product_id}</span><h3>${e(r.product_title)}</h3><p>${e(r.reason)}</p>${status(r.report_status)}<p class="small">${e(r.handle_note||'等待处理')}</p></div>${r.report_status==='待处理'?`<div class="order-actions"><button class="secondary" data-action="report-dismiss" data-id="${r.report_id}">不成立</button><button class="primary" data-action="report-uphold" data-id="${r.report_id}">成立并下架</button></div>`:''}</article>`).join('')||empty('暂时没有举报。')}</section></div>
+ document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>管理后台</h1><p>待审商品 ${S.db.products.length} · 待处理举报 ${S.db.reports.filter(r=>r.report_status==='待处理').length} · 待仲裁 ${S.db.refunds.filter(r=>r.refund_status==='待仲裁').length} · 暂停履约 ${S.db.held_orders?.length||0}</p></div><button class="secondary" data-business="refresh">刷新待办</button></div><div class="two-column"><section class="panel"><h3>待审核商品</h3>${S.db.products.map(p=>`<article class="admin-item"><div><span class="small">商品 #${p.product_id} · ${e(p.seller_nickname)}</span><h3>${e(p.title)}</h3><p class="small">${e(p.description)}</p><a class="inline-link" target="_blank" rel="noopener" href="/item/${p.product_id}">查看详情与图片</a></div><div class="order-actions"><button class="secondary" data-action="audit-reject" data-id="${p.product_id}">驳回</button><button class="primary" data-action="audit-pass" data-id="${p.product_id}">通过</button></div></article>`).join('')||empty('待审核商品已全部处理。')}</section><section class="panel"><h3>商品举报</h3>${[...S.db.reports].sort((a,b)=>Number(b.report_status==='待处理')-Number(a.report_status==='待处理')).map(r=>`<article class="admin-item"><div><span class="small">举报 #${r.report_id} · 商品 #${r.product_id}</span><h3>${e(r.product_title)}</h3><p>${e(r.reason)}</p>${status(r.report_status)}<p class="small">${e(r.handle_note||'等待处理')}</p></div>${r.report_status==='待处理'?`<div class="order-actions"><button class="secondary" data-action="report-dismiss" data-id="${r.report_id}">不成立</button><button class="primary" data-action="report-uphold" data-id="${r.report_id}">成立并下架</button></div>`:''}</article>`).join('')||empty('暂时没有举报。')}</section></div>
  <section class="panel workflow-panel"><h3>暂停履约订单</h3><p class="small">先核对举报、交易记录及物品处置，再决定继续本单或退款关闭。恢复本单不会解除商品停止公开销售的限制。</p>${(S.db.held_orders||[]).map(o=>`<article class="admin-item"><div><b>订单 #${o.order_id} · ${e(o.snapshot_title)}</b><p>${e(o.buyer_nickname)} → ${e(o.seller_nickname)} · ${status(o.order_status)} · ¥${money(o.total_cents)}</p><p>${e(o.hold_reason)}</p></div><div class="order-actions">${button('admin-events',o.order_id,'核对操作记录')}${button('resume',o.order_id,'核实后恢复本单')}${button('hold-refund',o.order_id,'核实后退款关闭')}</div></article>`).join('')||empty('没有暂停履约的订单。')}</section>
- <section class="panel workflow-panel"><h3>售后与平台核对</h3>${S.db.refunds.map(r=>`<article class="admin-item"><div><b>订单 #${r.order_id} · ¥${money(r.total_cents)}</b>${afterSale(r)}</div><div class="order-actions">${button('admin-events',r.order_id,'核对操作记录')}${r.refund_status==='待仲裁'?button('arbitrate-reject',r.refund_id,'拒绝并说明原因')+button('arbitrate-agree',r.refund_id,r.refund_type==='退货退款'&&!r.returned_at?'同意退货，等待退回':'核实物品处置后退款',true):''}</div></article>`).join('')||empty('暂无售后记录。')}<p class="hint">课程演示使用模拟付款与退款；处理结果、原因和操作人会写入数据库。</p></section>`;
+ <section class="panel workflow-panel"><h3>售后与平台核对</h3>${[...S.db.refunds].sort((a,b)=>Number(b.refund_status==='待仲裁')-Number(a.refund_status==='待仲裁')||b.refund_id-a.refund_id).map(r=>`<article class="admin-item"><div><b>订单 #${r.order_id} · ¥${money(r.total_cents)}</b>${afterSale(r)}</div><div class="order-actions">${button('admin-events',r.order_id,'核对操作记录')}${r.refund_status==='待仲裁'?(r.returned_at?button('deny-return',r.refund_id,'终审认定未退回'):'')+button('arbitrate-reject',r.refund_id,r.returned_at?'要求补充凭证':'拒绝并说明原因')+button('arbitrate-agree',r.refund_id,r.refund_type==='退货退款'&&!r.returned_at?'同意退货，等待退回':'核实物品处置后退款',true):''}</div></article>`).join('')||empty('暂无售后记录。')}<p class="hint">课程演示使用模拟付款与退款；处理结果、原因和操作人会写入数据库。</p></section>`;
 }
 function form(kind,id,title,body,submit='提交'){
  modal(title,`<form id="business-form" data-kind="${kind}" data-reason="${e(refund(id)?.reason||'')}" data-type="${e(refund(id)?.refund_type||'')}" data-id="${id}">${body}<div class="form-actions"><button class="secondary" type="button" data-action="close">取消</button><button class="primary">${submit}</button></div></form>`);
@@ -85,6 +87,7 @@ document.addEventListener('click',async event=>{
    'confirm-return':['确认收回退货','确认已经收回物品并完成核对。提交后订单全额退款关闭，商品保持下架。',false],
    resume:['恢复本单履约','请核实商品问题已经处理、本单可以继续履约，并说明核对依据。进行中的售后应先处理。',true],
    'hold-refund':['退款关闭本单','先核实是否已交付、物品如何处置以及双方意见。填写依据后提交，订单将全额退款关闭。',true],
+   'deny-return':['终审认定未退回','仅在核实退回凭证无效、买家未退回物品后使用。本次售后将终结，原交易继续，不能再次申请平台核对。请填写裁决依据。',true],
    'arbitrate-agree':['平台同意售后','未退回物品的退货退款将进入待退回；已提交退回或仅退款申请，必须核实物品处置和双方情况后再确认退款。',true],
    'arbitrate-reject':['平台拒绝售后','记录核对事实和拒绝依据，交易双方均可查看处理结果。',true],
    withdrawListing:['下架商品','暂停公开销售，保留商品和交易记录。没有进行中的交易时才可以下架。',false],
@@ -109,6 +112,7 @@ document.addEventListener('submit',async event=>{
   else if(kind==='agree'||kind==='reject')await S.decideRefund(id,kind==='agree',note,f.dataset.reason,f.dataset.type);
   else if(kind==='return'){if(values.return_method==='快递')validateTracking(values);await S.returnGoods(id,{...values,note});}
   else if(['withdraw','escalate','confirm-return'].includes(kind))await S.refundAction(id,kind,note);
+  else if(kind==='deny-return')await S.denyReturn(id,note);
   else if(kind.startsWith('arbitrate-'))await S.arbitrate(id,kind==='arbitrate-agree',note);
   else if(kind==='resume'||kind==='hold-refund')await S.resolveHold(id,kind==='resume'?'resume':'refund',note);
   else if(kind==='withdrawListing'||kind==='relist')await S.listing(id,kind==='relist'?'relist':'withdraw');
@@ -134,8 +138,8 @@ setInterval(()=>{
  });
 },1000);
 setInterval(async()=>{
- if(polling||document.hidden||!['#profile/orders','#orders','#admin'].includes(location.hash)||document.querySelector('#modal')?.open||!S.account?.role)return;
- polling=true;const uid=S.currentUser,role=S.account.role,url=location.href,previous=JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports,S.db.offers,S.db.deadlines]);
- try{await S.refresh();if(uid===S.currentUser&&role===S.account?.role&&url===location.href&&!document.querySelector('#modal')?.open&&previous!==JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.reports,S.db.offers,S.db.deadlines]))refreshView();}
+ if(polling||document.hidden||(S.account?.role!=='ADMIN'&&!['#profile/orders','#orders'].includes(location.hash))||document.querySelector('#modal')?.open||!S.account?.role)return;
+ polling=true;const uid=S.currentUser,role=S.account.role,url=location.href,previous=JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.products,S.db.reports,S.db.offers,S.db.deadlines]);
+ try{await S.refresh();if(uid===S.currentUser&&role===S.account?.role&&url===location.href&&!document.querySelector('#modal')?.open&&previous!==JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.products,S.db.reports,S.db.offers,S.db.deadlines]))refreshView();}
  catch{}finally{polling=false;}
 },4000);

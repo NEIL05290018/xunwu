@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Param;
 
 /** messages 表的数据访问接口；SQL 位于同名 Mapper XML。 */
 public interface MessageMapper {
+  @org.apache.ibatis.annotations.Select("SELECT product_id,snapshot_title FROM messages WHERE conversation_id=#{id} AND product_id=#{pid} AND message_type='PRODUCT' ORDER BY message_id DESC LIMIT 1")
+  Message context(@Param("id") int id,@Param("pid") int pid);
   List<Message> findAll();
 
   int insert(Message value);

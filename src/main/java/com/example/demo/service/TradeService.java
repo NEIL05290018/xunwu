@@ -60,8 +60,11 @@ public class TradeService extends MarketSupport {
     Address address = null;
     if (express) {
       require(input.address_id() != null, INVALID, "请选择自己的收货地址");
-      address = repository.address().findById(input.address_id());
+      address = repository.address().lockForOrder(input.address_id());
       require(address != null && address.user_id == uid, INVALID, "请选择自己的收货地址");
+      require(input.expected_address()==null || input.expected_address().equals(
+          List.of(address.recipient_name,address.recipient_phone,address.detail_address)),
+          CONFLICT,"收货地址已变化，请重新确认");
     }
     TradeOrder order = new TradeOrder();
     order.product_id = product.product_id; order.buyer_id = uid;
@@ -158,11 +161,11 @@ public class TradeService extends MarketSupport {
       require(List.of("已拒绝", "已撤回").contains(refund.refund_status), CONFLICT, "该订单已有进行中或已完成的售后");
       require(refund.returned_at == null, CONFLICT, "物品已经退回，请通过平台核对处理，不能重新清除退货记录");
     }
-    refund.reason = reason; refund.refund_type = type; refund.refund_status = "待处理";
+    refund.created_at = now(); refund.reason = reason; refund.refund_type = type; refund.refund_status = "待处理";
     refund.seller_reply = null; refund.processed_at = null; refund.admin_id = null;
     refund.admin_opinion = null; refund.dispute_reason = null;
     refund.return_method = null; refund.return_carrier = null; refund.return_tracking_no = null;
-    if (!"已完成".equals(order.order_status)) rules.clear(id);
+    if (!"已完成".equals(order.order_status)) rules.pause(id);
     if (first) repository.refund().insert(refund); else repository.refund().update(refund);
     workflow.record(order, "USER", uid, "REFUND_REQUEST", order.order_status,
         (first ? "申请" : "补充后重新申请") + type + "：" + reason);
@@ -221,8 +224,9 @@ public class TradeService extends MarketSupport {
         refund.refund_status = "已撤回"; detail = "买家撤回售后，原订单流程恢复；违规暂停另行核对";
       }
       case "escalate" -> {
+        require(!(refund.returned_at!=null&&"已拒绝".equals(refund.refund_status)),CONFLICT,"平台已对退回凭证作出最终裁决");
         require(!List.of("待仲裁", "已撤回", "退款成功").contains(refund.refund_status), CONFLICT, "当前售后不能重复申请平台核对");
-        if (!"已完成".equals(locked.order().order_status)) rules.clear(locked.order().order_id);
+        if (!"已完成".equals(locked.order().order_status)) rules.pause(locked.order().order_id);
         refund.dispute_reason = text(input == null ? null : input.content(), 500);
         refund.refund_status = "待仲裁"; detail = (locked.order().buyer_id == uid ? "买家" : "卖家") + "请求平台核对：" + refund.dispute_reason;
       }
@@ -259,6 +263,25 @@ public class TradeService extends MarketSupport {
     return dto(refund, RefundResponse.class);
   }
 
+  // 与要求补充凭证分开。只有平台确认退回不成立才终结争议，原凭证保留。
+  public RefundResponse denyReturn(int aid,int id,TextInput input){
+    admin(aid);
+    String note=text(input.content(),500);
+    Refund hint=refundRecord(id);
+    var locked=workflow.lock(hint.order_id);
+    Refund refund=repository.refund().lockById(id);
+    require("待仲裁".equals(refund.refund_status)&&refund.returned_at!=null,
+        CONFLICT,"仅可裁决已提交退回凭证的待仲裁申请");
+    refund.admin_id=aid;
+    refund.admin_opinion="平台终审认定退回不成立："+note;
+    refund.processed_at=now();
+    refund.refund_status="已拒绝";
+    repository.refund().update(refund);
+    resumeClock(locked.order());
+    workflow.record(locked.order(),"ADMIN",aid,"RETURN_DENIED",locked.order().order_status,refund.admin_opinion);
+    return dto(refund,RefundResponse.class);
+  }
+
   public TradeOrderResponse resolveHold(int aid, int id, String action, String note) {
     admin(aid); String reason = text(note, 500); OrderWorkflow.Locked locked = workflow.lock(id);
     TradeOrder order = locked.order();
@@ -269,7 +292,7 @@ public class TradeService extends MarketSupport {
       require(!pendingRefund(id), CONFLICT, "请先处理进行中的售后，再恢复履约");
       order.fulfillment_hold = 0; order.hold_reason = "平台核实后恢复本单履约：" + reason;
       repository.tradeOrder().update(order);
-      rules.restart(order);
+      rules.resume(order);
       locked.product().product_status = "锁定"; repository.product().update(locked.product());
     } else {
       Refund refund = repository.refund().findByOrder(id);
@@ -297,8 +320,22 @@ public class TradeService extends MarketSupport {
     return dto(review, ReviewResponse.class);
   }
 
+  // 每笔独立事务，拿到商品、订单和退款锁后再次判断，避免覆盖人工处理。
+  public void escalateOverdue(int orderId){
+    var locked=workflow.lock(orderId);
+    Refund hint=repository.refund().findByOrder(orderId);
+    if(hint==null)return;
+    Refund refund=repository.refund().lockById(hint.refund_id);
+    if(!rules.overdueCases(orderId).contains(orderId))return;
+    refund.dispute_reason=refund.refund_status+"超时，已转平台核对，请核实交付和退货凭证";
+    refund.refund_status="待仲裁";
+    refund.processed_at=now();
+    repository.refund().update(refund);
+    workflow.record(locked.order(),"SYSTEM",null,"REFUND_TIMEOUT",locked.order().order_status,refund.dispute_reason);
+  }
+
   private void resumeClock(TradeOrder o){
-    if(!"已完成".equals(o.order_status)) rules.restart(o);
+    if(!"已完成".equals(o.order_status)) rules.resume(o);
   }
 
   public void settleDue(int id){

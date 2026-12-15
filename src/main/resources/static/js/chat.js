@@ -25,18 +25,21 @@ export function pinned(){
  if(!host||!peer)return;
  const cards=(messages.get(active)||[]).filter(m=>m.message_type==='PRODUCT');
  const msg=cards.findLast(m=>m.product_id===contexts.get(active))||cards.at(-1);
- if(!msg){host.hidden=true;return;}
+ if(!msg){host.hidden=true;delete host.dataset.product;return;}
  const pid=msg.product_id,p=S.product(pid),seller=p?.seller_id===owner,buyer=seller?peer.peer_id:owner;
+ host.dataset.product=pid;
+ const current=S.db.current_item?.find(item=>item.product_id===pid);
+ const order=current?(current.buyer_id===buyer?current:null):S.db.orders.filter(o=>o.product_id===pid&&o.buyer_id===buyer&&o.order_status!=='已取消').sort((a,b)=>b.order_id-a.order_id)[0];
  const offer=S.db.offers?.find(o=>o.product_id===pid&&o.buyer_id===buyer&&o.state==='已接受');
  const pending=S.db.offers?.find(o=>o.product_id===pid&&o.buyer_id===buyer&&o.state==='待答复');
  const decide=(action,label)=>`<button class="secondary" data-action="chat-${action}" data-id="${pending.offer_id}">${label}</button>`;
  const button=(action,label,cls='secondary')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${pid}" data-conversation="${active}" data-offer="${offer?.offer_id||0}" data-price="${offer?.bid_cents||0}">${label}</button>`;
- const available=p?.product_status==='在售';
+ const available=(current||p)?.product_status==='在售';
  const options=[...new Map(cards.map(m=>[m.product_id,m.snapshot_title])).entries()];
  const html=`<div class="deal-copy"><a target="_blank" rel="noopener" href="/item/${pid}"><img src="${e(S.image(pid))}" alt=""></a><div>
   ${options.length>1?`<select aria-label="当前咨询商品" id="chat-item">${options.map(([k,t])=>`<option value="${k}" ${k===pid?'selected':''}>${e(t)}</option>`).join('')}</select>`:`<b>${e(msg.snapshot_title)}</b>`}
-  <div>${offer?`<mark>专拍价 ¥${money(offer.bid_cents)}</mark> <del>¥${money(p?.price_cents||msg.snapshot_price_cents)}</del>`:`<strong>¥${money(p?.price_cents||msg.snapshot_price_cents)}</strong>`}${pending?` <mark>买家出价 ¥${money(pending.bid_cents)}</mark>`:""}</div></div></div>
-  <div class="deal-ops">${!available?'暂不可购买':seller?
+  <div>${offer?`<mark>专拍价 ¥${money(offer.bid_cents)}</mark> <small>有效至 ${e(offer.expires_at)}</small> <del>¥${money(current?.price_cents||p?.price_cents||msg.snapshot_price_cents)}</del>`:`<strong>¥${money(current?.price_cents||p?.price_cents||msg.snapshot_price_cents)}</strong>`}${pending?` <mark>买家出价 ¥${money(pending.bid_cents)}</mark>`:""}</div></div></div>
+  <div class="deal-ops">${!available?(order?`<button class="primary" data-action="jump-order" data-id="${order.order_id}">${e(order.order_status)} · 查看订单</button>`:'暂不可购买'):seller?
     (pending?decide('accept','接受')+decide('reject','拒绝'):'')+(offer?button('cancel-private','取消专拍价'):'')+button('private',offer?'修改专拍价':'设置专拍价','primary'):
     (pending?decide('withdraw','撤回出价'):offer?'':button('bid','出价议价'))+button('buy',offer?'按专拍价购买':'立即购买','primary')}</div>`;
  if(host.dataset.key!==html){host.innerHTML=html;host.dataset.key=html;}
@@ -50,7 +53,7 @@ document.addEventListener('change',event=>{
 function bubble(message){
  const content=message.message_type==='PRODUCT'
   ?`<a class="chat-product" target="_blank" rel="noopener" href="/item/${Number(message.product_id)}"><span>咨询商品</span><b>${e(message.snapshot_title)}</b><strong>¥${money(message.snapshot_price_cents)}</strong><span>查看商品详情 ›</span></a>`
-  :`<p>${e(message.content)}</p>`;
+  :`${message.product_id?`<a class="small" href="/item/${Number(message.product_id)}" target="_blank" rel="noopener">关于 · ${e(message.snapshot_title)}</a>`:''}<p>${e(message.content)}</p>`;
  return `<div class="bubble ${message.sender_id===owner?'mine':''}" data-message-id="${message.message_id}"><time>${message.sender_id===owner?'我':e(summaries.find(c=>c.conversation_id===active)?.peer_nickname||'对方')} · ${e(message.sent_at)}</time>${content}</div>`;
 }
 function health(text){const host=document.querySelector('#chat-health');if(host)host.textContent=text;}
@@ -80,7 +83,7 @@ async function pullMessages(forceBottom=false){
  if(bottom)log.scrollTop=log.scrollHeight;
  else if(fresh.length)document.querySelector('#chat-new').hidden=false;
  if((messages.get(id)||[]).some(m=>m.message_type==='PRODUCT')){
-   await S.refreshDeals();
+   await S.refreshDeals(contexts.get(id)||(messages.get(id)||[]).findLast(m=>m.message_type==='PRODUCT')?.product_id);
    if(version!==generation||id!==active||user!==S.currentUser||!visible())return;
  }
  pinned();if(bottom)log.scrollTop=log.scrollHeight;
@@ -102,7 +105,7 @@ async function choose(id){
 export async function open(preferred=null,pid=0){
  resetOwner();generation++;if(preferred&&pid)contexts.set(preferred,pid);
  const user=owner;
- document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>消息</h1><p>在商品卡片中议价、设置专拍价或下单。</p></div><button class="secondary" id="chat-refresh">刷新消息</button></div><p id="chat-health" class="small" role="status">正在读取消息…</p><div class="panel chat"><aside class="chat-sidebar" id="chat-list"></aside><section class="chat-main" id="chat-body"></section></div>`;
+ document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>消息</h1><p>在商品卡片中议价、设置专拍价或下单。</p></div><div class="row"><button class="secondary" data-action="updates">交易通知</button><button class="secondary" id="chat-refresh">刷新消息</button></div></div><p id="chat-health" class="small" role="status">正在读取消息…</p><div class="panel chat"><aside class="chat-sidebar" id="chat-list"></aside><section class="chat-main" id="chat-body"></section></div>`;
  listMarkup='';
  try{
   await pullList();if(user!==S.currentUser||!visible())return;
@@ -129,7 +132,7 @@ document.addEventListener('submit',async event=>{
  if(button.disabled||!content)return;
  button.disabled=true;const id=active,user=owner;
  try{
-  await S.chatSend(id,content);
+  await S.chatSend(id,content,document.querySelector('#deal-strip:not([hidden])')?.dataset.product);
   if(user===S.currentUser&&id===active&&visible()&&form.isConnected){
    if(input.value===raw){input.value='';drafts.set(id,'');}
    await pullMessages(true);input.focus();

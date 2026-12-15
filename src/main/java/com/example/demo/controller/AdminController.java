@@ -27,6 +27,12 @@ public class AdminController {
     this.trades = trades;
   }
 
+  @PutMapping("/refunds/{id}/deny-return")
+  public RefundResponse denyReturn(@AuthenticationPrincipal Principal principal,
+      @PathVariable int id,@RequestBody TextInput input){
+    return trades.denyReturn(principal.id(),id,input);
+  }
+
   @PutMapping("/refunds/{id}")
   public RefundResponse arbitrate(@AuthenticationPrincipal Principal principal,
       @PathVariable int id, @RequestBody DecisionInput input) {

@@ -42,7 +42,7 @@ export function previewImage(src,id){return displayImage(src,product(id));}
 export function sampleImage(id){return editableImages(id).some(src=>isSampleImage(src,product(id)));}
 export function liked(id){return db.favorites.some(x=>x.user_id===currentUser&&x.product_id===id);}
 export async function favorite(id){await change(`/products/${id}/favorite`,liked(id)?'DELETE':'PUT');}
-export async function createOrder(id,method,address,offer_id=null,expected_cents=null){return change('/orders','POST',{product_id:id,delivery_method:method,offer_id,expected_cents,address_id:address||null});}
+export async function createOrder(id,method,address,offer_id=null,expected_cents=null,expected_address=null){return change('/orders','POST',{product_id:id,delivery_method:method,offer_id,expected_cents,expected_address,address_id:address||null});}
 export async function transition(id,action,payload={}){return change(`/orders/${id}/actions/${action}`,'POST',payload);}
 export async function requestRefund(id,reason,type='仅退款'){return change(`/orders/${id}/refunds`,'POST',{content:reason,refund_type:type});}
 export async function decideRefund(id,agree,note='',expected_reason,expected_type){return change(`/refunds/${id}`,'PUT',{agree,note,expected_reason,expected_type});}
@@ -67,18 +67,20 @@ export async function listing(id,action){return change(`/products/${id}/listing`
 export async function orderEvents(id,admin=false){return request(`${admin?'/admin':''}/orders/${id}/events`);}
 export async function returnGoods(id,values){return change(`/refunds/${id}/return`,'POST',values);}
 export async function refundAction(id,action,content=''){return change(`/refunds/${id}/actions/${action}`,'POST',{content});}
+export const denyReturn=(id,content)=>change(`/admin/refunds/${id}/deny-return`,'PUT',{content});
 export async function arbitrate(id,agree,note){return change(`/admin/refunds/${id}`,'PUT',{agree,note});}
 export async function resolveHold(id,action,note){return change(`/admin/orders/${id}/resolution`,'PUT',{action,note});}
 export async function chatSummaries(){return request('/conversations');}
 export async function chatMessages(id,after=0){return request(`/conversations/${id}/messages?after=${after}`);}
 export async function chatRead(id,last){return request(`/conversations/${id}/read`,'POST',{last_message_id:last});}
-export async function chatSend(id,content){return request(`/conversations/${id}/messages`,'POST',{content});}
+export const updates=()=>request('/queries/updates');
+export async function chatSend(id,content,pid){return request(`/conversations/${id}/messages`+(pid?'?productId='+Number(pid):''),'POST',{content});}
 
 export const bid=(product_id,bid_cents)=>change('/offers','POST',{product_id,bid_cents});
 export const decideBid=(id,action)=>change('/offers/'+id+'/'+action,'POST');
 
 export const setPrivate=(cid,product_id,bid_cents,expected_offer_id)=>change('/conversations/'+cid+'/private-price','POST',{product_id,bid_cents,expected_offer_id});
-export async function refreshDeals(){
- const epoch=authEpoch,board=await request('/offers');
+export async function refreshDeals(pid){
+ const epoch=authEpoch,board=await request('/offers'+(pid?'?productId='+Number(pid):''));
  if(epoch===authEpoch&&db&&account?.role==='USER')Object.assign(db,board);
 }

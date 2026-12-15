@@ -21,7 +21,7 @@ public class TradeController {
     rules.privatePrice(p.id(),id,input);
   }
   @GetMapping("/offers")
-  public Object offers(@AuthenticationPrincipal Principal p){return rules.board(p.id());}
+  public Object offers(@AuthenticationPrincipal Principal p,@RequestParam(required=false) Integer productId){return rules.board(p.id(),productId);}
   @PostMapping("/offers")
   public void bid(@AuthenticationPrincipal Principal p,@RequestBody com.example.demo.service.TradeRules.Bid bid){rules.bid(p.id(),bid);}
   @PostMapping("/offers/{id}/{action}")

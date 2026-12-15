@@ -16,7 +16,8 @@ public final class MarketRequests {
   public record AddressInput(
       String recipient_name, String recipient_phone, String detail_address) {}
 
-  public record OrderInput(Integer product_id, String delivery_method, Integer address_id,Integer offer_id,Integer expected_cents) {
+  public record OrderInput(Integer product_id, String delivery_method, Integer address_id,Integer offer_id,Integer expected_cents,java.util.List<String> expected_address) {
+    public OrderInput(Integer p,String m,Integer a,Integer o,Integer cents){this(p,m,a,o,cents,null);}
     public OrderInput(Integer product,String method,Integer address,Integer offer){this(product,method,address,offer,null);}
     public OrderInput(Integer product,String method,Integer address){this(product,method,address,null);}
   }

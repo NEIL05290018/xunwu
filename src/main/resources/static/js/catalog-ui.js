@@ -189,7 +189,7 @@ export function itemView(p, admin, photoIndex) {
         </div>
         <h1>${e(p.title)}</h1>
         <span class="price"><small>¥</small>${money(p.price_cents)}</span>
-        <div class="item-seller"><span class="avatar" aria-hidden="true">${e(seller?.[0] || '卖')}</span><div><b>${e(seller)}</b><div class="small">卖家 · 另有 ${others.length} 件在售</div></div></div>
+        ${admin?'':`<p class="small">${p.favorite_count} 人收藏 · ${e(p.category)}</p>`}<div class="item-seller"><span class="avatar" aria-hidden="true">${e(seller?.[0] || '卖')}</span><div><b>${e(seller)}</b><div class="small">卖家 · 另有 ${others.length} 件在售${admin?'':` · 已成交 ${p.completed_sales} 件 · 收到 ${p.buyer_reviews} 条买家评价`}</div></div></div>
         <div class="trade-facts"><div>交付方式　${e(handoff(p))}</div><div>运费　　　${p.support_pickup?"自提免费 ":""}${p.support_express?"快递 ¥6":""}</div><div>交易方式　单件出售 · ${p.support_pickup?"自提验货后确认":"快递收货后确认"}</div></div><div class="item-actions">${actions}${!admin ? `<button class="secondary" data-action="detail-favorite" data-id="${id}"
           aria-pressed="${liked}">${icon('heart')} ${liked ? '已收藏' : '收藏'}</button>` : ''}</div>
         <div class="item-description"><h2>商品说明</h2><p>${e(p.description)}</p></div>

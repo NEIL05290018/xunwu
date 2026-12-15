@@ -12,6 +12,9 @@ public interface AddressMapper {
 
   Address findById(@Param("id") int id);
 
+  @org.apache.ibatis.annotations.Select("SELECT * FROM addresses WHERE address_id=#{id} FOR UPDATE")
+  Address lockForOrder(@Param("id") int id);
+
   int update(Address value);
 
   int deleteById(@Param("id") int id);

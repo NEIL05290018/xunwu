@@ -2,7 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.demo.mapper.MarketQueryMapper">
   <select id="detail" resultType="com.example.demo.dto.JoinedProduct">
-    SELECT p.*, u.nickname AS seller_nickname FROM products p
+    SELECT p.*, u.nickname AS seller_nickname,
+      (SELECT COUNT(*) FROM favorites f WHERE f.product_id=p.product_id) AS favorite_count,
+      (SELECT COUNT(*) FROM orders o JOIN products q ON q.product_id=o.product_id
+       WHERE q.seller_id=p.seller_id AND o.order_status='已完成') AS completed_sales,
+      (SELECT COUNT(*) FROM reviews v JOIN orders o ON o.order_id=v.order_id
+       JOIN products q ON q.product_id=o.product_id WHERE q.seller_id=p.seller_id
+       AND o.order_status='已完成' AND v.reviewer_id=o.buyer_id) AS buyer_reviews
+    FROM products p
     JOIN users u ON u.user_id=p.seller_id
     WHERE p.product_id=#{id} AND (p.seller_id=#{uid} OR p.audit_status='通过')
   </select>

@@ -23,8 +23,10 @@ public class TradeRules extends MarketSupport {
     super(repo,mapper);this.db=db;this.workflow=workflow;
   }
   public record Bid(int product_id,int bid_cents) {}
-  public record Board(List<Map<String,Object>> offers,List<Map<String,Object>> deadlines) {}
-  public Board board(int uid){
+  public record Board(List<Map<String,Object>> offers,List<Map<String,Object>> deadlines,
+      List<Map<String,Object>> current_item) {}
+  public Board board(int uid){return board(uid,null);}
+  public Board board(int uid,Integer pid){
     user(uid);
     return new Board(db.queryForList("""
       SELECT b.offer_id,b.product_id,b.buyer_id,b.bid_cents,b.list_cents,p.title,
@@ -36,7 +38,12 @@ public class TradeRules extends MarketSupport {
       SELECT d.order_id,d.stage,DATE_FORMAT(d.due_at,'%Y-%m-%d %H:%i:%s') due_at,d.due_at<=? overdue
       FROM trade_deadlines d JOIN orders o USING(order_id) JOIN products p USING(product_id)
       WHERE o.buyer_id=? OR p.seller_id=?
-      """,now(),uid,uid));
+      """,now(),uid,uid),pid==null?List.of():db.queryForList("""
+      SELECT p.product_id,p.product_status,p.price_cents,o.order_id,o.buyer_id,o.order_status
+      FROM products p LEFT JOIN orders o ON o.active_product_id=p.product_id
+        AND (p.seller_id=? OR o.buyer_id=?)
+      WHERE p.product_id=? AND (p.audit_status='通过' OR p.seller_id=?)
+      """,uid,uid,pid,uid));
   }
   private void available(Product p){
     require("在售".equals(p.product_status)&&workflow.saleAllowed(p),CONFLICT,"商品已不可议价");
@@ -49,6 +56,15 @@ public class TradeRules extends MarketSupport {
     require(db.queryForObject("SELECT COUNT(*) FROM offers WHERE product_id=? AND open_buyer=?",Integer.class,p.product_id,uid)==0,CONFLICT,"已有有效报价，请先撤回");
     String time=now();
     db.update("INSERT INTO offers(product_id,buyer_id,list_cents,bid_cents,created_at,expires_at) VALUES(?,?,?,?,?,DATE_ADD(?,INTERVAL 24 HOUR))",p.product_id,uid,p.price_cents,bid.bid_cents(),time,time);
+    notifyOffer(p,uid,uid,bid.bid_cents(),"买家出价");
+  }
+  private void notifyOffer(Product p,int buyer,int sender,int cents,String action){
+    Conversation chat=repository.conversation().findPair(buyer,p.seller_id);
+    if(chat==null)return;
+    Message m=new Message();
+    m.conversation_id=chat.conversation_id;m.sender_id=sender;m.sent_at=now();
+    m.content="「"+p.title+"」"+action+" ¥"+java.math.BigDecimal.valueOf(cents,2).toPlainString();
+    repository.message().insert(m);
   }
   public void decide(int uid,int id,String action){
     user(uid);
@@ -65,10 +81,17 @@ public class TradeRules extends MarketSupport {
         "accept".equals(action)?"已接受":"已拒绝",id,now(),p.price_cents);
     }
     require(changed==1,CONFLICT,"报价已变化或无权操作，请刷新");
+    var bid=db.queryForMap("SELECT buyer_id,bid_cents FROM offers WHERE offer_id=?",id);
+    notifyOffer(p,((Number)bid.get("buyer_id")).intValue(),uid,((Number)bid.get("bid_cents")).intValue(),
+        switch(action){case "accept" -> "卖家已接受出价";case "reject" -> "卖家已拒绝出价";default -> "买家已撤回报价";});
   }
   // 调用方先锁商品。同一事务内取价、创建订单和核销。
   public int price(Product p,int uid,Integer id){
-    if(id==null)return p.price_cents;
+    if(id==null){
+      require(db.queryForObject("SELECT COUNT(*) FROM offers WHERE product_id=? AND open_buyer=? AND state='已接受' AND list_cents=? AND expires_at>?",
+          Integer.class,p.product_id,uid,p.price_cents,now())==0,CONFLICT,"卖家已设置专拍价，请核对新价格");
+      return p.price_cents;
+    }
     var prices=db.queryForList("SELECT bid_cents FROM offers WHERE offer_id=? AND product_id=? AND buyer_id=? AND list_cents=? AND state='已接受' AND expires_at>? FOR UPDATE",
         Integer.class,id,p.product_id,uid,p.price_cents,now());
     require(!prices.isEmpty(),CONFLICT,"报价未获接受、已失效或不属于本次交易");
@@ -81,7 +104,39 @@ public class TradeRules extends MarketSupport {
   public void invalidate(int pid){
     db.update("UPDATE offers SET state='已失效' WHERE product_id=? AND open_buyer IS NOT NULL",pid);
   }
-  public void clear(int id){db.update("DELETE FROM trade_deadlines WHERE order_id=?",id);}
+  @Value("${xunwu.refund-stage-seconds:259200}") long refundWindow;
+
+  public List<Integer> overdueCases(Integer orderId){
+    return db.queryForList("""
+      SELECT order_id FROM refunds WHERE refund_status IN ('待处理','待退回','待收退货')
+      AND GREATEST(created_at,COALESCE(processed_at,created_at),COALESCE(returned_at,created_at))
+        <= DATE_SUB(?,INTERVAL ? SECOND)
+      """+(orderId==null?" ORDER BY order_id LIMIT 50":" AND order_id="+orderId),
+      Integer.class,now(),Math.max(60,refundWindow));
+  }
+  public void pause(int id){
+    db.update("""
+      INSERT INTO paused_trade_clocks(order_id,stage,remaining_seconds)
+      SELECT order_id,stage,GREATEST(0,TIMESTAMPDIFF(SECOND,?,due_at))
+      FROM trade_deadlines WHERE order_id=? AND stage<>'售后申请'
+      """,now(),id);
+    db.update("DELETE FROM trade_deadlines WHERE order_id=? AND stage<>'售后申请'",id);
+  }
+  public void resume(TradeOrder order){
+    if(order.fulfillment_hold==1)return;
+    int id=order.order_id;
+    int restored=db.update("""
+      INSERT INTO trade_deadlines(order_id,stage,due_at)
+      SELECT order_id,stage,DATE_ADD(?,INTERVAL remaining_seconds SECOND)
+      FROM paused_trade_clocks WHERE order_id=?
+      """,now(),id);
+    if(restored==1)db.update("DELETE FROM paused_trade_clocks WHERE order_id=?",id);
+    else if(db.queryForObject("SELECT COUNT(*) FROM trade_deadlines WHERE order_id=?",Integer.class,id)==0)
+      restart(order); // 兼容升级前已经暂停且没有剩余时间记录的订单
+  }
+  public void clear(int id){
+    db.update("DELETE FROM paused_trade_clocks WHERE order_id=?",id);
+    db.update("DELETE FROM trade_deadlines WHERE order_id=?",id);}
   public void restart(TradeOrder o){
     clear(o.order_id);
     if(o.fulfillment_hold==1)return;

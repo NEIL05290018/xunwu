@@ -8,6 +8,7 @@ const app=document.querySelector('#app');
 let categoryGroups=[];
 const marketFilters=history.state?.marketFilters ?? {};
 let {category=ALL,query='',sort='default',pickup=false,minPrice='',maxPrice=''}=marketFilters;
+let focusOrder=0;
 let selectedChat=null,orderTab='全部',orderRole='buy',uploadImages=[],pendingDelete=[];
 let searchSequence=0,detailPhotoIndex=0,renderedPath='';
 
@@ -51,6 +52,13 @@ function updateFeed(){
 }
 
 
+function showResults(){
+ const state={marketFilters:{category,query,sort,pickup,minPrice,maxPrice}};
+ const target=category===ALL&&!query&&!pickup&&!minPrice&&!maxPrice&&sort==='default'?'discover':'search';
+ history.pushState(state,'','/#'+target);
+ window.scrollTo(0,0);
+ return render();
+}
 async function discover() {
  const seq=++searchSequence,url=location.href;
  let products;
@@ -140,7 +148,7 @@ function buy(id,offer=null){
   <div id="pickup-note" class="hint">当面交付，请在聊天中约定时间与地点，验货后再确认收到。</div>
   <div class="field" id="address-field"><label for="address">快递收货地址</label>
    <select id="address" name="address_id">${addresses.length?addressOptions():'<option value="">请先添加收货地址</option>'}</select>
-   <div id="address-preview"></div><a href="/#profile" target="_blank" rel="noopener">管理地址 ↗</a> <button type="button" data-action="reload-address">刷新地址</button></div>
+   <div id="address-preview"></div><button type="button" data-action="checkout-address">新增地址</button> <button type="button" data-action="checkout-address" data-value="edit">编辑地址</button> <button type="button" data-action="reload-address">刷新地址</button></div>
   <div class="checkout-line"><span>商品金额</span><b>¥${money(amount)}</b></div>
   <div class="checkout-line"><span>运费</span><b id="ship-fee"></b></div>
   <div class="checkout-line"><span>合计</span><strong class="price" id="buy-total"></strong></div>
@@ -149,12 +157,21 @@ function buy(id,offer=null){
  if(p.support_express&&addresses.length)document.querySelector("#delivery").value="快递";
  updateDelivery();
 }
+function reopenCheckout(editor,selected=editor.dataset.previous){
+ const pid=Number(editor.dataset.product);
+ const offer=S.db.offers.find(x=>x.product_id===pid&&x.buyer_id===S.currentUser&&x.state==='已接受');
+ buy(pid,offer);
+ document.querySelector('#delivery').value='快递';
+ if(selected)document.querySelector('#address').value=selected;
+ updateDelivery();
+}
 function updateDelivery(){
  const f=document.querySelector('#buy-form');if(!f)return;
  const express=f.elements.delivery_method.value==='快递',address=f.elements.address_id;
  f.querySelector('#address-field').hidden=!express;address.required=express;
  f.querySelector('#pickup-note').hidden=express;
  const a=S.db.addresses.find(a=>a.address_id===Number(address.value)&&a.user_id===S.currentUser);
+ f.dataset.snapshot=JSON.stringify(express&&a?[a.recipient_name,a.recipient_phone,a.detail_address]:null);
  f.querySelector('#address-preview').textContent=a?[a.recipient_name,a.recipient_phone,a.detail_address].join(' · '):'添加地址后请点刷新地址';
  f.querySelector('#ship-fee').textContent=express?'¥6':'免运费';
  f.querySelector('#buy-total').textContent='¥'+money(Number(f.dataset.price)+(express?600:0));
@@ -185,9 +202,23 @@ function offerPanel(){
 }
 
 function orders(){
+ const state=history.state?.orderView;
+ if(!focusOrder&&state&&state.uid===S.currentUser){orderRole=state.role;orderTab=state.tab;}
+ const inService=new Set(S.db.refunds.filter(r=>['待处理','已同意','待退回','待收退货','待仲裁'].includes(r.refund_status)).map(r=>r.order_id));
+ const matches=(o,t)=>t==='全部'||(t==='售后中'?inService.has(o.order_id):t==='暂停履约'?o.fulfillment_hold===1:o.order_status===t);
  const all=S.db.orders.filter(o=>orderRole==='buy'?o.buyer_id===S.currentUser:S.product(o.product_id)?.seller_id===S.currentUser);
- const list=all.filter(o=>orderTab==='全部'||o.order_status===orderTab).sort((a,b)=>b.order_id-a.order_id);
- app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>t==='全部'||o.order_status===t).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p>${offerPanel()}<div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
+ const list=all.filter(o=>matches(o,orderTab)).sort((a,b)=>b.order_id-a.order_id);
+ app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','售后中','暂停履约','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>matches(o,t)).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p>${offerPanel()}<div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
+ if(focusOrder){
+  history.replaceState({...history.state,orderView:{uid:S.currentUser,role:orderRole,tab:orderTab}},'');
+  const row=app.querySelector('[data-order="'+focusOrder+'"]');
+  focusOrder=0;
+  if(row){row.scrollIntoView({block:'center'});row.style.outline='3px solid #ffe60f';}
+ }
+}
+function saveOrderView(){
+ history.replaceState({...history.state,orderView:{uid:S.currentUser,role:orderRole,tab:orderTab}},'');
+ orders();
 }
 function orderRow(o){return B.orderRow(o);}
 function orderDetail(id){return B.orderDetail(id);}
@@ -243,6 +274,10 @@ function render(){
  document.querySelector('#identity-btn').textContent=S.account.nickname[0];
  document.querySelector('#identity-btn').title='当前账号：'+S.account.nickname;
  if(item)return showDetail(item);
+ if(['discover','search','finds'].includes(route)){
+  ({category=ALL,query='',sort='default',pickup=false,minPrice='',maxPrice=''}=route==='search'?history.state?.marketFilters||{}:{});
+  feed=history.state?.homeFeed||initialFeed();
+ }
  if(isAdmin)return admin();
  if(route==='admin'){
   app.innerHTML=title('管理员入口','请退出普通用户账号，再使用管理员账号登录。','<button class="secondary" data-action="logout">退出并前往登录</button>');
@@ -256,6 +291,20 @@ document.addEventListener('click',async event=>{
  if(btn.disabled)return;btn.disabled=true;
  try{
   if(action==='close'){close();if(location.hash==='#profile/orders')render();return;}
+  if(action==='updates'){
+   const rows=await S.updates();
+   modal('最近交易通知',rows.map(x=>`<div class="review"><b>${e(x.snapshot_title)} · ${e(x.to_status)}</b>
+    <p>${e(x.detail)}</p><small>${e(x.created_at)}</small>
+    <button class="inline-link" data-action="jump-order" data-id="${x.order_id}">查看订单 #${x.order_id}</button></div>`).join('')||empty('暂时没有来自对方或平台的交易通知。'));
+   return;
+  }
+  if(action==='jump-order'){
+   await S.refresh();
+   const order=findOrder(id);
+   if(!order)throw new Error('无法查看该订单');
+   close();orderRole=order.buyer_id===S.currentUser?'buy':'sell';orderTab='全部';focusOrder=order.order_id;
+   return navigate('orders');
+  }
   if(action==='purchases'){
    const rows=await S.purchases();modal('我的购买记录',rows.map(o=>`<div class="review"><b>${e(o.snapshot_title)}</b><p>订单 #${o.order_id} · 卖家 ${e(o.seller_nickname)} · ¥${money(o.deal_price_cents+o.shipping_fee_cents)}</p>${status(o.order_status)}</div>`).join('')||empty('还没有购买记录。'));return;
   }
@@ -274,9 +323,9 @@ document.addEventListener('click',async event=>{
    const open=document.querySelector('#finds').classList.toggle('tools-open');
    feed.open=open;history.replaceState({...history.state,homeFeed:feed},'');btn.setAttribute('aria-expanded',String(open));return;
   }
-  if(action==='deals'){category=ALL;query='';sort=value?'low':'new';minPrice='';maxPrice=value;pickup=false;return discover();}
-  if(action==='category'){category=value;return discover();}
-  if(action==='reset-filters'){feed=initialFeed();category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return discover();}
+  if(action==='deals'){category=ALL;query='';sort=value?'low':'new';minPrice='';maxPrice=value;pickup=false;return showResults();}
+  if(action==='category'){category=value;return showResults();}
+  if(action==='reset-filters'){feed=initialFeed();category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return showResults();}
   if(action==='thumbnail')return selectPhoto(id,Number(btn.dataset.index));
   if(action==='favorite'||action==='detail-favorite'){await S.favorite(Number(id));render();return;}
   if(['chat-accept','chat-reject','chat-withdraw'].includes(action)){
@@ -306,9 +355,21 @@ document.addEventListener('click',async event=>{
    }catch(err){tab.close();throw err;}
    return;
   }
+  if(action==='checkout-address'){
+   const checkout=document.querySelector('#buy-form');
+   const existing=btn.dataset.value==='edit'?Number(checkout.elements.address_id.value):0;
+   if(btn.dataset.value==='edit'&&!existing)throw new Error('请先添加地址');
+   addressForm(existing);
+   const editor=document.querySelector('#address-form');
+   editor.dataset.product=checkout.dataset.id;
+   editor.dataset.previous=checkout.elements.address_id.value;
+   editor.querySelector('[data-action=close]').dataset.action='back-checkout';
+   return;
+  }
+  if(action==='back-checkout')return reopenCheckout(btn.closest('form'));
   if(action==='reload-address'){
    await S.refresh();const address=document.querySelector('#address');
-   if(address){address.innerHTML=addressOptions()||'<option value="">请先添加收货地址</option>';updateDelivery();}
+   if(address){const old=address.value;address.innerHTML=addressOptions()||'<option value="">请先添加收货地址</option>';if(old)address.value=old;updateDelivery();}
    return;
   }
   if(action==='private'||action==='cancel-private'){
@@ -329,8 +390,8 @@ document.addEventListener('click',async event=>{
   }
 
   if(action==='publish'||action==='edit-product')return publish(id);
-  if(action==='role'){orderRole=orderRole==='buy'?'sell':'buy';orderTab='全部';return orders();}
-  if(action==='order-tab'){orderTab=value;return orders();}
+  if(action==='role'){orderRole=orderRole==='buy'?'sell':'buy';orderTab='全部';return saveOrderView();}
+  if(action==='order-tab'){orderTab=value;return saveOrderView();}
   if(action==='order-detail')return orderDetail(id);
   if(action==='chat'){selectedChat=Number(id);return messages();}
   if(action==='identity')return identity();
@@ -368,15 +429,30 @@ document.addEventListener('submit',async event=>{
    await S.login(register?{nickname:values.nickname,phone:values.account,password:values.password}:{account:values.account,password:values.password,role:form.dataset.mode==='admin'?'ADMIN':'USER'},register);
    if(itemId())render();else navigate(S.account.role==='ADMIN'?'admin':'discover');return;
   }
-  if(form.id==='header-search-form'){feed=initialFeed();query=(values.query||'').trim();category=ALL;minPrice='';maxPrice='';pickup=false;sort='default';navigate('discover');return;}
-  if(form.id==='search-form'){if(values.minPrice!==''&&values.maxPrice!==''&&Number(values.minPrice)>Number(values.maxPrice))return toast('最低价格不能大于最高价格');if(form.closest('.feed')){feed.low=values.minPrice;feed.high=values.maxPrice;updateFeed();return;}query=(values.query||'').trim();minPrice=values.minPrice;maxPrice=values.maxPrice;return discover();}
+  if(form.id==='header-search-form'){feed=initialFeed();query=(values.query||'').trim();category=ALL;minPrice='';maxPrice='';pickup=false;sort='default';showResults();return;}
+  if(form.id==='search-form'){if(values.minPrice!==''&&values.maxPrice!==''&&Number(values.minPrice)>Number(values.maxPrice))return toast('最低价格不能大于最高价格');if(form.closest('.feed')){feed.low=values.minPrice;feed.high=values.maxPrice;updateFeed();return;}query=(values.query||'').trim();minPrice=values.minPrice;maxPrice=values.maxPrice;return showResults();}
   if(form.id==='private-form'){
    await S.setPrivate(Number(form.dataset.chat),id,Math.round(Number(values.amount)*100),Number(form.dataset.offer));close();Chats.pinned();document.querySelector('#chat-refresh')?.click();return toast('专拍价已更新');
   }
   if(form.id==='bid-form'){
    await S.bid(id,Math.round(Number(values.amount)*100));close();Chats.pinned();return toast('出价已发送，可在本会话和订单页查看答复');
   }
-  if(form.id==='buy-form'){await S.createOrder(id,values.delivery_method,Number(values.address_id),Number(form.dataset.offer)||null,Number(form.dataset.price));close();orderRole='buy';orderTab='全部';navigate('orders');return toast('演示订单已创建，等待模拟付款');}
+  if(form.id==='buy-form'){let order;
+   try{
+    order=await S.createOrder(id,values.delivery_method,Number(values.address_id),Number(form.dataset.offer)||null,Number(form.dataset.price),JSON.parse(form.dataset.snapshot));
+   }catch(err){
+    if(form.isConnected&&document.querySelector('#modal').open&&/价格|报价|专拍价|地址/.test(err.message)&&S.product(id)?.product_status==='在售'){
+     const latest=S.db.offers.find(x=>x.product_id===id&&x.buyer_id===S.currentUser&&x.state==='已接受');
+     buy(id,latest);
+     document.querySelector('#delivery').value=values.delivery_method;
+     document.querySelector('#address').value=values.address_id;
+     updateDelivery();
+     return error('订单未提交。'+err.message+'。请核对当前地址和合计后再提交。');
+    }
+    throw err;
+   }
+   focusOrder=order.order_id;
+   close();orderRole='buy';orderTab='全部';navigate('orders');return toast('演示订单已创建，等待模拟付款');}
   if(form.id==='publish-form'){
    if(!values.title.trim()||!values.description.trim())throw new Error('请填写标题和描述。');
    if(!f.has('support_pickup')&&!f.has('support_express'))throw new Error('请至少选择一种交付方式。');
@@ -386,7 +462,9 @@ document.addEventListener('submit',async event=>{
   if(form.id==='chat-form'){const content=values.content.trim();if(!content)throw new Error('请输入消息内容。');const chat=selectedChat;await S.send(chat,content);if(location.hash==='#messages'&&selectedChat===chat){messages();document.querySelector('#chat-form input')?.focus();}return;}
   if(form.id==='address-form'){
    if(Object.values(values).some(v=>!v.trim()))throw new Error('请完整填写地址信息。');
-   B.validatePhone(values.recipient_phone);await S.address(id,values);close();render();return toast('地址已保存');
+   B.validatePhone(values.recipient_phone);const saved=await S.address(id,values);
+   if(form.dataset.product)return reopenCheckout(form,saved.address_id||id);
+   close();render();return toast('地址已保存');
   }
   if(form.id==='ship-form'){B.validateTracking(values);await S.transition(id,'ship',values);close();render();return toast('演示订单已发货');}
   if(form.id==='reason-form'){
@@ -429,7 +507,9 @@ window.addEventListener('hashchange',async()=>{
   render();
  }catch(err){toast(err.message);}
 });
-window.addEventListener('popstate',()=>{if(renderedPath!==location.pathname)render();});
+window.addEventListener('popstate',()=>{
+ if(renderedPath!==location.pathname||location.hash==='#search')render();
+});
 B.configure(render);
 try{
  const [response]=await Promise.all([fetch('/data/categories.json'),S.initialize()]);

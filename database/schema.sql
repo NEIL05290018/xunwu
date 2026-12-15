@@ -229,6 +229,13 @@ CREATE TABLE IF NOT EXISTS offers (
  CHECK ((state='已成交')=(order_id IS NOT NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS paused_trade_clocks (
+ order_id INT PRIMARY KEY,
+ stage VARCHAR(16) NOT NULL,
+ remaining_seconds INT NOT NULL CHECK(remaining_seconds>=0),
+ FOREIGN KEY(order_id) REFERENCES orders(order_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS trade_deadlines (
  order_id INT PRIMARY KEY,
  stage VARCHAR(16) NOT NULL,

@@ -44,8 +44,9 @@ public class CommunityController {
 
   @PostMapping("/conversations/{id}/messages")
   public ResponseEntity<MessageResponse> message(
-      @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody TextInput input) {
-    return ResponseEntity.status(HttpStatus.CREATED).body(service.send(principal.id(), id, input));
+      @AuthenticationPrincipal Principal principal, @PathVariable int id, @RequestBody TextInput input,
+      @RequestParam(required=false) Integer productId) {
+    return ResponseEntity.status(HttpStatus.CREATED).body(service.send(principal.id(), id, input,productId));
   }
 
   @PostMapping("/products/{id}/reports")
