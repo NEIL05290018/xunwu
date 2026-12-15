@@ -49,20 +49,51 @@ function categoryButton(path, active, symbol) {
 }
 
 function showcase(groups,products) {
-  const used=new Set();
-  function shelf(title,items){
-    const picks=items.filter(p=>!used.has(p.product_id)).slice(0,3);
-    picks.forEach(p=>used.add(p.product_id));
-    if(!picks.length)return '';
-    return `<section class="shelf"><h2>${title}</h2><div>${picks.map(p=>`<a target="_blank" rel="noopener" href="/item/${p.product_id}">
-      <img src="${e(S.image(p.product_id))}" alt=""><b>${e(p.title)}</b><strong>¥${money(p.price_cents)}</strong></a>`).join('')}</div></section>`;
-  }
+  const short={笔记本电脑:'电脑',咖啡器具:'咖啡',绿植园艺:'绿植',教材教辅:'教材',文学小说:'小说',外语读物:'外语',腕表配饰:'腕表',露营装备:'露营',游戏设备:'游戏',模型积木:'积木'};
+  if(!products.length)return '';
+  const lanes=[
+    ['服饰箱包','衣橱捡漏','鞋包配饰','STYLE','style',['鞋靴','手提包','腕表配饰']],
+    ['数码设备','手机数码','随身好装备','DIGITAL','tech',['手机','相机摄影','平板电脑']],
+    ['兴趣玩具','兴趣潮玩','玩出新花样','HOBBY','play',['模型积木','游戏设备','乐器']],
+    ['生活用品','生活好物','日常小确幸','LIVING','life',['咖啡器具','绿植园艺','文具耗材']]
+  ];
   const recent=[...products].sort((a,b)=>b.product_id-a.product_id);
-  return `<section class="market-directory">
-    <aside><h2>全部分类</h2>${groups.map(g=>`<div><button data-action="category" data-value="${e(g.name)}">${icon(g.icon)}${e(g.name)}</button>
-      ${g.items.slice(0,2).map(name=>`<button data-action="category" data-value="${e(g.name+'/'+name)}">${e(name)}</button>`).join('')}</div>`).join('')}</aside>
-    <div class="shelves">${shelf('最新上架',recent)}${shelf('百元以内',recent.filter(p=>p.price_cents<=10000))}${shelf('自提专区',recent.filter(p=>p.support_pickup))}</div>
+  const available=groups.map(g=>({...g,stock:recent.filter(p=>p.category.split('/')[0]===g.name)})).filter(g=>g.stock.length);
+  function zone([name,title,sub,word,art,priority]){
+    const list=available.find(g=>g.name===name)?.stock||[];
+    if(!list.length)return '';
+    const picks=[];
+    for(const leaf of priority){
+      const item=list.find(p=>categoryName(p.category)===leaf);
+      if(item)picks.push(item);
+    }
+    for(const p of list)if(picks.length<3&&!picks.includes(p))picks.push(p);
+    return `<section class="zone zone-${art}">
+      <button class="zone-label" data-action="category" data-value="${e(name)}" aria-label="查看${e(name)}">
+        <i aria-hidden="true">${word}</i><b>${title} <span>➜</span></b><small>${sub}</small>
+        <svg viewBox="0 0 100 80" aria-hidden="true"><use href="/assets/bazaar.svg#${art}"/></svg>
+      </button>
+      <div class="zone-goods">${picks.map(p=>`<a target="_blank" rel="noopener" title="${e(p.title)}" aria-label="${e(p.title)} ¥${money(p.price_cents)}" href="/item/${p.product_id}">
+        <img src="${e(S.image(p.product_id))}" alt=""><strong><small>¥</small>${money(p.price_cents)}</strong></a>`).join('')}</div>
+    </section>`;
+  }
+  const cheap=products.some(p=>p.price_cents<=10000);
+  return `<section class="market-directory" aria-label="逛分类和专区">
+    <aside>${available.map(g=>`<div><button data-action="category" data-value="${e(g.name)}">${icon(g.icon)}${e(g.name)}</button>
+      ${g.items.filter(n=>g.stock.some(p=>p.category===g.name+'/'+n)).sort((a,b)=>a.length-b.length).slice(0,2).map(name=>`<span>/</span><button data-action="category" data-value="${e(g.name+'/'+name)}">${e(short[name]||name)}</button>`).join('')}</div>`).join('')}</aside>
+    <button class="bazaar" data-action="deals" data-value="${cheap?'100':''}">
+      <b>${cheap?'百元捡漏场':'今日新上架'}</b><em>${cheap?'100 元以内随心淘':'看看大家在卖什么'}</em>
+      <svg viewBox="0 0 220 166" aria-hidden="true"><use href="/assets/bazaar.svg#buddy"/></svg><span>去看看 ›</span>
+    </button>
+    <div class="zones">${lanes.map(zone).join('')}</div>
   </section>`;
+}
+
+function feedTabs(products){
+ const tabs=[['数码设备/相机摄影','摄影摄像'],['数码设备/手机','闲置手机'],['数码配件/耳机','耳机'],['运动户外','运动户外'],['兴趣玩具/乐器','吉他乐器'],['图书教材','图书教材'],['生活用品/咖啡器具','咖啡器具'],['服饰箱包','衣鞋箱包'],['家居家电','居家好物'],['数码配件/键盘','键盘'],['兴趣玩具','游戏潮玩']];
+ return `<div class="feed-bar"><div class="feed-tabs"><button class="feed-first" data-action="reset-filters"><span>♥</span>猜你喜欢</button>
+ ${tabs.filter(([path])=>products.some(p=>p.category===path||p.category.startsWith(path+'/'))).map(([path,label])=>`<button data-action="category" data-value="${path}">${label}</button>`).join('')}</div>
+ <button class="filter-switch" data-action="toggle-filters" aria-expanded="false" aria-controls="market-tools">筛选 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8Z"/></svg></button></div>`;
 }
 
 
@@ -83,7 +114,8 @@ export function marketView(groups, {products, category, query, minPrice, maxPric
         ${leaves.map(path => categoryButton(path, category === path)).join('')}
       </div>
     </section>
-    <section id="finds">
+    <section id="finds" class="${filtered?'':'feed'}">
+      ${filtered?'':feedTabs(products)}
       <div class="section-heading market-heading">
         <div>
           <h2>${filtered ? '筛选结果' : '闲置好物'}</h2>
@@ -91,7 +123,7 @@ export function marketView(groups, {products, category, query, minPrice, maxPric
         </div>
         ${filtered ? '<button class="pill" data-action="reset-filters">清除筛选</button>' : ''}
       </div>
-      <div class="toolbar">
+      <div class="toolbar" id="market-tools">
         <form id="search-form" class="search">
           <input type="hidden" name="query" value="${e(query)}"><span class="filter-label">价格</span>
           <input class="price-filter" aria-label="最低价格（元）" name="minPrice" type="number" min="0" max="1000000"

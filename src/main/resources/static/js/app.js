@@ -28,6 +28,11 @@ async function discover() {
  } catch(err){if(seq===searchSequence&&url===location.href)toast(err.message);return;}
  if(seq!==searchSequence||url!==location.href||S.account?.role!=='USER')return;
  if(pickup)products=products.filter(p=>p.support_pickup);
+ if(sort==='default'&&!query&&category===ALL&&!pickup&&minPrice===''&&maxPrice===''){
+  const interests=new Set(products.filter(p=>S.liked(p.product_id)).map(p=>p.category.split('/')[0]));
+  const score=p=>Number(interests.has(p.category.split('/')[0])&&p.seller_id!==S.currentUser);
+  products.sort((a,b)=>score(b)-score(a));
+ }
  if(sort==='low')products.sort((a,b)=>a.price_cents-b.price_cents);
  if(sort==='high')products.sort((a,b)=>b.price_cents-a.price_cents);
  if(sort==='new')products.sort((a,b)=>b.product_id-a.product_id);
@@ -223,6 +228,11 @@ document.addEventListener('click',async event=>{
    if(!pendingDelete.length)return toast('请先选择商品');
    return confirmAction('批量删除商品',`确认删除所选 ${pendingDelete.length} 件商品？任意一件有交易或举报历史时，整批不会删除。`,'batch-delete');
   }
+  if(action==='toggle-filters'){
+   const open=document.querySelector('#finds').classList.toggle('tools-open');
+   btn.setAttribute('aria-expanded',String(open));return;
+  }
+  if(action==='deals'){category=ALL;query='';sort=value?'low':'new';minPrice='';maxPrice=value;pickup=false;return discover();}
   if(action==='category'){category=value;return discover();}
   if(action==='reset-filters'){category=ALL;query='';sort='default';pickup=false;minPrice='';maxPrice='';return discover();}
   if(action==='thumbnail')return selectPhoto(id,Number(btn.dataset.index));

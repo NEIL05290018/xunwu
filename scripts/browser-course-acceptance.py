@@ -64,6 +64,7 @@ with sync_playwright() as pw:
   page.locator('[data-action="reset-filters"]').click()
  page.get_by_role('heading',name='闲置好物').wait_for()
  assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+ page.locator('.filter-switch').click()
  expect(page.get_by_label('最低价格（元）')).to_be_visible()
  page.screenshot(path=str(OUT/'mobile-price.png'),full_page=True)
  passed.append('手机价格输入可见且无横向溢出')
