@@ -136,3 +136,28 @@ body:has(.feed){background:#f4f6f8}
  .feed{padding:7px;margin-top:7px;border-radius:12px}.feed .product-grid{gap:9px}.feed .product-picture,.feed .product-card{border-radius:10px}
  .feed .product-picture{aspect-ratio:1.17}.feed-bar button{font-size:12px}.feed-bar{gap:7px}
 }
+
+/* Personal trading workspace */
+.account-head{background:white;border-radius:18px;padding:22px 28px 0;margin:12px 0 22px}
+.account-top,.account-nav,.account-nav a,.listing-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.account-top .avatar{display:grid;place-items:center;width:54px;height:54px;background:#ffe600;color:#202020;border-radius:50%;font-size:24px;font-weight:800}
+.account-top h1{color:#777;font-size:13px;font-weight:500;margin:0 0 4px}
+.account-top b{font-size:20px}
+.account-top .row,.my-listing .check{margin-left:auto}
+.account-nav{margin-top:18px;border-top:1px solid #eee;gap:6px}
+.account-nav a{color:#555;position:relative;gap:8px;font-size:16px;padding:18px 20px;font-weight:600}
+.account-nav a:hover,.account-nav a[aria-current]{color:#111;background:#fffceb}
+.account-nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:5px;background:#ffe600;border-radius:5px}
+.account-nav span{font-size:13px;line-height:21px;min-width:22px;text-align:center;padding:0 6px;background:#f1f2f3;border-radius:12px}
+.account-nav a[aria-current] span{background:#ffe600}
+.listing-tools{justify-content:space-between;margin-bottom:18px}
+.listing-tools .tabs{margin:0}
+.account-head~.tabs .tab,.listing-tools .tab{border-radius:20px;background:#fff;color:#444}
+.account-head~.tabs .active,.listing-tools .active{background:#ffe600;color:#181818;font-weight:700}
+.my-listing{min-width:0;background:white;border-radius:14px;overflow:hidden}
+.my-listing>.row{padding:12px}
+.my-listing .favorite,.my-listing .seller{display:none}
+.my-listing{display:flex;flex-direction:column}
+.my-listing .listing-actions{display:flex;gap:8px;padding:0 12px 12px;margin-top:auto}
+.my-listing .listing-actions button{flex:1;min-height:32px;padding:5px 9px;font-size:13px;border-radius:18px}
+.my-listing>.small{display:block;margin:8px 12px 14px;overflow-wrap:anywhere}

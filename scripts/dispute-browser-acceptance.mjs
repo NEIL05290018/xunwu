@@ -31,7 +31,10 @@ async function product(seller,admin,title){
 const row=(page,id)=>page.locator(`[data-order="${id}"]`);
 async function goOrders(page,sell=false){
  await page.goto(base+'/#profile/orders');await page.getByRole('heading',{name:'个人中心',exact:true}).waitFor();
- if(sell)await page.getByRole('button',{name:'切换到我卖出的 ⇄',exact:true}).click();
+ if(sell){
+  await page.getByRole('link',{name:'我卖出的',exact:true}).click();
+  await page.locator('.account-nav a[href="/#profile/sold"][aria-current=page]').waitFor();
+ }
 }
 async function expectText(locator,text){await locator.filter({hasText:text}).waitFor({timeout:12000});}
 async function submit(page,note=''){
@@ -43,7 +46,8 @@ async function confirmed(page,action,id){
 }
 async function shot(page,name){await page.screenshot({path:resolve(out,name),fullPage:true});}
 try{
- const buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true); const id=await product(seller,admin,'退回争议-'+Date.now());
+ const buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true);
+ const id=await product(seller,admin,'退回争议-'+Date.now());
  const o=await api(buyer,'/orders','POST',{product_id:id,delivery_method:'自提'});
  const path='/orders/'+o.order_id;
  await api(buyer,path+'/actions/pay','POST',{});

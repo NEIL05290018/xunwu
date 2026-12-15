@@ -87,11 +87,33 @@ async function discover() {
  if(location.hash==='#finds')document.querySelector('#finds')?.scrollIntoView();
 }
 
-function profileHeader(active, extra='') {
- const sections=[['profile','概览'],['profile/favorites','我的收藏'],['profile/orders','我的订单']];
- return title('个人中心','',extra)+`<nav class="profile-tabs" aria-label="个人中心导航">
-  ${sections.map(([path,label])=>`<a href="/#${path}" ${active===path?'aria-current="page"':''}>${label}</a>`).join('')}
- </nav>`;
+function myListings(){
+ return S.db.products.filter(p=>p.seller_id===S.currentUser);
+}
+function myOrders(role){
+ if(role==='buy')return S.db.orders.filter(o=>o.buyer_id===S.currentUser);
+ const ids=new Set(myListings().map(p=>p.product_id));
+ return S.db.orders.filter(o=>ids.has(o.product_id));
+}
+function profileHeader(active,extra=''){
+ const u=S.user();
+ const sections=[
+  ['profile','我发布的','grid',myListings().length],
+  ['profile/sold','我卖出的','box',myOrders('sell').length],
+  ['profile/orders','我买到的','bag',myOrders('buy').length],
+  ['profile/favorites','我的收藏','heart'],
+  ['profile/address','收货地址','address']
+ ];
+ const label=sections.find(([path])=>path===active)[1];
+ document.title=label+' · 循物';
+ return `<section class="account-head">
+  <div class="account-top"><span class="avatar">${e(u.nickname[0])}</span>
+   <div><h1>个人中心</h1><b>${e(u.nickname)}</b></div>
+   <div class="row">${extra}<button class="secondary" data-action="identity">账号与退出</button></div>
+  </div>
+  <nav class="account-nav" aria-label="个人中心导航">
+   ${sections.map(([path,name,glyph,count])=>`<a href="/#${path}" aria-label="${name}" ${active===path?'aria-current="page"':''}>${icon(glyph)}${name}${count==null?'':`<span>${count}</span>`}</a>`).join('')}
+  </nav></section>`;
 }
 
 async function favorites(){
@@ -201,14 +223,16 @@ function offerPanel(){
  }).join('')}</details>`;
 }
 
-function orders(){
+function orders(role){
+ orderRole=role;
+ orderTab='全部';
  const state=history.state?.orderView;
- if(!focusOrder&&state&&state.uid===S.currentUser){orderRole=state.role;orderTab=state.tab;}
+ if(!focusOrder&&state?.uid===S.currentUser&&state.role===role)orderTab=state.tab;
  const inService=new Set(S.db.refunds.filter(r=>['待处理','已同意','待退回','待收退货','待仲裁'].includes(r.refund_status)).map(r=>r.order_id));
  const matches=(o,t)=>t==='全部'||(t==='售后中'?inService.has(o.order_id):t==='暂停履约'?o.fulfillment_hold===1:o.order_status===t);
- const all=S.db.orders.filter(o=>orderRole==='buy'?o.buyer_id===S.currentUser:S.product(o.product_id)?.seller_id===S.currentUser);
+ const all=myOrders(role);
  const list=all.filter(o=>matches(o,orderTab)).sort((a,b)=>b.order_id-a.order_id);
- app.innerHTML=profileHeader('profile/orders',`<button class="secondary" data-action="role">${orderRole==='buy'?'切换到我卖出的':'切换到我买到的'} ⇄</button>`)+`<div class="tabs">${['全部','待付款','待交付','待收货','售后中','暂停履约','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>matches(o,t)).length}</button>`).join('')}</div><p class="small">当前查看：${orderRole==='buy'?'我买到的':'我卖出的'}</p>${offerPanel()}<div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
+ app.innerHTML=profileHeader(role==='sell'?'profile/sold':'profile/orders',role==='buy'?'<button class="secondary" data-action="purchases">购买记录</button>':'')+`<div class="tabs">${['全部','待付款','待交付','待收货','售后中','暂停履约','已完成','已取消','已退款'].map(t=>`<button class="tab ${orderTab===t?'active':''}" data-action="order-tab" data-value="${t}">${t} ${all.filter(o=>matches(o,t)).length}</button>`).join('')}</div>${offerPanel()}<div class="panel">${list.map(orderRow).join('')||empty('这里还没有订单。','<a href="#discover">去逛一逛</a>')}</div>`;
  if(focusOrder){
   history.replaceState({...history.state,orderView:{uid:S.currentUser,role:orderRole,tab:orderTab}},'');
   const row=app.querySelector('[data-order="'+focusOrder+'"]');
@@ -218,7 +242,7 @@ function orders(){
 }
 function saveOrderView(){
  history.replaceState({...history.state,orderView:{uid:S.currentUser,role:orderRole,tab:orderTab}},'');
- orders();
+ orders(orderRole);
 }
 function orderRow(o){return B.orderRow(o);}
 function orderDetail(id){return B.orderDetail(id);}
@@ -226,8 +250,35 @@ function messages(){const params=new URLSearchParams(location.search);
  const preferred=selectedChat||Number(params.get('chat'))||history.state?.chat,pid=Number(params.get('item'))||history.state?.item;
  if(params.has('chat'))history.replaceState({chat:preferred,item:pid},'','/#messages');
  selectedChat=null;return Chats.open(preferred,pid);}
+function addresses(){
+ const u=S.user();
+ app.innerHTML=profileHeader('profile/address')+`<div class="two-column"><section class="panel"><div class="row"><span class="avatar" style="display:grid;place-items:center">${e(u.nickname[0])}</span><div><h3>${e(u.nickname)}</h3><span class="small">${e(u.phone)} · ${status(u.account_status)}</span></div></div><p class="hint">您已登录。个人地址、订单和消息仅对相关账号开放。</p><div class="row"><button class="secondary" data-action="address">＋ 添加地址</button></div></section><section class="panel"><h3>我的收货地址</h3>${S.db.addresses.filter(a=>a.user_id===S.currentUser).map(a=>`<div class="review"><b>${e(a.recipient_name)}</b> · ${e(a.recipient_phone)}<p>${e(a.detail_address)}</p><button class="inline-link" data-action="address" data-id="${a.address_id}">编辑地址</button></div>`).join('')||'<p class="small">还没有地址，购买快递商品前请先添加。</p>'}</section></div>`;
+}
 function profile(){
- const u=S.user();app.innerHTML=profileHeader('profile',`<button class="secondary" data-action="purchases">购买记录</button><button class="secondary" data-action="identity">账号与退出</button>`)+`<div class="two-column"><section class="panel"><div class="row"><span class="avatar" style="display:grid;place-items:center">${e(u.nickname[0])}</span><div><h3>${e(u.nickname)}</h3><span class="small">${e(u.phone)} · ${status(u.account_status)}</span></div></div><p class="hint">您已登录。个人地址、订单和消息仅对相关账号开放。</p><div class="row"><button class="secondary" data-action="address">＋ 添加地址</button></div></section><section class="panel"><h3>我的收货地址</h3>${S.db.addresses.filter(a=>a.user_id===S.currentUser).map(a=>`<div class="review"><b>${e(a.recipient_name)}</b> · ${e(a.recipient_phone)}<p>${e(a.detail_address)}</p><button class="inline-link" data-action="address" data-id="${a.address_id}">编辑地址</button></div>`).join('')||'<p class="small">还没有地址，购买快递商品前请先添加。</p>'}</section></div><div class="section-heading"><div><h2>我发布的闲置</h2><p>待审核、在售和交易中的物品都在这里。</p></div><div class="row"><button class="secondary" data-action="batch-delete">批量删除所选</button><button class="secondary" data-action="publish">＋ 发布</button></div></div><div class="product-grid">${S.db.products.filter(p=>p.seller_id===S.currentUser).map(p=>`<div><div class="row" style="margin-bottom:9px">${status(p.product_status)}${status(p.audit_status)}<label class="check"><input type="checkbox" name="selected-product" value="${p.product_id}" ${S.db.orders.some(o=>o.product_id===p.product_id)?'disabled':''}>选择</label></div>${productCard(p)}${p.audit_note?`<p class="small">审核意见：${e(p.audit_note)}</p>`:''}</div>`).join('')||empty('还没有发布闲置。')}</div>`;
+ const products=myListings().sort((a,b)=>b.product_id-a.product_id);
+ const labels=['全部','在售','待审核','交易中','已售','已下架','已驳回'];
+ const stage=p=>p.audit_status==='待审核'?'待审核':p.audit_status==='驳回'?'已驳回':
+  ({锁定:'交易中',下架:'已下架'}[p.product_status]||p.product_status);
+ const tab=labels.includes(history.state?.listingTab)?history.state.listingTab:'全部';
+ const group=t=>t==='全部'?products:products.filter(p=>stage(p)===t);
+ const locked=new Set(S.db.orders.map(o=>o.product_id));
+ const activeOrders=new Map(myOrders('sell').filter(o=>!['已取消','已退款'].includes(o.order_status)).map(o=>[o.product_id,o.order_id]));
+ const controls=p=>{
+  const order=activeOrders.get(p.product_id);
+  if(order)return `<button class="secondary" data-action="jump-order" data-id="${order}">查看卖出订单 ›</button>`;
+  const relist=p.seller_paused===1||p.product_status==='下架';
+  return `<button class="secondary" data-action="edit-product" data-id="${p.product_id}">编辑</button>
+   ${p.audit_status==='通过'&&p.moderation_hold!==1?`<button class="secondary" data-business="${relist?'relist':'withdrawListing'}" data-id="${p.product_id}">${relist?'重新上架':'下架'}</button>`:''}`;
+ };
+ app.innerHTML=profileHeader('profile','<button class="primary" data-action="publish">＋ 发布闲置</button>')+`
+ <div class="listing-tools"><div class="tabs">${labels.map(t=>`<button class="tab ${t===tab?'active':''}" data-action="listing-tab" aria-pressed="${t===tab}" data-value="${t}">${t} ${group(t).length}</button>`).join('')}</div>
+ <button class="secondary" data-action="batch-delete">批量删除所选</button></div>
+ <div class="product-grid">${group(tab).map(p=>`<div class="my-listing">
+  <div class="row">${status(stage(p))}<label class="check"><input type="checkbox" name="selected-product" value="${p.product_id}" ${locked.has(p.product_id)?'disabled':''}>选择</label></div>
+  ${productCard(p)}
+  ${p.audit_status==='驳回'?`<p class="small">审核意见：${e(p.audit_note)}</p>`:''}
+  <div class="listing-actions">${controls(p)}</div>
+ </div>`).join('')||empty(tab==='全部'?'还没有发布闲置。':'暂无'+tab+'的闲置。')}</div>`;
 }
 function admin(){return B.admin();}
 function identity(){if(!S.account?.role)return authPage();modal('当前账号',`<p>${e(S.account.nickname)} · ${S.account.role==='ADMIN'?'管理员':'普通用户'}</p><p class="small">退出后可登录其他账号，已有交易和聊天记录会保留。</p><button class="primary" data-action="logout">退出登录</button>`);}
@@ -265,7 +316,7 @@ function render(){
  document.querySelector('#header-search-form').hidden=isAdmin;
  document.querySelector('#nav').hidden=isAdmin;
  document.querySelector('#publish-btn').hidden=isAdmin;
- const active=item||route==='finds'?'discover':route;
+ const active=item||route==='finds'?'discover':route==='profile/sold'||route==='profile/address'?'profile':route;
  document.querySelectorAll('#nav a').forEach(a=>{
   const current=a.hash==='#'+active;
   a.classList.toggle('active',current);
@@ -283,14 +334,14 @@ function render(){
   app.innerHTML=title('管理员入口','请退出普通用户账号，再使用管理员账号登录。','<button class="secondary" data-action="logout">退出并前往登录</button>');
   return;
  }
- return ({discover,finds:discover,'profile/favorites':favorites,'profile/orders':orders,messages,profile}[route]||discover)();
+ return ({discover,finds:discover,'profile/favorites':favorites,'profile/orders':()=>orders('buy'),'profile/sold':()=>orders('sell'),'profile/address':addresses,messages,profile}[route]||discover)();
 }
 document.addEventListener('click',async event=>{
  const btn=event.target.closest('[data-action]');if(!btn)return;
  const {action,id,value}=btn.dataset;
  if(btn.disabled)return;btn.disabled=true;
  try{
-  if(action==='close'){close();if(location.hash==='#profile/orders')render();return;}
+  if(action==='close'){close();if(['#profile/orders','#profile/sold'].includes(location.hash))render();return;}
   if(action==='updates'){
    const rows=await S.updates();
    modal('最近交易通知',rows.map(x=>`<div class="review"><b>${e(x.snapshot_title)} · ${e(x.to_status)}</b>
@@ -303,7 +354,7 @@ document.addEventListener('click',async event=>{
    const order=findOrder(id);
    if(!order)throw new Error('无法查看该订单');
    close();orderRole=order.buyer_id===S.currentUser?'buy':'sell';orderTab='全部';focusOrder=order.order_id;
-   return navigate('orders');
+   return navigate(orderRole==='sell'?'profile/sold':'orders');
   }
   if(action==='purchases'){
    const rows=await S.purchases();modal('我的购买记录',rows.map(o=>`<div class="review"><b>${e(o.snapshot_title)}</b><p>订单 #${o.order_id} · 卖家 ${e(o.seller_nickname)} · ¥${money(o.deal_price_cents+o.shipping_fee_cents)}</p>${status(o.order_status)}</div>`).join('')||empty('还没有购买记录。'));return;
@@ -390,7 +441,7 @@ document.addEventListener('click',async event=>{
   }
 
   if(action==='publish'||action==='edit-product')return publish(id);
-  if(action==='role'){orderRole=orderRole==='buy'?'sell':'buy';orderTab='全部';return saveOrderView();}
+  if(action==='listing-tab'){history.replaceState({...history.state,listingTab:value},'');return profile();}
   if(action==='order-tab'){orderTab=value;return saveOrderView();}
   if(action==='order-detail')return orderDetail(id);
   if(action==='chat'){selectedChat=Number(id);return messages();}
@@ -457,7 +508,7 @@ document.addEventListener('submit',async event=>{
    if(!values.title.trim()||!values.description.trim())throw new Error('请填写标题和描述。');
    if(!f.has('support_pickup')&&!f.has('support_express'))throw new Error('请至少选择一种交付方式。');
    const price=Number(values.price),cents=Math.round(price*100);if(!Number.isFinite(price)||cents<1||cents>100000000)throw new Error('请输入有效价格。');
-   await S.publish(id,{title:values.title.trim(),description:values.description.trim(),price_cents:cents,category:values.category,support_express:f.has('support_express'),support_pickup:f.has('support_pickup'),images:uploadImages});close();navigate('profile');return toast('提交成功，请等待管理员审核');
+   await S.publish(id,{title:values.title.trim(),description:values.description.trim(),price_cents:cents,category:values.category,support_express:f.has('support_express'),support_pickup:f.has('support_pickup'),images:uploadImages});close();if(location.hash==='#profile')history.replaceState({...history.state,listingTab:'待审核'},'');navigate('profile');return toast('提交成功，请等待管理员审核');
   }
   if(form.id==='chat-form'){const content=values.content.trim();if(!content)throw new Error('请输入消息内容。');const chat=selectedChat;await S.send(chat,content);if(location.hash==='#messages'&&selectedChat===chat){messages();document.querySelector('#chat-form input')?.focus();}return;}
   if(form.id==='address-form'){

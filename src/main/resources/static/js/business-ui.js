@@ -138,7 +138,7 @@ setInterval(()=>{
  });
 },1000);
 setInterval(async()=>{
- if(polling||document.hidden||(S.account?.role!=='ADMIN'&&!['#profile/orders','#orders'].includes(location.hash))||document.querySelector('#modal')?.open||!S.account?.role)return;
+ if(polling||document.hidden||(S.account?.role!=='ADMIN'&&!['#profile/orders','#profile/sold','#orders'].includes(location.hash))||document.querySelector('#modal')?.open||!S.account?.role)return;
  polling=true;const uid=S.currentUser,role=S.account.role,url=location.href,previous=JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.products,S.db.reports,S.db.offers,S.db.deadlines]);
  try{await S.refresh();if(uid===S.currentUser&&role===S.account?.role&&url===location.href&&!document.querySelector('#modal')?.open&&previous!==JSON.stringify([S.db.orders,S.db.refunds,S.db.held_orders,S.db.products,S.db.reports,S.db.offers,S.db.deadlines]))refreshView();}
  catch{}finally{polling=false;}

@@ -31,7 +31,10 @@ async function product(seller,admin,title){
 const row=(page,id)=>page.locator(`[data-order="${id}"]`);
 async function goOrders(page,sell=false){
  await page.goto(base+'/#profile/orders');await page.getByRole('heading',{name:'个人中心',exact:true}).waitFor();
- if(sell)await page.getByRole('button',{name:'切换到我卖出的 ⇄',exact:true}).click();
+ if(sell){
+  await page.getByRole('link',{name:'我卖出的',exact:true}).click();
+  await page.locator('.account-nav a[href="/#profile/sold"][aria-current=page]').waitFor();
+ }
 }
 async function expectText(locator,text){await locator.filter({hasText:text}).waitFor({timeout:12000});}
 async function submit(page,note=''){
