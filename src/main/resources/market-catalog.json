@@ -1,0 +1,463 @@
+{
+  "updates": [],
+  "items": [
+    {
+      "seller": 3,
+      "title": "备用小屏手机 64GB",
+      "category": "数码设备/手机",
+      "price": 42000,
+      "pickupOnly": false,
+      "description": "换机后闲置。电池健康度 82%，右下角有轻磕，通话和指纹解锁正常，含充电线。",
+      "photos": [
+        16168364
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "13 英寸轻薄本 8G+256G",
+      "category": "数码设备/笔记本电脑",
+      "price": 138000,
+      "pickupOnly": false,
+      "description": "毕业换电脑，键盘有使用痕迹，电池日常看课约 4 小时。带原装电源，可当面验屏。",
+      "photos": [
+        11045874
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "网课平板 10.9 英寸 带笔",
+      "category": "数码设备/平板电脑",
+      "price": 93000,
+      "pickupOnly": false,
+      "description": "主要用来批注课件，屏幕有类纸膜，笔尖稍磨损。含保护套和两枚替换笔尖。",
+      "photos": [
+        12116184
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "旁轴胶片机 送皮套",
+      "category": "数码设备/相机摄影",
+      "price": 56000,
+      "pickupOnly": false,
+      "description": "上个月实拍过一卷，过片顺畅。取景窗边缘有少许灰尘，不带胶卷。",
+      "photos": [
+        14844400
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "双人游戏备用手柄",
+      "category": "兴趣玩具/游戏设备",
+      "price": 9500,
+      "pickupOnly": false,
+      "description": "买来和室友玩合作游戏，左摇杆帽有磨损。按键及震动正常，附数据线。",
+      "photos": [
+        7862240
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "黑盘指针表 金属表带",
+      "category": "服饰箱包/腕表配饰",
+      "price": 12900,
+      "pickupOnly": false,
+      "description": "已换新电池，表扣处有细纹。表带约 17 厘米，拆下的两节表链一起寄出。",
+      "photos": [
+        14887213
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "周末露营双层帐篷",
+      "category": "运动户外/露营装备",
+      "price": 23500,
+      "pickupOnly": false,
+      "description": "使用过三次，帐底有泥印，内帐无破口。含地钉和收纳袋，适合两人短途露营。",
+      "photos": [
+        30563256
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "训练网球一组 12 个",
+      "category": "运动户外/球拍球具",
+      "price": 2300,
+      "pickupOnly": false,
+      "description": "社团多出来的练习球，球毛有磨损，适合发球训练。整组出，不含球拍。",
+      "photos": [
+        34198195
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "黑白拼色高帮鞋 41 码",
+      "category": "服饰箱包/鞋靴",
+      "price": 13600,
+      "pickupOnly": false,
+      "description": "脚背偏高穿着略紧，实际穿过五六次。鞋头有折痕，鞋底已清洁，无鞋盒。",
+      "photos": [
+        4211339
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "手冲滤杯搭配陶瓷杯",
+      "category": "生活用品/咖啡器具",
+      "price": 4700,
+      "pickupOnly": false,
+      "description": "一人份滤杯，釉面有一处小黑点。杯子容量约 250 毫升，附半包滤纸。",
+      "photos": [
+        28642405
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "餐椅软坐垫 两只装",
+      "category": "家居家电/桌椅家具",
+      "price": 3400,
+      "pickupOnly": false,
+      "description": "直径约 38 厘米，厚度 3 厘米。背面有防滑点，一只边缘有浅色压痕。",
+      "photos": [
+        10919579
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "窗台仙人掌连盆",
+      "category": "生活用品/绿植园艺",
+      "price": 1600,
+      "pickupOnly": true,
+      "description": "连盆高度约 25 厘米，换大盆后腾位置。盆底有排水孔，为防折损只当面交接。",
+      "photos": [
+        3192175
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "初学木吉他 带琴包",
+      "category": "兴趣玩具/乐器",
+      "price": 28000,
+      "pickupOnly": true,
+      "description": "上完选修课转让，低把位按弦轻松，背板有浅划痕。送拨片和调音器，建议现场试弹。",
+      "photos": [
+        11690570
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "外文小说三本打包",
+      "category": "图书教材/外语读物",
+      "price": 3800,
+      "pickupOnly": false,
+      "description": "语言课课外阅读用书，前两章有铅笔标注，书脊完整。想看目录可以发消息。",
+      "photos": [
+        2465878
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "二手黑胶唱片 三张合售",
+      "category": "兴趣玩具/唱片音像",
+      "price": 15800,
+      "pickupOnly": false,
+      "description": "家里整理出来的旧唱片，封套边角有磨损。播放有轻微底噪，只有唱片不含唱机。",
+      "photos": [
+        9043622
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "散装拼搭积木 约一公斤",
+      "category": "兴趣玩具/模型积木",
+      "price": 4200,
+      "pickupOnly": false,
+      "description": "主要是基础砖和轮轴，按颜色分袋。个别有划痕，不保证能拼成完整套装。",
+      "photos": [
+        38781114
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "宿舍搬家出 1.5L 电水壶",
+      "category": "家居家电/小家电",
+      "price": 3500,
+      "pickupOnly": false,
+      "description": "烧开自动断电正常，壶内有少量水垢，带底座。搬家前可在小区门口取。",
+      "photos": [
+        3847574
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "桌面蓝牙音箱 带充电线",
+      "category": "数码配件/音箱",
+      "price": 19800,
+      "pickupOnly": false,
+      "description": "放在书桌上听歌，音量旋钮手感正常，背面有一道浅印。中等音量续航约五小时。",
+      "photos": [
+        35436825
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "黑色包耳耳机 可接音频线",
+      "category": "数码配件/耳机",
+      "price": 16900,
+      "pickupOnly": false,
+      "description": "耳垫换过一对，头梁内侧略掉皮。左右声道正常，附收纳袋和音频线。",
+      "photos": [
+        10695713
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "白色键帽小配列机械键盘",
+      "category": "数码配件/键盘",
+      "price": 11500,
+      "pickupOnly": false,
+      "description": "红轴手感偏轻，所有按键已测。空格键有一点杂音，附拔键器和备用键帽。",
+      "photos": [
+        32313568
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "24 英寸显示器 含升降支架",
+      "category": "数码设备/显示器",
+      "price": 36900,
+      "pickupOnly": true,
+      "description": "1080P 办公屏，HDMI 接口正常。底座有小磕痕，可带电脑来试，无包装只自提。",
+      "photos": [
+        3521937
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "薄款无线键鼠套装",
+      "category": "数码配件/鼠标",
+      "price": 8800,
+      "pickupOnly": false,
+      "description": "键盘和鼠标一起出，配对正常。键帽有轻微打油，适合日常办公。",
+      "photos": [
+        5334179
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "双天线小路由器",
+      "category": "数码设备/网络设备",
+      "price": 3200,
+      "pickupOnly": false,
+      "description": "小户型备用，已恢复出厂设置，带电源。外壳有一点泛黄，适合做有线扩展。",
+      "photos": [
+        32698507
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "四天线双频路由器",
+      "category": "数码设备/网络设备",
+      "price": 7800,
+      "pickupOnly": false,
+      "description": "换了全屋网络后闲置，千兆网口可用，散热孔有少量积灰。已重置并附短网线。",
+      "photos": [
+        29711663
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "轻量徒步背包 20L",
+      "category": "服饰箱包/双肩包",
+      "price": 6900,
+      "pickupOnly": false,
+      "description": "背过两次短线，侧面网袋有一处勾丝。可放薄外套和水壶，不含防雨罩。",
+      "photos": [
+        19904813
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "手动对焦老镜头 50mm",
+      "category": "数码设备/相机摄影",
+      "price": 31000,
+      "pickupOnly": false,
+      "description": "调焦环阻尼均匀，镜片内有少量灰。仅出镜头及前后盖，机身不含，购买前先核对卡口。",
+      "photos": [
+        15673108
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "旅行微单套机 双电池",
+      "category": "数码设备/相机摄影",
+      "price": 153000,
+      "pickupOnly": false,
+      "description": "快门约八千次，底部三脚架接口有使用痕迹。含套头、充电器和两块电池，欢迎现场试拍。",
+      "photos": [
+        27084012
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "暖光床头小灯",
+      "category": "家居家电/灯具",
+      "price": 2600,
+      "pickupOnly": false,
+      "description": "夜间阅读用，开关正常，灯罩有两道细小擦痕。附灯泡，适合床头柜。",
+      "photos": [
+        11577992
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "彩色便签和记号笔组合",
+      "category": "生活用品/文具耗材",
+      "price": 1200,
+      "pickupOnly": false,
+      "description": "整理书桌余下的文具，便签有两本已拆封，笔均试写过。整套转让，不含台灯。",
+      "photos": [
+        6717551
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "公路车弯把 42cm",
+      "category": "运动户外/骑行",
+      "price": 8900,
+      "pickupOnly": true,
+      "description": "改窄把后换下，夹持位置有安装印。仅含车把，购买前确认尺寸，建议当面检查。",
+      "photos": [
+        6260581
+      ],
+      "asset": null
+    },
+    {
+      "seller": 3,
+      "title": "骑行刹把保护套一对",
+      "category": "运动户外/骑行",
+      "price": 2800,
+      "pickupOnly": false,
+      "description": "买错规格未装车，外包装已拆。左右各一，先发把手照片核对适配性。",
+      "photos": [
+        13415389
+      ],
+      "asset": null
+    },
+    {
+      "seller": 4,
+      "title": "大容量棉布书袋",
+      "category": "服饰箱包/手提包",
+      "price": 1800,
+      "pickupOnly": false,
+      "description": "装过教材，能放 A4 文件，肩带无断线。底部有一小块洗不掉的墨迹。",
+      "photos": [
+        30382341
+      ],
+      "asset": null
+    },
+    {
+      "seller": 5,
+      "title": "玻璃分享壶配锥形滤杯",
+      "category": "生活用品/咖啡器具",
+      "price": 5800,
+      "pickupOnly": false,
+      "description": "容量 500 毫升，杯口完整，刻度有一点褪色。适合一到两人手冲。",
+      "photos": [
+        40843846
+      ],
+      "asset": null
+    },
+    {
+      "seller": 1,
+      "title": "细口手冲壶和红色滤杯",
+      "category": "生活用品/咖啡器具",
+      "price": 9200,
+      "pickupOnly": false,
+      "description": "细口壶出水稳定，底部有少量水渍。含一只树脂滤杯，电子秤不在内。",
+      "photos": [
+        29619143
+      ],
+      "asset": null
+    },
+    {
+      "seller": 2,
+      "title": "27 英寸设计显示器",
+      "category": "数码设备/显示器",
+      "price": 68000,
+      "pickupOnly": true,
+      "description": "工作室换设备，2K 分辨率。屏幕右上有一个暗点，附电源和视频线，可以当面验机。",
+      "photos": [],
+      "asset": "monitor"
+    },
+    {
+      "seller": 3,
+      "title": "听力练习用头戴耳机",
+      "category": "数码配件/耳机",
+      "price": 6200,
+      "pickupOnly": false,
+      "description": "备考时用过一学期，耳罩有轻微压痕，接电脑听课正常。附转接头。",
+      "photos": [],
+      "asset": "headphones"
+    },
+    {
+      "seller": 4,
+      "title": "办公静音无线鼠标",
+      "category": "数码配件/鼠标",
+      "price": 2500,
+      "pickupOnly": false,
+      "description": "按键声音小，滚轮顺畅。底部脚贴有磨损，USB 接收器放在电池仓内。",
+      "photos": [],
+      "asset": "mouse"
+    },
+    {
+      "seller": 5,
+      "title": "通勤双肩背包 15 英寸电脑仓",
+      "category": "服饰箱包/双肩包",
+      "price": 7500,
+      "pickupOnly": false,
+      "description": "侧袋可放折叠伞，背部有独立电脑隔层。拉链头掉漆，开合顺畅，肩带无破损。",
+      "photos": [],
+      "asset": "bag"
+    },
+    {
+      "seller": 1,
+      "title": "数据库原理与 SQL 习题册",
+      "category": "图书教材/教材教辅",
+      "price": 2900,
+      "pickupOnly": false,
+      "description": "上学期课程用书，范式和事务章节有笔记，课后题做了约三分之一，无缺页。",
+      "photos": [],
+      "asset": "book"
+    }
+  ]
+}

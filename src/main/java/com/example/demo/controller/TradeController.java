@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class TradeController {
   @org.springframework.beans.factory.annotation.Autowired private com.example.demo.service.TradeRules rules;
+  @PostMapping("/conversations/{id}/private-price")
+  public void privatePrice(@AuthenticationPrincipal Principal p,@PathVariable int id,
+      @RequestBody com.example.demo.service.TradeRules.PrivatePrice input){
+    rules.privatePrice(p.id(),id,input);
+  }
   @GetMapping("/offers")
   public Object offers(@AuthenticationPrincipal Principal p){return rules.board(p.id());}
   @PostMapping("/offers")

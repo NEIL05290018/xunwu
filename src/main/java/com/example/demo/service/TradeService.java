@@ -68,7 +68,10 @@ public class TradeService extends MarketSupport {
     order.snapshot_title = product.title; order.snapshot_description = product.description;
     List<String> photos = repository.productImage().findUrlsByProduct(product.product_id);
     order.snapshot_image = photos.isEmpty() ? "/assets/placeholder.svg" : photos.get(0);
-    order.deal_price_cents = rules.price(product,uid,input.offer_id()); order.shipping_fee_cents = express ? 600 : 0;
+    order.deal_price_cents = rules.price(product,uid,input.offer_id());
+    require(input.expected_cents()==null||input.expected_cents().equals(order.deal_price_cents),
+        CONFLICT,"价格已变化，请重新打开购买窗口核对价格");
+    order.shipping_fee_cents = express ? 600 : 0;
     order.delivery_method = input.delivery_method(); order.order_status = "待付款";
     order.created_at = now(); order.payment_deadline = workflow.deadline();
     if (express) {

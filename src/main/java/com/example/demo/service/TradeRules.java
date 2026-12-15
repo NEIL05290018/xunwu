@@ -102,4 +102,52 @@ public class TradeRules extends MarketSupport {
   public List<Integer> candidates(){
     return db.queryForList("SELECT order_id FROM trade_deadlines WHERE stage IN ('交付','快递签收') AND due_at<=? ORDER BY due_at LIMIT 100",Integer.class,now());
   }
+  public record PrivatePrice(int product_id,Integer bid_cents,int expected_offer_id) {
+    public PrivatePrice(int product,int cents){this(product,cents,0);}
+  }
+
+  // 会话双方由服务端解析，客户端不能指定优惠接收人。
+  public void privatePrice(int uid,int conversationId,PrivatePrice input){
+    user(uid);
+    Conversation c=repository.conversation().findById(conversationId);
+    require(c!=null,NOT_FOUND,"会话不存在");
+    require(c.initiator_id==uid||c.peer_id==uid,FORBIDDEN,"无权操作该会话");
+    int buyer=c.initiator_id==uid?c.peer_id:c.initiator_id;
+    user(buyer);
+    Product p=lockProduct(input.product_id());
+    require(p.seller_id==uid,FORBIDDEN,"只有该商品的卖家可以设置专拍价");
+    available(p);
+    require(db.queryForObject("""
+      SELECT EXISTS(SELECT 1 FROM messages WHERE conversation_id=? AND product_id=?
+        AND message_type='PRODUCT' AND sender_id=?)
+      """,Integer.class,conversationId,p.product_id,buyer)==1,CONFLICT,"请让买家先从商品详情发起咨询");
+    require(input.bid_cents()!=null,INVALID,"请填写专拍价");
+    int cents=input.bid_cents();
+    require(cents>=0&&cents<p.price_cents,INVALID,"专拍价须低于标价");
+    // 商品行已锁定。卖家在多个标签同时操作时，旧窗口不能覆盖刚刚发送的新价格。
+    int current=db.queryForObject("""
+      SELECT COALESCE(MAX(offer_id),0) FROM offers WHERE product_id=? AND open_buyer=?
+        AND expires_at>? AND state='已接受'
+      """,Integer.class,p.product_id,buyer,now());
+    require(current==input.expected_offer_id(),CONFLICT,"专拍价已变化，请关闭弹窗刷新消息后再操作");
+    int replaced=db.update("""
+      UPDATE offers SET state='已失效' WHERE product_id=? AND open_buyer=?
+        AND state='已接受' AND expires_at>?
+      """,p.product_id,buyer,now());
+    if(cents==0) require(replaced==1,CONFLICT,"当前没有有效专拍价");
+    else {
+      db.update("UPDATE offers SET state='已失效' WHERE product_id=? AND open_buyer IS NOT NULL AND buyer_id=?",p.product_id,buyer);
+      String time=now();
+      db.update("""
+        INSERT INTO offers(product_id,buyer_id,list_cents,bid_cents,state,created_at,expires_at)
+        VALUES(?,?,?,?,'已接受',?,DATE_ADD(?,INTERVAL 24 HOUR))
+        """,p.product_id,buyer,p.price_cents,cents,time,time);
+    }
+    Message m=new Message();
+    m.conversation_id=conversationId;m.sender_id=uid;m.sent_at=now();
+    m.content="「"+p.title+"」"+(cents==0?"已取消专拍价":"专拍价 ¥"+java.math.BigDecimal.valueOf(cents,2).toPlainString()+"，仅你可用，24 小时内有效。请在商品卡片核对后下单。");
+    repository.message().insert(m);
+  }
+
+
 }

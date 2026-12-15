@@ -16,7 +16,7 @@ async function actor(account,admin=false){
  await page.getByLabel(admin?'管理员账号':'手机号',{exact:true}).fill(account);
  await page.getByLabel('密码',{exact:true}).fill(admin?process.env.ACCEPTANCE_ADMIN_PASSWORD:process.env.ACCEPTANCE_USER_PASSWORD);
  await page.getByRole('button',{name:'登录',exact:true}).click();
- await page.getByRole('heading',{name:admin?'管理后台':'发现你的下一件好物',exact:true}).waitFor();return page;
+ await page.getByRole('heading',{name:admin?'管理后台':'闲置好物',exact:true}).waitFor();return page;
 }
 async function api(page,path,method='GET',body){
  const session=await(await page.request.get(base+'/api/auth/session')).json();

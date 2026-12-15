@@ -6,7 +6,7 @@ const messages=new Map(),drafts=new Map(),acknowledged=new Map();
 const visible=()=>S.account?.role==='USER'&&location.hash==='#messages'&&!!document.querySelector('#chat-body');
 function resetOwner(){
  if(owner===S.currentUser)return;
- owner=S.currentUser;active=null;summaries=[];messages.clear();drafts.clear();acknowledged.clear();generation++;
+ owner=S.currentUser;active=null;summaries=[];contexts.clear();messages.clear();drafts.clear();acknowledged.clear();generation++;
 }
 function badge(){
  const link=document.querySelector('#nav a[href="/#messages"]');if(!link)return;
@@ -19,9 +19,37 @@ function sidebar(){
  const markup=summaries.map(c=>`<button class="chat-person ${c.conversation_id===active?'active':''}" data-chat-id="${c.conversation_id}" data-id="${c.conversation_id}" aria-pressed="${c.conversation_id===active}"><b>${e(c.peer_nickname)}</b>${c.unread_count?`<span class="unread-badge">${c.unread_count}</span>`:''}<p>${e(c.last_content||'开始聊聊吧')}</p></button>`).join('')||'<p class="small">还没有会话。可以从商品详情联系卖家。</p>';
  if(markup!==listMarkup){host.innerHTML=markup;listMarkup=markup;}
 }
+const contexts=new Map();
+export function pinned(){
+ const host=document.querySelector('#deal-strip'),peer=summaries.find(c=>c.conversation_id===active);
+ if(!host||!peer)return;
+ const cards=(messages.get(active)||[]).filter(m=>m.message_type==='PRODUCT');
+ const msg=cards.findLast(m=>m.product_id===contexts.get(active))||cards.at(-1);
+ if(!msg){host.hidden=true;return;}
+ const pid=msg.product_id,p=S.product(pid),seller=p?.seller_id===owner,buyer=seller?peer.peer_id:owner;
+ const offer=S.db.offers?.find(o=>o.product_id===pid&&o.buyer_id===buyer&&o.state==='已接受');
+ const pending=S.db.offers?.find(o=>o.product_id===pid&&o.buyer_id===buyer&&o.state==='待答复');
+ const decide=(action,label)=>`<button class="secondary" data-action="chat-${action}" data-id="${pending.offer_id}">${label}</button>`;
+ const button=(action,label,cls='secondary')=>`<button type="button" class="${cls}" data-action="${action}" data-id="${pid}" data-conversation="${active}" data-offer="${offer?.offer_id||0}" data-price="${offer?.bid_cents||0}">${label}</button>`;
+ const available=p?.product_status==='在售';
+ const options=[...new Map(cards.map(m=>[m.product_id,m.snapshot_title])).entries()];
+ const html=`<div class="deal-copy"><a target="_blank" rel="noopener" href="/item/${pid}"><img src="${e(S.image(pid))}" alt=""></a><div>
+  ${options.length>1?`<select aria-label="当前咨询商品" id="chat-item">${options.map(([k,t])=>`<option value="${k}" ${k===pid?'selected':''}>${e(t)}</option>`).join('')}</select>`:`<b>${e(msg.snapshot_title)}</b>`}
+  <div>${offer?`<mark>专拍价 ¥${money(offer.bid_cents)}</mark> <del>¥${money(p?.price_cents||msg.snapshot_price_cents)}</del>`:`<strong>¥${money(p?.price_cents||msg.snapshot_price_cents)}</strong>`}${pending?` <mark>买家出价 ¥${money(pending.bid_cents)}</mark>`:""}</div></div></div>
+  <div class="deal-ops">${!available?'暂不可购买':seller?
+    (pending?decide('accept','接受')+decide('reject','拒绝'):'')+(offer?button('cancel-private','取消专拍价'):'')+button('private',offer?'修改专拍价':'设置专拍价','primary'):
+    (pending?decide('withdraw','撤回出价'):offer?'':button('bid','出价议价'))+button('buy',offer?'按专拍价购买':'立即购买','primary')}</div>`;
+ if(host.dataset.key!==html){host.innerHTML=html;host.dataset.key=html;}
+ host.hidden=false;
+}
+document.addEventListener('change',event=>{
+ if(event.target.id==='chat-item'){contexts.set(active,Number(event.target.value));history.replaceState({chat:active,item:contexts.get(active)},'');pinned();}
+});
+
+
 function bubble(message){
  const content=message.message_type==='PRODUCT'
-  ?`<a class="chat-product" href="/item/${Number(message.product_id)}"><span>咨询商品</span><b>${e(message.snapshot_title)}</b><strong>¥${money(message.snapshot_price_cents)}</strong><span>查看商品详情 ›</span></a>`
+  ?`<a class="chat-product" target="_blank" rel="noopener" href="/item/${Number(message.product_id)}"><span>咨询商品</span><b>${e(message.snapshot_title)}</b><strong>¥${money(message.snapshot_price_cents)}</strong><span>查看商品详情 ›</span></a>`
   :`<p>${e(message.content)}</p>`;
  return `<div class="bubble ${message.sender_id===owner?'mine':''}" data-message-id="${message.message_id}"><time>${message.sender_id===owner?'我':e(summaries.find(c=>c.conversation_id===active)?.peer_nickname||'对方')} · ${e(message.sent_at)}</time>${content}</div>`;
 }
@@ -51,25 +79,30 @@ async function pullMessages(forceBottom=false){
  if(fresh.length){messages.set(id,[...current,...fresh]);log.insertAdjacentHTML('beforeend',fresh.map(bubble).join(''));}
  if(bottom)log.scrollTop=log.scrollHeight;
  else if(fresh.length)document.querySelector('#chat-new').hidden=false;
+ if((messages.get(id)||[]).some(m=>m.message_type==='PRODUCT')){
+   await S.refreshDeals();
+   if(version!==generation||id!==active||user!==S.currentUser||!visible())return;
+ }
+ pinned();if(bottom)log.scrollTop=log.scrollHeight;
  health('消息自动更新中');await readVisible();
 }
 async function choose(id){
  if(!visible())return;
  if(active){const input=document.querySelector('#chat-form input');if(input)drafts.set(active,input.value);}
- active=id;generation++;
+ active=id;generation++;history.replaceState({chat:id,item:contexts.get(id)},'');
  const peer=summaries.find(c=>c.conversation_id===id),body=document.querySelector('#chat-body');
  if(!peer){body.innerHTML=empty('从商品详情联系卖家，开始沟通。');return;}
  const cached=messages.get(id)||[];
- body.innerHTML=`<div class="chat-header">${e(peer.peer_nickname)}<p class="small">商品与交付信息以双方确认及订单记录为准</p></div><div class="chat-log" aria-live="polite" aria-label="聊天记录">${cached.map(bubble).join('')}</div><button type="button" id="chat-new" class="secondary" hidden>有新消息，点击查看</button><form id="chat-form" class="chat-compose"><input name="content" aria-label="消息内容" placeholder="沟通商品、成色与交付安排" required maxlength="500" autocomplete="off"><button class="primary">发送消息</button></form>`;
+ body.innerHTML=`<div class="chat-header">${e(peer.peer_nickname)}<p class="small">商品与交付信息以双方确认及订单记录为准</p></div><div id="deal-strip" hidden></div><div class="chat-log" aria-live="polite" aria-label="聊天记录">${cached.map(bubble).join('')}</div><button type="button" id="chat-new" class="secondary" hidden>有新消息，点击查看</button><form id="chat-form" class="chat-compose"><input name="content" aria-label="消息内容" placeholder="沟通商品、成色与交付安排" required maxlength="500" autocomplete="off"><button class="primary">发送消息</button></form>`;
  body.querySelector('input').value=drafts.get(id)||'';
  const log=body.querySelector('.chat-log');log.scrollTop=log.scrollHeight;
  log.addEventListener('scroll',()=>{readVisible().catch(()=>{});});sidebar();
  await pullMessages(true);
 }
-export async function open(preferred=null){
- resetOwner();generation++;
+export async function open(preferred=null,pid=0){
+ resetOwner();generation++;if(preferred&&pid)contexts.set(preferred,pid);
  const user=owner;
- document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>消息</h1><p>围绕商品沟通，确认交付与售后安排。</p></div><button class="secondary" id="chat-refresh">刷新消息</button></div><p id="chat-health" class="small" role="status">正在读取消息…</p><div class="panel chat"><aside class="chat-sidebar" id="chat-list"></aside><section class="chat-main" id="chat-body"></section></div>`;
+ document.querySelector('#app').innerHTML=`<div class="page-title"><div><h1>消息</h1><p>在商品卡片中议价、设置专拍价或下单。</p></div><button class="secondary" id="chat-refresh">刷新消息</button></div><p id="chat-health" class="small" role="status">正在读取消息…</p><div class="panel chat"><aside class="chat-sidebar" id="chat-list"></aside><section class="chat-main" id="chat-body"></section></div>`;
  listMarkup='';
  try{
   await pullList();if(user!==S.currentUser||!visible())return;
@@ -82,7 +115,7 @@ document.addEventListener('click',async event=>{
  const peer=event.target.closest('[data-chat-id]');
  if(peer){event.preventDefault();await choose(Number(peer.dataset.chatId)).catch(err=>health(err.message));}
  if(event.target.closest('#chat-refresh')){
-  try{await pullList();await pullMessages();}catch(error){health(error.message);}
+  try{await pullList();await S.refresh();await pullMessages();}catch(error){health(error.message);}
  }
  if(event.target.closest('#chat-new')){
   const log=document.querySelector('.chat-log');log.scrollTop=log.scrollHeight;

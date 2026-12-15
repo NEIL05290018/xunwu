@@ -40,7 +40,7 @@ async function login(page, account, admin = false) {
   await page.getByLabel('密码', {exact: true}).fill(admin
     ? process.env.ACCEPTANCE_ADMIN_PASSWORD : process.env.ACCEPTANCE_USER_PASSWORD);
   await page.getByRole('button', {name: '登录', exact: true}).click();
-  await page.getByRole('heading', {name: admin ? '管理后台' : '发现你的下一件好物', exact: true}).waitFor();
+  await page.getByRole('heading', {name: admin ? '管理后台' : '闲置好物', exact: true}).waitFor();
 }
 async function screenshot(page, name) {
   await page.locator('img').evaluateAll(images => Promise.all(images.map(image => {
@@ -53,7 +53,7 @@ async function noOverflow(page, label) {
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label);
 }
 try {
-  const page = await watch({width: 1440, height: 1000});
+  let page = await watch({width: 1440, height: 1000});
   await page.goto(base);
   await page.getByRole('heading', {name: '欢迎回来'}).waitFor();
   await screenshot(page, 'desktop-login.png');
@@ -65,7 +65,7 @@ try {
     image.complete && image.naturalWidth > 0 && image.src.includes('/assets/photos/'))),
   '示例商品摄影素材全部从本地加载');
 
-  await page.locator('.category-grid').getByRole('button', {name: '数码设备', exact: true}).click();
+  await page.locator('.market-directory aside').getByRole('button', {name: '数码设备', exact: true}).click();
   await page.locator('.subcategory-list').getByRole('button', {name: '手机', exact: true}).click();
   await page.locator('.subcategory-list').getByRole('button', {name: '手机', exact: true, pressed: true}).waitFor();
   await page.locator('.product-title', {hasText: '128GB 智能手机'}).waitFor();
@@ -84,7 +84,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('.product-card').length === 1);
   check((await page.locator('.product-card').allTextContents()).every(text => text.includes('机械键盘')),
     '顶部搜索与价格闭区间筛选正常');
-  await page.locator('.product-picture').first().click();
+  [page]=await Promise.all([page.waitForEvent('popup'),page.locator('.product-picture').first().click()]);
   await page.locator('#detail-photo').waitFor();
   check(new URL(page.url()).pathname === '/item/101', '商品详情有独立网址');
   check((await page.locator('#detail-photo').getAttribute('src')).includes('/assets/photos/keyboard.jpg'),
@@ -120,7 +120,7 @@ try {
     '收藏和订单使用个人中心导航');
   await page.getByRole('link', {name: '我的收藏', exact: true}).click();
   await page.getByRole('region', {name: '我的收藏', exact: true}).waitFor();
-  await page.getByRole('link', {name: '我的订单', exact: true}).click();
+  await page.locator('#nav').getByRole('link', {name: '我的订单', exact: true}).click();
   await page.locator('.order-row').first().waitFor();
   check(await page.locator('.order-row').count() > 0, '订单列表显示已有交易');
   await page.locator('[data-action="order-detail"]').first().click();
@@ -145,12 +145,12 @@ try {
   const newProduct = await (await createResponse).json();
   assert.ok(newProduct.product_id);
   created.push({page, id: newProduct.product_id});
-  await page.getByRole('link', {name: temporaryTitle, exact: true}).click();
+  [page]=await Promise.all([page.waitForEvent('popup'),page.getByRole('link', {name: temporaryTitle, exact: true}).click()]);
   await page.locator('#detail-photo').waitFor();
   check((await page.locator('#detail-photo').getAttribute('src')).startsWith('data:image/jpeg;base64,'),
     '新上传图片按原值展示，不被示例照片覆盖');
 
-  const mobile = await watch({width: 390, height: 844});
+  let mobile = await watch({width: 390, height: 844});
   await mobile.goto(base);
   await mobile.getByRole('heading', {name: '欢迎回来'}).waitFor();
   await screenshot(mobile, 'mobile-login.png');
@@ -162,7 +162,7 @@ try {
   check(await mobile.locator('.product-card').first().evaluate(element =>
     element.querySelector('.price').getBoundingClientRect().bottom <= innerHeight),
   '手机首屏可看到首件商品价格');
-  await mobile.locator('.product-picture').first().click();
+  [mobile]=await Promise.all([mobile.waitForEvent('popup'),mobile.locator('.product-picture').first().click()]);
   await mobile.locator('#detail-photo').waitFor();
   await screenshot(mobile, 'mobile-detail.png');
   await noOverflow(mobile, '手机商品详情无横向溢出');

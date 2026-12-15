@@ -42,7 +42,7 @@ export function previewImage(src,id){return displayImage(src,product(id));}
 export function sampleImage(id){return editableImages(id).some(src=>isSampleImage(src,product(id)));}
 export function liked(id){return db.favorites.some(x=>x.user_id===currentUser&&x.product_id===id);}
 export async function favorite(id){await change(`/products/${id}/favorite`,liked(id)?'DELETE':'PUT');}
-export async function createOrder(id,method,address,offer_id=null){return change('/orders','POST',{product_id:id,delivery_method:method,offer_id,address_id:address||null});}
+export async function createOrder(id,method,address,offer_id=null,expected_cents=null){return change('/orders','POST',{product_id:id,delivery_method:method,offer_id,expected_cents,address_id:address||null});}
 export async function transition(id,action,payload={}){return change(`/orders/${id}/actions/${action}`,'POST',payload);}
 export async function requestRefund(id,reason,type='仅退款'){return change(`/orders/${id}/refunds`,'POST',{content:reason,refund_type:type});}
 export async function decideRefund(id,agree,note='',expected_reason,expected_type){return change(`/refunds/${id}`,'PUT',{agree,note,expected_reason,expected_type});}
@@ -76,3 +76,9 @@ export async function chatSend(id,content){return request(`/conversations/${id}/
 
 export const bid=(product_id,bid_cents)=>change('/offers','POST',{product_id,bid_cents});
 export const decideBid=(id,action)=>change('/offers/'+id+'/'+action,'POST');
+
+export const setPrivate=(cid,product_id,bid_cents,expected_offer_id)=>change('/conversations/'+cid+'/private-price','POST',{product_id,bid_cents,expected_offer_id});
+export async function refreshDeals(){
+ const epoch=authEpoch,board=await request('/offers');
+ if(epoch===authEpoch&&db&&account?.role==='USER')Object.assign(db,board);
+}

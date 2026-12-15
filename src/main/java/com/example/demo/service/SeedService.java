@@ -95,9 +95,14 @@ public class SeedService {
       if (seller == null || !Objects.equals(seller.phone, fixture.phone)) return;
     }
     // 同一数据库只导入一次。记录与商品写入共用事务，初始化中断后可重试。
-    if (schema.registerDemoSeed("catalog-2026-12") == 0) return;
+    importBatch(base,"catalog-2026-12","demo-catalog.json");
+    importBatch(base,"market-2026-12-v2","market-catalog.json");
+  }
+
+  private void importBatch(MarketState base,String key,String resource) throws Exception {
+    if (schema.registerDemoSeed(key) == 0) return;
     DemoCatalog catalog;
-    try (var input = new ClassPathResource("demo-catalog.json").getInputStream()) {
+    try (var input = new ClassPathResource(resource).getInputStream()) {
       catalog = json.readValue(input, DemoCatalog.class);
     }
     for (DemoEnhancement update : catalog.updates()) {
@@ -124,6 +129,14 @@ public class SeedService {
           .product_status("在售").audit_status("通过").audit_note("课程演示商品").build();
       db.product().insert(product);
       addPhotos(product.product_id, listing.photos());
+      if(listing.asset()!=null){
+        ProductImage cover=new ProductImage();
+        cover.product_id=product.product_id;
+        cover.image_url="/assets/"+listing.asset()+".svg";
+        if(!new ClassPathResource("static"+cover.image_url).exists())
+          throw new IllegalStateException("商品封面不存在："+cover.image_url);
+        db.productImage().insert(cover);
+      }
     }
   }
 
@@ -139,6 +152,6 @@ public class SeedService {
   private record DemoCatalog(List<DemoListing> items, List<DemoEnhancement> updates) {}
   private record DemoListing(
       int seller, String title, String category, int price, boolean pickupOnly,
-      String description, List<Integer> photos) {}
+      String description, List<Integer> photos,String asset) {}
   private record DemoEnhancement(int id, String category, String description, List<Integer> photos) {}
 }

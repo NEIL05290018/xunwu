@@ -16,7 +16,7 @@ async function actor(account,admin=false){
  await page.getByLabel(admin?'管理员账号':'手机号',{exact:true}).fill(account);
  await page.getByLabel('密码',{exact:true}).fill(admin?process.env.ACCEPTANCE_ADMIN_PASSWORD:process.env.ACCEPTANCE_USER_PASSWORD);
  await page.getByRole('button',{name:'登录',exact:true}).click();
- await page.getByRole('heading',{name:admin?'管理后台':'发现你的下一件好物',exact:true}).waitFor();return page;
+ await page.getByRole('heading',{name:admin?'管理后台':'闲置好物',exact:true}).waitFor();return page;
 }
 async function api(page,path,method='GET',body){
  const session=await(await page.request.get(base+'/api/auth/session')).json();
@@ -43,17 +43,19 @@ async function confirmed(page,action,id){
 }
 async function shot(page,name){await page.screenshot({path:resolve(out,name),fullPage:true});}
 try{
- const buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true); const pid=await product(seller,admin,'实测议价-'+Date.now());
+ let buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true); const pid=await product(seller,admin,'实测议价-'+Date.now());
  await buyer.goto(base+'/item/'+pid);
+ [buyer]=await Promise.all([buyer.waitForEvent("popup"),buyer.locator('[data-action="contact"]').click()]);buyer.on("pageerror",err=>errors.push(err.message));
  await buyer.locator('[data-action="bid"]').click({timeout:8000});
  await buyer.locator('#bid-amount').fill('95');
  await buyer.locator('#bid-form button').click();
- await buyer.locator('[data-action="bid-withdraw"]').first().waitFor({timeout:8000});
+ await buyer.locator('[data-action="chat-withdraw"]').first().waitFor({timeout:8000});
  await goOrders(seller,true);
  await seller.locator('[data-action="bid-accept"]').first().click();
  await seller.locator('details .review').first().filter({hasText:'已接受'}).waitFor({state:'attached',timeout:8000});
- await buyer.reload();
+ await goOrders(buyer);
  await buyer.locator('[data-action="bid-buy"]').first().click({timeout:8000});
+ await buyer.locator('#delivery').selectOption('自提');
  check((await buyer.locator('#buy-total').innerText()).includes('95'),'订单显示议价');
  await buyer.locator('#buy-form .primary').click();
  await buyer.locator('#modal').waitFor({state:'hidden',timeout:8000});

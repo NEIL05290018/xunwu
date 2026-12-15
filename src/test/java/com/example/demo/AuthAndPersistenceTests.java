@@ -266,7 +266,9 @@ class AuthAndPersistenceTests extends DatabaseTestSupport {
     seeds.initialize();
     int added = jdbc.queryForObject(
         "SELECT COUNT(*) FROM products WHERE audit_note='课程演示商品'", Integer.class);
-    assertEquals(20, added);
+    assertEquals(59, added);
+    assertEquals(39,jdbc.queryForObject("SELECT COUNT(DISTINCT image_url) FROM product_images WHERE product_id IN (SELECT product_id FROM (SELECT product_id FROM products WHERE audit_note='课程演示商品' ORDER BY product_id DESC LIMIT 39) recent)",Integer.class));
+    assertEquals(1,jdbc.queryForObject("SELECT COUNT(*) FROM products WHERE title='数据库原理与 SQL 习题册' AND product_status='在售'",Integer.class));
     assertEquals("本人编辑的说明", products.findById(101).description);
     assertEquals("家居家电/灯具", products.findById(113).category);
     assertEquals(3, market.productImage().findUrlsByProduct(113).size());

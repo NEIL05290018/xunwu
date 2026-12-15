@@ -287,4 +287,31 @@ class CoreWorkflowTests extends DatabaseTestSupport {
     request(o,"退货退款");
   }
 
+  @Test void chatPriceBelongsToOneBuyerAndProduct(){
+    int pid=product(),other=product();
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(pid,"自提",null,null,9999)));
+    var c=community.conversation(1,new ConversationInput(2,pid));
+    int cid=c.conversation_id();
+    var offer=new TradeRules.PrivatePrice(pid,8100);
+    assertThrows(BusinessException.class,()->rules.privatePrice(3,cid,offer));
+    assertThrows(BusinessException.class,()->rules.privatePrice(1,cid,offer));
+    assertThrows(BusinessException.class,()->rules.privatePrice(2,cid,new TradeRules.PrivatePrice(other,500)));
+    assertThrows(BusinessException.class,()->rules.privatePrice(2,cid,new TradeRules.PrivatePrice(pid,12345)));
+    rules.privatePrice(2,cid,offer);
+    int id=jdbc.queryForObject("SELECT offer_id FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid);
+    var input=new OrderInput(pid,"自提",null,id);
+    assertThrows(BusinessException.class,()->trades.create(3,input));
+    assertThrows(BusinessException.class,()->trades.create(1,new OrderInput(other,"自提",null,id)));
+    assertThrows(BusinessException.class,()->rules.privatePrice(2,cid,offer));
+    rules.privatePrice(2,cid,new TradeRules.PrivatePrice(pid,7500,id));
+    assertThrows(BusinessException.class,()->trades.create(1,input));
+    assertThrows(BusinessException.class,()->rules.privatePrice(2,cid,new TradeRules.PrivatePrice(pid,0,id)));
+    int next=jdbc.queryForObject("SELECT offer_id FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid);
+    rules.privatePrice(2,cid,new TradeRules.PrivatePrice(pid,0,next));
+    assertEquals(0,jdbc.queryForObject("SELECT COUNT(*) FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid));
+    rules.privatePrice(2,cid,offer);
+    int last=jdbc.queryForObject("SELECT offer_id FROM offers WHERE product_id=? AND open_buyer=1",Integer.class,pid);
+    assertEquals(8100,trades.create(1,new OrderInput(pid,"自提",null,last)).deal_price_cents());
+  }
+
 }

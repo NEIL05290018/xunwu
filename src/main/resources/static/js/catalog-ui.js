@@ -22,7 +22,7 @@ export function productCard(p) {
   const liked = S.liked(id);
   const seller = S.user(p.seller_id)?.nickname || '卖家';
   return `<article class="product-card">
-    <a class="product-picture" href="/item/${id}" aria-label="查看${e(p.title)}">
+    <a class="product-picture" target="_blank" rel="noopener" href="/item/${id}" aria-label="查看${e(p.title)}">
       <img src="${e(S.image(id))}" alt="" loading="lazy" decoding="async" width="400" height="340">
       <span class="delivery-tag">${e(p.product_status === '在售' ? handoff(p) : p.product_status)}</span>
     </a>
@@ -30,7 +30,7 @@ export function productCard(p) {
       aria-label="${liked ? '取消收藏' : '收藏'}${e(p.title)}" aria-pressed="${liked}">${icon('heart')}</button>
     <div class="product-info">
       <div class="product-category">${e(categoryName(p.category))}${S.sampleImage(id) ? ' · 演示商品' : ''}</div>
-      <a class="product-title" href="/item/${id}">${e(p.title)}</a>
+      <a class="product-title" target="_blank" rel="noopener" href="/item/${id}">${e(p.title)}</a>
       <p class="product-desc">${e(p.description.split('\n')[0])}</p>
       <div class="product-meta">
         <span class="price"><small>¥</small>${money(p.price_cents)}</span>
@@ -48,36 +48,31 @@ function categoryButton(path, active, symbol) {
   </button>`;
 }
 
-function showcase() {
-  return `<section class="market-showcase" aria-label="闲置市场">
-    <article class="market-feature">
-      <div class="feature-copy">
-        <h1>好物值得<br>再用一次</h1>
-        <p>从桌面数码到日常好物，逛逛大家的闲置。</p>
-        <a href="#finds" class="feature-link">逛闲置 ${icon('arrow')}</a>
-      </div>
-      <img src="/assets/photos/camera.jpg" alt="桌上的复古相机" fetchpriority="high" width="560" height="420">
-    </article>
-    <div class="market-shortcuts" aria-label="快捷分类">
-      <button type="button" class="market-shortcut shortcut-home" data-action="category" data-value="生活用品/咖啡器具">
-        <span>咖啡器具 ${icon('arrow')}</span>
-        <img src="/assets/photos/coffee.jpg" alt="" width="200" height="120">
-      </button>
-      <button type="button" class="market-shortcut shortcut-outdoors" data-action="category" data-value="运动户外">
-        <span>运动户外 ${icon('arrow')}</span>
-        <img src="/assets/photos/bike.jpg" alt="" width="200" height="120">
-      </button>
-    </div>
+function showcase(groups,products) {
+  const used=new Set();
+  function shelf(title,items){
+    const picks=items.filter(p=>!used.has(p.product_id)).slice(0,3);
+    picks.forEach(p=>used.add(p.product_id));
+    if(!picks.length)return '';
+    return `<section class="shelf"><h2>${title}</h2><div>${picks.map(p=>`<a target="_blank" rel="noopener" href="/item/${p.product_id}">
+      <img src="${e(S.image(p.product_id))}" alt=""><b>${e(p.title)}</b><strong>¥${money(p.price_cents)}</strong></a>`).join('')}</div></section>`;
+  }
+  const recent=[...products].sort((a,b)=>b.product_id-a.product_id);
+  return `<section class="market-directory">
+    <aside><h2>全部分类</h2>${groups.map(g=>`<div><button data-action="category" data-value="${e(g.name)}">${icon(g.icon)}${e(g.name)}</button>
+      ${g.items.slice(0,2).map(name=>`<button data-action="category" data-value="${e(g.name+'/'+name)}">${e(name)}</button>`).join('')}</div>`).join('')}</aside>
+    <div class="shelves">${shelf('最新上架',recent)}${shelf('百元以内',recent.filter(p=>p.price_cents<=10000))}${shelf('自提专区',recent.filter(p=>p.support_pickup))}</div>
   </section>`;
 }
+
 
 export function marketView(groups, {products, category, query, minPrice, maxPrice, pickup}) {
   const groupName = category.split('/')[0];
   const group = groups.find(g => g.name === groupName);
   const leaves = group ? group.items.map(name => group.name + '/' + name) : featuredCategories;
   const filtered = query || category !== ALL || minPrice !== '' || maxPrice !== '' || pickup;
-  return `${filtered ? '' : showcase()}
-    <section class="catalog-navigation" aria-label="商品分类">
+  return `${filtered ? '' : showcase(groups,products)}
+    <section class="catalog-navigation ${filtered?'':'home-cats'}" aria-label="商品分类">
       <div class="category-grid">
         ${categoryButton(ALL, category === ALL, 'grid')}
         ${groups.map(g => categoryButton(g.name, groupName === g.name, g.icon)).join('')}
@@ -91,7 +86,7 @@ export function marketView(groups, {products, category, query, minPrice, maxPric
     <section id="finds">
       <div class="section-heading market-heading">
         <div>
-          <h2>${filtered ? '筛选结果' : '发现你的下一件好物'}</h2>
+          <h2>${filtered ? '筛选结果' : '闲置好物'}</h2>
           <p>${query ? `搜索“${e(query)}” · ` : ''}${category === ALL ? '全部分类' : e(category.split('/').join(' / '))} · ${products.length} 件在售</p>
         </div>
         ${filtered ? '<button class="pill" data-action="reset-filters">清除筛选</button>' : ''}
@@ -139,9 +134,10 @@ export function itemView(p, admin, photoIndex) {
       <button class="secondary" data-action="delete-product" data-id="${id}" ${S.db.orders.some(o=>o.product_id===id)?'disabled':''}>删除商品</button>
       ${editable&&p.audit_status==='通过'&&p.moderation_hold!==1?`<button class="secondary" data-business="${p.seller_paused===1||p.product_status==='下架'?'relist':'withdrawListing'}" data-id="${id}">${p.seller_paused===1||p.product_status==='下架'?'核对后重新上架':'下架商品'}</button>`:''}`;
   } else {
-    actions = `<button class="primary" data-action="buy" data-id="${id}" ${available ? '' : 'disabled'}>我想要</button><button class="secondary" data-action="bid" data-id="${id}" ${available ? "" : "disabled"}>出价议价</button>
-      <button class="secondary" data-action="contact" data-id="${p.seller_id}" data-product="${id}">联系卖家</button>`;
+    actions = `<button class="secondary instant" data-action="buy" data-id="${id}" ${available ? '' : 'disabled'}>立即购买</button>
+      <button class="primary" data-action="contact" data-id="${p.seller_id}" data-product="${id}">聊一聊</button>`;
   }
+  const others=admin?[]:S.db.products.filter(q=>q.seller_id===p.seller_id&&q.product_id!==id&&q.product_status==="在售"&&q.audit_status==="通过");
   return `<div class="item-breadcrumb">${itemBackLink(admin)}<span>${e(p.category.split('/').join(' / '))}</span></div>
     <article class="item-layout">
       <section class="item-gallery" aria-label="商品图片">
@@ -161,11 +157,11 @@ export function itemView(p, admin, photoIndex) {
         </div>
         <h1>${e(p.title)}</h1>
         <span class="price"><small>¥</small>${money(p.price_cents)}</span>
-        <div class="item-seller"><span class="avatar" aria-hidden="true">${e(seller?.[0] || '卖')}</span><div><b>${e(seller)}</b><div class="small">卖家</div></div></div>
-        <div class="item-actions">${actions}${!admin ? `<button class="secondary" data-action="detail-favorite" data-id="${id}"
+        <div class="item-seller"><span class="avatar" aria-hidden="true">${e(seller?.[0] || '卖')}</span><div><b>${e(seller)}</b><div class="small">卖家 · 另有 ${others.length} 件在售</div></div></div>
+        <div class="trade-facts"><div>交付方式　${e(handoff(p))}</div><div>运费　　　${p.support_pickup?"自提免费 ":""}${p.support_express?"快递 ¥6":""}</div><div>交易方式　单件出售 · ${p.support_pickup?"自提验货后确认":"快递收货后确认"}</div></div><div class="item-actions">${actions}${!admin ? `<button class="secondary" data-action="detail-favorite" data-id="${id}"
           aria-pressed="${liked}">${icon('heart')} ${liked ? '已收藏' : '收藏'}</button>` : ''}</div>
         <div class="item-description"><h2>商品说明</h2><p>${e(p.description)}</p></div>
         ${!own && !admin ? `<button class="detail-report" data-action="report" data-id="${id}">举报商品</button>` : ''}
       </section>
-    </article>`;
+    </article>${others.length?`<h2 class="more-title">卖家的其他闲置</h2><div class="product-grid">${others.slice(0,6).map(productCard).join('')}</div>`:''}`;
 }

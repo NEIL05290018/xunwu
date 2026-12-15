@@ -16,7 +16,7 @@ async function actor(account,admin=false){
  await page.getByLabel(admin?'管理员账号':'手机号',{exact:true}).fill(account);
  await page.getByLabel('密码',{exact:true}).fill(admin?process.env.ACCEPTANCE_ADMIN_PASSWORD:process.env.ACCEPTANCE_USER_PASSWORD);
  await page.getByRole('button',{name:'登录',exact:true}).click();
- await page.getByRole('heading',{name:admin?'管理后台':'发现你的下一件好物',exact:true}).waitFor();return page;
+ await page.getByRole('heading',{name:admin?'管理后台':'闲置好物',exact:true}).waitFor();return page;
 }
 async function api(page,path,method='GET',body){
  const session=await(await page.request.get(base+'/api/auth/session')).json();
@@ -43,9 +43,9 @@ async function confirmed(page,action,id){
 }
 async function shot(page,name){await page.screenshot({path:resolve(out,name),fullPage:true});}
 try{
- const buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true);
+ let buyer=await actor('19900000001'),seller=await actor('19900000002'),admin=await actor('admin01',true);
  const id=await product(seller,admin,'实测自提与退货-'+Date.now());
- await buyer.goto(base+'/item/'+id);await buyer.locator('[data-action="contact"]').click();await buyer.locator(`.chat-product[href="/item/${id}"]`).waitFor();
+ await buyer.goto(base+'/item/'+id);[buyer]=await Promise.all([buyer.waitForEvent("popup"),buyer.locator('[data-action="contact"]').click()]);buyer.on("pageerror",err=>errors.push(err.message));await buyer.locator(`.chat-product[href="/item/${id}"]`).waitFor();
  check(true,'从商品联系卖家时保存并展示商品语境卡片');
  const summaries=await api(buyer,'/conversations');const c=summaries.find(x=>x.peer_id===2).conversation_id;
  const input=buyer.locator('#chat-form input');await input.fill('还没有发送的草稿');await input.evaluate(el=>el.setSelectionRange(3,3));
